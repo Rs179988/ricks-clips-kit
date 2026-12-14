@@ -34,20 +34,18 @@ if (!fs.existsSync(tsconfig)) {
 }
 
 const env = {...process.env, VIDEO: video, REMOTION_LOOK: look};
+const runNodeCli = (cliPath, cliArgs) =>
+  spawnSync(process.execPath, [path.resolve(cliPath), ...cliArgs], {stdio: 'inherit', env});
 
 if (!skipGates) {
-  const gateRes = spawnSync('npx', ['tsx', '--tsconfig', tsconfig, 'src/engine/check/gates.ts'], {
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-    env,
-  });
+  const gateRes = runNodeCli('node_modules/tsx/dist/cli.mjs', ['--tsconfig', tsconfig, 'src/engine/check/gates.ts']);
   if ((gateRes.status ?? 1) !== 0) process.exit(gateRes.status ?? 1);
 }
 
 fs.mkdirSync(path.dirname(out), {recursive: true});
 
 const remotionArgs = [
-  'remotion', 'render', 'src/index.ts', comp, out,
+  'render', 'src/index.ts', comp, out,
   '--codec=h264',
   `--crf=${crf}`,
   '--pixel-format=yuv420p',
@@ -63,11 +61,7 @@ if (process.platform === 'win32' && fs.existsSync(winChrome)) {
   remotionArgs.push('--chrome-mode=chrome-for-testing');
 }
 
-const res = spawnSync('npx', remotionArgs, {
-  stdio: 'inherit',
-  shell: process.platform === 'win32',
-  env,
-});
+const res = runNodeCli('node_modules/@remotion/cli/remotion-cli.js', remotionArgs);
 
 // Clean stale Remotion/Puppeteer temp folders after render completes.
 try {
