@@ -1,0 +1,32 @@
+// SOUND EFFECTS - "04_ek_biscuit": frame-locked to visible events (0.25-0.30 volume, >= 0.4s spacing, <= 5 cues per 6s).
+import {type Sfx, cue} from '../../engine/audio/sfx_api';
+
+export const SFX: Sfx[] = [
+  cue(1.8, 'pop', 'Dilli Babu presents the 75-paise missing biscuit hook', 0.28),
+  cue(6.4, 'stamp', 'Rs 1,00,000 court fine badge slams onto board', 0.3),
+  cue(7.88, 'whoosh', 'cut to Chennai Kirana Street with stray dogs', 0.28),
+  cue(15.6, 'shop_bell', 'Dilli Babu buys Sunfeast Marie Light packets at Kirana Store', 0.26),
+  cue(17.12, 'whoosh', 'cut to close-up of 16-biscuit wrapper on table', 0.28),
+  cue(21.7, 'paper', 'biscuit packet tears open onto tabletop', 0.28),
+  cue(23.4, 'buzz_wrong', '16th biscuit slot flashes red missing ?', 0.3),
+  cue(26.8, 'pop_soft', '75 PAISE callout pops above empty slot', 0.26),
+  cue(28.88, 'whoosh', 'cut back to Kirana Store confrontation', 0.28),
+  cue(31.2, 'chime_down', 'shopkeeper shrugs with no answer', 0.26),
+  cue(34.68, 'whoosh', 'cut to laughing bystanders on street', 0.28),
+  cue(36.2, 'boing', 'bystanders point and laugh at Dilli Babu', 0.26),
+  cue(39.86, 'whoosh', 'cut to math calculation table', 0.28),
+  cue(41.2, 'paper', 'Dilli Babu lays down calculation pad', 0.26),
+  cue(47.8, 'tick', '50 Lakh packets per day tally rises', 0.26),
+  cue(51.5, 'ding', 'Rs 29 Lakh per day total locks in on board', 0.3),
+  cue(53.58, 'whoosh', 'cut inside Consumer Courtroom', 0.28),
+  cue(55.6, 'thud', 'case file drops on court desk', 0.28),
+  cue(62.6, 'pop', 'company lawyer raises 76 GRAMS weight placard', 0.28),
+  cue(68.8, 'slide', 'digital weighing scale slides into center of desk', 0.26),
+  cue(73.1, 'impact', 'scale display hits 74g RED UNDERWEIGHT', 0.3),
+  cue(76.4, 'chime_up', 'Dilli Babu grins as lawyer slumps in shock', 0.28),
+  cue(83.5, 'stamp', 'judge slams gavel and BATCH BANNED order appears', 0.3),
+  cue(85.02, 'whoosh', 'cut to Victory Hall payout podium', 0.28),
+  cue(87.0, 'cash', 'Rs 1,00,000 + Rs 10,000 compensation cheque pops up', 0.3),
+  cue(91.5, 'pop', '75 paise vs Rs 1,10,000 callback board appears', 0.28),
+  cue(99.5, 'pop_soft', 'Dilli Babu shrugs and winks directly at viewer', 0.26),
+];
