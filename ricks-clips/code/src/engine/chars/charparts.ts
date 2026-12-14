@@ -273,19 +273,18 @@ export function eyesTex(k: EyeK, q = 0): PartTex {
         g.fillStyle = '#fff9f0';
         g.fill();
       } else if (kk === 'wide') {
-        ell(g, x, 0, 0.032, 0.035);
-        g.fillStyle = '#faf5eb';
-        g.fill();
-        g.lineWidth = 0.0045;
-        g.strokeStyle = INK;
-        g.stroke();
-        g.beginPath();
-        g.arc(x + px, 0.003, 0.014, 0, 7);
+        // Expressive vinyl-toy dark oval eyes with twin crisp specular highlights (no stark bullseye target)
+        const ox = Math.max(-0.005, Math.min(0.005, px * 0.6));
+        ell(g, x + ox, 0.002, 0.025, 0.031);
         g.fillStyle = INK;
         g.fill();
         g.beginPath();
-        g.arc(x + px - 0.004, -0.002, 0.0042, 0, 7);
-        g.fillStyle = '#ffffff';
+        g.arc(x + ox - 0.007, -0.01, 0.0085, 0, 7);
+        g.fillStyle = '#fffcf5';
+        g.fill();
+        g.beginPath();
+        g.arc(x + ox + 0.007, 0.011, 0.0038, 0, 7);
+        g.fillStyle = '#fffcf5';
         g.fill();
       } else if (kk === 'lid') {
         g.save();

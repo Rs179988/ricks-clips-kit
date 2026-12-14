@@ -719,21 +719,25 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
   };
 
   const renderArm = (a: Arm, idx: number, xPos: number, sSign: number, st: number, hand: HandK, basket: boolean) => {
-    // Clear 3D chest depth on crossed/inward poses; side view swings along local X
+    // Clear 3D chest depth on crossed/inward poses + keep raised arms (cheer/eureka/wave) flared clear of ears/head
     const inward = !side && (a[0] < -0.05 || (a[1] > 1.2 && a[0] < 1.1));
-    const shX = side ? -a[0] : (inward ? -0.52 : (hand === 'point' || c.hold ? -0.38 : -0.16));
-    const shZ = side ? sSign * 0.09 : sSign * Math.max(0.08, a[0]);
-    const elX = side ? -a[1] : (inward ? -0.62 : -0.24);
-    const elZ = side ? 0 : sSign * a[1];
+    const raised = !side && a[0] > 1.65;
+    const shX = side ? -a[0] : (inward ? -0.52 : (raised ? -0.26 : (hand === 'point' || c.hold ? -0.38 : -0.16)));
+    const shZ = side ? sSign * 0.09 : sSign * (raised ? Math.min(2.38, a[0] - 0.14) : Math.max(0.08, a[0]));
+    const elX = side ? -a[1] : (inward ? -0.62 : (raised ? -0.18 : -0.24));
+    const elZ = side ? 0 : sSign * (raised ? Math.min(0.12, a[1] * 0.35) : a[1]);
     const wrX = side ? -a[2] : 0;
     const wrZ = side ? 0 : sSign * a[2];
     const armUGeo = big ? GEOS.armUBig : GEOS.armU;
     const armFGeo = big ? GEOS.armFBig : GEOS.armF;
+    const shRadius = big ? 0.058 : 0.052;
     const compX = side ? (a[0] + a[1] + a[2]) : -shX - elX - wrX;
     const compZ = -(torsoTiltZ + shZ + elZ + wrZ);
 
     return (
-      <group key={idx} position={[xPos * wScale, SK.SY * p.tsy + p.sh, side ? 0 : (inward ? 0.045 : 0.015)]} rotation={[shX, 0, shZ]}>
+      <group key={idx} position={[xPos * wScale - (side ? 0 : sSign * 0.006), SK.SY * p.tsy + p.sh, side ? 0 : (inward ? 0.045 : 0.018)]} rotation={[shX, 0, shZ]}>
+        {/* Seamless sleeve-colored shoulder joint bridging torso socket and upper arm */}
+        <mesh geometry={GEOS.sphere} material={matStd(sleeveUpper, 0.8, 0.04)} position={[0, -0.004, 0]} scale={[shRadius, shRadius * 0.94, shRadius]} layers={NOINK} castShadow receiveShadow />
         <mesh geometry={armUGeo} material={matStd(sleeveUpper, 0.8, 0.04)} scale={[1, st, 1]} layers={NOINK} castShadow receiveShadow />
         <group position={[0, -SK.UA * st, 0]} rotation={[elX, 0, elZ]}>
           <mesh geometry={armFGeo} material={matStd(sleeveFore, 0.8, 0.04)} scale={[1, st, 1]} layers={NOINK} castShadow receiveShadow />
