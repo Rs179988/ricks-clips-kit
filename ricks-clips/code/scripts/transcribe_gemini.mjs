@@ -4,7 +4,7 @@
  * Uses verified live Gemini transcription model `gemini-transcribe-1` via @google/genai.
  * Reads GEMINI_API_KEY strictly from environment (never hardcoded).
  */
-import {AudioTranscriptionConfigMode, GoogleGenAI} from '@google/genai';
+import {AudioTranscriptionConfigMode, GoogleGenAI, createPartFromBase64, createPartFromUri} from '@google/genai';
 import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -112,14 +112,23 @@ async function main() {
     console.log(`Prepared gain-only -16 LUFS WAV: ${prepWavPath}`);
   }
 
-  const ai = new GoogleGenAI({apiKey});
+  const ai = new GoogleGenAI({apiKey, httpOptions: {apiVersion: 'v1alpha'}});
   const customVocabulary = buildCustomVocab(scriptPath);
 
-  console.log(`Uploading ${path.basename(inputPath)} for ${GEMINI_TRANSCRIBE_MODEL}...`);
-  const uploaded = await ai.files.upload({
-    file: inputPath,
-    config: {mimeType: mimeFor(inputPath)},
-  });
+  const fileSize = fs.statSync(inputPath).size;
+  let uploaded = null;
+  let audioPart = null;
+  if (fileSize <= 18 * 1024 * 1024) {
+    console.log(`Transcribing ${path.basename(inputPath)} inline via ${GEMINI_TRANSCRIBE_MODEL}...`);
+    audioPart = createPartFromBase64(fs.readFileSync(inputPath).toString('base64'), mimeFor(inputPath));
+  } else {
+    console.log(`Uploading ${path.basename(inputPath)} for ${GEMINI_TRANSCRIBE_MODEL}...`);
+    uploaded = await ai.files.upload({
+      file: inputPath,
+      config: {mimeType: mimeFor(inputPath)},
+    });
+    audioPart = createPartFromUri(uploaded.uri, uploaded.mimeType || mimeFor(inputPath));
+  }
 
   try {
     const audioTranscriptionConfig = {
@@ -131,10 +140,7 @@ async function main() {
 
     const response = await ai.models.generateContent({
       model: GEMINI_TRANSCRIBE_MODEL,
-      contents: [
-        uploaded,
-        'Transcribe the spoken audio verbatim with word-level timestamps.',
-      ],
+      contents: [audioPart],
       config: {
         temperature: 0,
         audioTranscriptionConfig,
@@ -145,7 +151,7 @@ async function main() {
     const wordRecords = [];
 
     for (const part of parts) {
-      const words = part?.transcription?.words ?? [];
+      const words = part?.audioTranscription?.words ?? part?.transcription?.words ?? [];
       for (const w of words) {
         const token = (w.word ?? '').trim();
         if (!token) continue;
