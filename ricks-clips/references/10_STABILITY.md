@@ -27,9 +27,8 @@ Guard rails on top of 03 (camera), 04 (shapes) and 06 (checks). They don't chang
    python3 src/engine/tools/final_check.py out/<render>.mp4 public/<id>/voice.wav [--flash 3.2,7.9] [--master out/<name>_master.mp4]
    ```
    FAILs: **SYNC** (voice offset > 20 ms), **LENGTH**, **FLICKER**, **SHIMMER** (≥ 6 blinks in one area), **STUTTER**, **BLACK**. Warning: LOUD. Pass the flash times from `takes.ts` with `--flash` so intentional flashes are not counted as flicker.
-   **Render glitches:** a frame that comes out torn, tiled or garbled shows up as FLICKER. We saw this with software WebGL (cloud sandbox) at `--concurrency=2`; at `--concurrency=1` the same frames were clean and the render was no slower on a 2-core machine. So in the sandbox render with one worker:
-   `VIDEO=<id> npx remotion render src/index.ts Preview|Video out/<name>.mp4 --codec h264 --concurrency=1 --gl=swangle [--browser-executable=/usr/bin/google-chrome]`
-   If a local render shows FLICKER, look at that frame first. If it is broken, re-render with `--concurrency=1`.
+   **Cloud vs Local Render Split:** Cloud Neon runs still QA ONLY (`node scripts/still_cloud.mjs --video <id> --frame 60 --scale 0.5 --gl=swangle`). Final `1080x1920 @ 30fps` MP4 renders happen exclusively on Local Antigravity RTX GPU (`node scripts/render_rtx.mjs --video <id> --crf 17 --look lite`, which passes `--gl=angle --concurrency=1` and hardware Chrome).
+   If a render ever shows FLICKER on multi-worker concurrency, re-render with `--concurrency=1`.
 3. Then the existing step: contact sheets of the WHOLE video (`sheet.py`, every ~0.5 s) plus its motion report (CUT / POP / FREEZE).
 
 Nothing goes to the user with a FAIL. A waiver needs a written reason the user accepted (same rule as 06).

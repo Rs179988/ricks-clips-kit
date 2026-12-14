@@ -19,14 +19,18 @@ python3 src/engine/tools/transcribe.py prep <user_file> public/<id>/voice.wav
 ```
 Two-pass linear loudnorm to −16 LUFS, 48 kHz. The tool fails if the length changed.
 
-## Step 2 · Word timings
+## Step 2 · Word timings (`gemini-transcribe-1` or local Whisper)
+Preferred Stage 3 workflow using the official Gemini Transcribe 1 API (`GEMINI_API_KEY` from env):
+```bash
+node scripts/transcribe_gemini.mjs --input <user_audio> --prep-wav public/<id>/voice.wav --out src/videos/<id>/source/words.json [--script user_script.txt] [--lang auto|en-US|hi-IN]
+```
+- Uses `gemini-transcribe-1` (`AudioTranscriptionConfigMode.VERBATIM`, `wordTimestamp: true`, optional `customVocabulary` from `--script`) to output `words.json` (with `startFrame`/`endFrame` @ 30 fps), `.meta.json`, and `.txt`.
+- Offline / local fallback when running Python Whisper directly:
 ```
 python3 src/engine/tools/transcribe.py words public/<id>/voice.wav words.json [--script user_script.txt]
 ```
-- Whisper with word timestamps, `task=transcribe` (never translate). Language is detected; Hindi detected as Urdu is re-run as Hindi automatically. Force with `--lang en|hi`.
-- Read `words.txt` start to finish. Listen around every word in `words.meta.json → low_conf`.
-- If the user also gave a script, `--script` corrects Whisper's spelling where the script and the audio agree and keeps Whisper's timings. Where they disagree a lot it prints `CHECK` and keeps what was **heard** — the voice wins.
-- Whisper needs its model on first use (downloads from huggingface.co). If the sandbox blocks that, ask the user to allow huggingface.co for the sandbox, or to run the same command on their own computer and send `words.json` back.
+- Read `words.txt` start to finish. Listen around any uncertain words (`words.meta.json`).
+- Never translate, summarise, or re-time spoken audio: the voice wins.
 
 ## Step 3 · Hindi → Roman Hindi (Hindi voice only)
 ```

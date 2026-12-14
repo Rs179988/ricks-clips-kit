@@ -1,13 +1,13 @@
-# Reference code — a working mini studio (Three.js + @react-three/fiber + Remotion, TypeScript)
-Tested: installs, type-checks, passes the checkers and renders the example video.
+# Reference code — Three.js 0.187 + React 19.3 + @react-three/fiber 9.8 + Remotion 4.0.550 studio
+Tested: installs (`0` peer-dep hacks), type-checks cleanly across all stories, passes `npm run gates`, and renders on local RTX GPU.
 
 ## Run it
-1. Install Node.js (LTS) from nodejs.org.
+1. Install Node.js (LTS 20+/24+) from nodejs.org.
 2. Mac: double-click `render.command` (installs once, runs the checks, asks LIGHT: Lite / Full / Both, renders to `out/`).
-   Any OS: `npm install` → `npm run gates` → `npm run still` (one frame, Lite) / `npm run still:full` → `npm run preview` / `npm run preview:full`.
-   Windows: set the light with `set REMOTION_LOOK=full` before the npx command.
+   Cross-platform: `npm install` → `npm run gates` → `npm run typecheck` → `node scripts/still_cloud.mjs --video 01_example --frame 60` (cloud still QA) → `node scripts/render_rtx.mjs --video 01_example` (local RTX GPU full-res MP4).
+   Lite vs Full look: pass `--look lite` or `--look full` to `scripts/render_rtx.mjs` / `scripts/still_cloud.mjs` (or set `REMOTION_LOOK=full`).
 3. Edit live: `npm run studio`.
-Rendering happens on your own computer (fast). Don't render on a cloud machine.
+Cloud agents NEVER render final MP4s (`still_cloud.mjs` only). Final 1080x1920 @ 30fps rendering happens exclusively on local RTX GPU via `scripts/render_rtx.mjs` (`--gl=angle`).
 
 ## Make your own video
 Copy `src/videos/01_example` to `src/videos/02_my_story`, then edit:
@@ -22,7 +22,9 @@ From a voiceover: see `../references/09_VOICEOVER_CAPTIONS_SFX.md` (transcribe �
 | src/engine/kits/grocery/store.tsx | grocery interior + shop front + shopping cart + extras |
 | src/engine/kits/downtown/* | 1930s street block (28 shops), cars, parking meters, street clock |
 | src/engine/look/draw.ts | procedural textures (brick, tiles, wallpaper, signs, labels, coins, clock…) |
-| src/engine/look/look.ts, premium.ts, ink.ts | Premium light + colour (Lite): sun shadows over the whole frame, grade, sunsets, AO (off on faces), outlines |
+| src/engine/look/look.ts, premium.ts, ink.ts, env.ts | Premium light + colour (Lite), `THREE.PCFShadowMap`, `ToneMappingMode.AGX` default, `HDRLoader` helper (`env.ts`) |
+| scripts/transcribe_gemini.mjs | Stage 3 Gemini transcription (`gemini-transcribe-1`) + frame-synced `words.json` + optional `-16 LUFS` WAV prep |
+| scripts/still_cloud.mjs, render_rtx.mjs, run_story.mjs | Stage 4 Cloud still QA (`--scale 0.5 --gl=swangle`), Stage 5 local RTX full-res render (`--gl=angle`), per-story gate/tsc runner |
 | src/engine/chars_full/* | Full light: sun-following ball face shading, brush line weight, wedge brows, black glasses (swapped in when REMOTION_LOOK=full) |
 | src/engine/render/Video.tsx | Render: lights, post chain (AO > bloom > ink > lens > tone > colour > grade > grain), captions |
 | src/engine/core/* | clock (shots/words → frames), staging (paths, cars, seats, auto-gaze) |

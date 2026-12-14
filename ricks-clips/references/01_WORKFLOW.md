@@ -1,4 +1,13 @@
-# Workflow — the 4 steps
+# Workflow — Stage 0 to Stage 5 Hybrid Pipeline
+
+Before Step 1, **Stage 0 (`00_topic_research_audit.md`) is mandatory** whenever picking a new topic: audit 3 non-cliché, zero-overwhelm candidates (`>= 42/50`) + 1 rejected cliché, then **STOP** for user approval.
+
+## Stage 1–5 Hybrid Split (Cloud Neon ↔ Local RTX)
+- **Stage 1 (Cloud Neon):** Write script only → **STOP** (never auto-generate TTS).
+- **Stage 2 (User):** Record manual VO and push to GitHub (apply `voice-cleanup` only if asked).
+- **Stage 3 (Cloud Neon / Local):** Transcribe with `node scripts/transcribe_gemini.mjs` (`gemini-transcribe-1`) → `timeline.py`.
+- **Stage 4 (Cloud Neon):** Build scenes, pass `npm run gates` (`hard=0 waived=0 warnings=0`) + story `tsc --noEmit`, run `node scripts/still_cloud.mjs` (`--scale 0.5 --gl=swangle`), push to `origin/main` → **STOP**. (Never render final MP4 in cloud.)
+- **Stage 5 (Local Antigravity RTX GPU ONLY):** Render final `1080x1920 @ 30fps` MP4 locally via `node scripts/render_rtx.mjs --video <id>` (`--gl=angle`).
 
 ## Step 1 · Give Claude eyes (references)
 Claude has no taste of its own — its taste is the reference you give it.

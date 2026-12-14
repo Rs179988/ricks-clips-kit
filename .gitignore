@@ -7,4 +7,11 @@ out/
 .venv/
 **/__pycache__/
 *.log
+*.tmp
+.env
+.env.*
 .DS_Store
+ricks-clips/code/**/*.mp4
+ricks-clips/code/**/*.png
+ricks-clips/code/**/*.jpg
+!demo/02_mritak_demo.mp4
