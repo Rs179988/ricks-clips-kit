@@ -4,7 +4,7 @@
  * Uses verified live Gemini transcription model `gemini-transcribe-1` via @google/genai.
  * Reads GEMINI_API_KEY strictly from environment (never hardcoded).
  */
-import {AudioTranscriptionConfigMode, GoogleGenAI} from '@google/genai';
+import {AudioTranscriptionConfigMode, GoogleGenAI, createPartFromUri} from '@google/genai';
 import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -112,7 +112,7 @@ async function main() {
     console.log(`Prepared gain-only -16 LUFS WAV: ${prepWavPath}`);
   }
 
-  const ai = new GoogleGenAI({apiKey});
+  const ai = new GoogleGenAI({apiKey, apiVersion: 'v1beta'});
   const customVocabulary = buildCustomVocab(scriptPath);
 
   console.log(`Uploading ${path.basename(inputPath)} for ${GEMINI_TRANSCRIBE_MODEL}...`);
@@ -132,7 +132,7 @@ async function main() {
     const response = await ai.models.generateContent({
       model: GEMINI_TRANSCRIBE_MODEL,
       contents: [
-        uploaded,
+        createPartFromUri(uploaded.uri, uploaded.mimeType),
         'Transcribe the spoken audio verbatim with word-level timestamps.',
       ],
       config: {
@@ -145,7 +145,7 @@ async function main() {
     const wordRecords = [];
 
     for (const part of parts) {
-      const words = part?.transcription?.words ?? [];
+      const words = part?.audioTranscription?.words ?? part?.transcription?.words ?? [];
       for (const w of words) {
         const token = (w.word ?? '').trim();
         if (!token) continue;
