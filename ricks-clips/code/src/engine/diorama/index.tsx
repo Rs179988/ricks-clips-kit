@@ -167,3 +167,78 @@ export const DioramaPlinth: React.FC<DioramaPlinthProps> = ({
     </group>
   );
 };
+
+export type CutawayStageProps = {
+  active?: boolean;
+  frame: number;
+  atFrame?: number;
+  callout?: string;
+  sublabel?: string;
+  arrows?: boolean;
+  accentColor?: string;
+  ringColor?: string;
+  position?: [number, number, number];
+  scale?: number;
+  children?: React.ReactNode;
+};
+
+const CONE = new THREE.ConeGeometry(1, 1, 16);
+const RING = new THREE.TorusGeometry(1, 0.025, 10, 48);
+
+/** Gate-safe dark-radial 3D explainer stage for 4-7s mid-video pattern interrupts (20-45s retention guard). */
+export const CutawayStage: React.FC<CutawayStageProps> = ({
+  active = true,
+  frame,
+  atFrame = 0,
+  callout = '',
+  sublabel = '',
+  arrows = true,
+  accentColor = '#e5a93c',
+  ringColor = '#3f95ad',
+  position = [0, 1.35, -0.55],
+  scale = 1,
+  children,
+}) => {
+  if (!active || frame < atFrame) return null;
+  const df = frame - atFrame;
+  const popK = df < 8 ? Math.min(1, 0.25 + df * 0.12) : 1;
+  const pulse = 1 + 0.035 * Math.sin(df * 0.22);
+  const arrowSlide = Math.sin(df * 0.25) * 0.08;
+
+  const bgMat = stdMat('cutaway:disc', {color: '#0c1018', roughness: 0.92, metalness: 0.04});
+  const ringMat = stdMat(`cutaway:ring:${ringColor}`, {color: ringColor, emissive: ringColor, emissiveIntensity: 0.35, roughness: 0.4});
+  const accMat = stdMat(`cutaway:acc:${accentColor}`, {color: accentColor, emissive: accentColor, emissiveIntensity: 0.45, roughness: 0.35});
+  const tex = callout ? getSlamTexture(callout, sublabel || 'EVIDENCE BREAKDOWN', '', 'gold') : null;
+  const cardMat = tex
+    ? stdMat(`cutaway:card:${callout}:${sublabel}`, {map: tex, roughness: 0.62, metalness: 0.04})
+    : accMat;
+
+  return (
+    <group position={position} scale={scale * popK}>
+      {/* Deep dark radial medallion backing isolating explainer props from background clutter */}
+      <mesh geometry={CYL} material={bgMat} position={[0, 0, -0.36]} rotation={[Math.PI / 2, 0, 0]} scale={[2.35, 0.08, 2.35]} />
+      <mesh geometry={RING} material={ringMat} position={[0, 0, -0.26]} scale={[1.45 * pulse, 1.45 * pulse, 1]} />
+      <mesh geometry={RING} material={accMat} position={[0, 0, -0.20]} scale={[1.02 * (2 - pulse), 1.02 * (2 - pulse), 1]} />
+
+      {/* Converging radial indicator arrows illustrating pressure / loophole / shortfall */}
+      {arrows && [0, Math.PI / 2, Math.PI, Math.PI * 1.5].map((ang, idx) => {
+        const r = 0.88 - arrowSlide;
+        return (
+          <mesh
+            key={idx}
+            geometry={CONE}
+            material={accMat}
+            position={[Math.cos(ang) * r, Math.sin(ang) * r, 0.05]}
+            rotation={[0, 0, ang + Math.PI / 2]}
+            scale={[0.09, 0.22, 0.09]}
+          />
+        );
+      })}
+
+      {callout && (
+        <mesh geometry={PLANE} material={cardMat} position={[0, 0.72, 0.04]} scale={[1.42, 0.78, 1]} />
+      )}
+      <group position={[0, -0.1, 0.08]}>{children}</group>
+    </group>
+  );
+};

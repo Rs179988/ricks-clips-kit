@@ -1,22 +1,31 @@
-// TEMPLATE camera: one continuous take per beat; keys name custom cast + props on the 6m diorama.
+// TEMPLATE camera: FS diorama opener -> MCU on speaking character quote -> dark-radial CutawayStage explainer.
 import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
-import {T} from '../../engine/core/clock';
 import {SHOT_REAL as R} from './timeline';
 
-export const PROPS: Props = {};
+export const PROPS: Props = {
+  cutaway: [[0, 1.45, -0.55], [0.75, 0.65, 0.45]],
+};
 export const TAKES: Take[] = [
   {
     name: 'intro',
     why: 'custom cast flanking the desk + EvidenceSlam3D plaque on the diorama plinth',
     keys: [
       K(R.intro, ['protagonist', 'official'], 'FS', 12, 12, 44, {push: 1.04}),
-      K(T('intro', 'test'), ['protagonist', 'official'], 'FS', -8, 10, 42, {move: 'arc', lead: 0.3, dur: 0.9, push: 1.06}),
     ],
   },
   {
-    name: 'wave',
-    why: 'cut: closer expressive gesture on protagonist',
-    keys: [K(R.wave, 'arms:protagonist', 'MCU', 14, 4, 40, {push: 1.05})],
+    name: 'quote',
+    why: 'cut into MCU on speaking antagonist during interjection line',
+    keys: [
+      K(R.quote, 'official', 'MCU', -12, 4, 38, {push: 1.06}),
+    ],
+  },
+  {
+    name: 'cutaway',
+    why: 'cut into dark-radial CutawayStage diagram breakdown',
+    keys: [
+      K(R.cutaway, 'prop:cutaway', 'MS', 0, 3, 40, {push: 1.05}),
+    ],
   },
 ];
 export const KICKS: Kick[] = [];

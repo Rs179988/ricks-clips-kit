@@ -293,7 +293,14 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
     const q = ACTS[c.from.act]({...ctx, lf: 999}); q.expr = c.from.expr ?? p.expr;
     p = blend(q, p, sm(c.k ?? 1));
   }
-  if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
+  if (c.talk) {
+    p.vis = viseme(f, s);
+    // Subtle bounded vocal emphasis nod & jaw energy (safe for CAMFACE / POP / SNAP gates)
+    p.hd += 0.032 * Math.sin(f * 0.42 + s);
+    p.hy += 0.006 * Math.abs(Math.sin(f * 0.56 + s));
+    p.lookY += 0.006 * Math.sin(f * 0.48 + s);
+    p.brow += 0.014 * Math.pow(pos(Math.sin(f * 0.24 + s)), 3);
+  }
   if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
   if (c.basket && !c.hold) applyCarry(p, c, view, L.scale ?? 1);
   if (c.sit) {
@@ -481,8 +488,8 @@ const Headgear3D: React.FC<{who: Who; rx: number; ry: number; rz: number; hairTi
       return (
         <group position={[0, ry * 0.56, -0.01]} rotation={[0.04, 0, hairTilt]}>
           <mesh geometry={GEOS.sphere} material={matStd(hatCol, 0.85, 0.03)} position={[0, 0.06, 0]} scale={[rx * 1.14, ry * 0.68, rz * 1.12]} layers={NOINK} castShadow receiveShadow />
-          <mesh geometry={GEOS.torus} material={matStd(hatCol, 0.84, 0.03)} position={[0, 0.02, 0]} rotation={[Math.PI / 2 - 0.08, 0.14, 0]} scale={[rx * 1.08, rz * 1.07, 0.30]} layers={NOINK} castShadow />
-          <mesh geometry={GEOS.torus} material={matStd(bandCol, 0.82, 0.04)} position={[0, 0.075, 0.01]} rotation={[Math.PI / 2 + 0.08, -0.14, 0]} scale={[rx * 1.03, rz * 1.03, 0.24]} layers={NOINK} castShadow />
+          <mesh geometry={GEOS.torus} material={matStd(hatCol, 0.84, 0.03)} position={[0, 0.02, 0]} rotation={[Math.PI / 2 - 0.08, 0.14, 0]} scale={[rx * 1.11, rz * 1.10, 0.30]} layers={NOINK} castShadow />
+          <mesh geometry={GEOS.torus} material={matStd(bandCol, 0.82, 0.04)} position={[0, 0.082, 0.015]} rotation={[Math.PI / 2 + 0.08, -0.14, 0]} scale={[rx * 1.12, rz * 1.11, 0.22]} layers={NOINK} castShadow />
           <mesh geometry={GEOS.sphere} material={matStd(hatCol, 0.84, 0.04)} position={[0, 0.13, rz * 0.42]} scale={[0.052, 0.075, 0.045]} layers={NOINK} castShadow />
         </group>
       );

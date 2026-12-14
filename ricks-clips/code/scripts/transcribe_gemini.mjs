@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Stage 3 Gemini Audio Transcription & Exact Frame Alignment CLI.
- * Uses verified live Gemini transcription model `gemini-transcribe-1` via @google/genai.
+ * Uses verified live Gemini transcription model `gemini-transcribe-1` via @google/genai (v1alpha).
  * Reads GEMINI_API_KEY strictly from environment (never hardcoded).
  */
-import {AudioTranscriptionConfigMode, GoogleGenAI, createPartFromUri} from '@google/genai';
+import {AudioTranscriptionConfigMode, GoogleGenAI, createPartFromBase64, createPartFromUri} from '@google/genai';
 import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -112,14 +112,23 @@ async function main() {
     console.log(`Prepared gain-only -16 LUFS WAV: ${prepWavPath}`);
   }
 
-  const ai = new GoogleGenAI({apiKey, apiVersion: 'v1beta'});
+  const ai = new GoogleGenAI({apiKey, httpOptions: {apiVersion: 'v1alpha'}});
   const customVocabulary = buildCustomVocab(scriptPath);
 
-  console.log(`Uploading ${path.basename(inputPath)} for ${GEMINI_TRANSCRIBE_MODEL}...`);
-  const uploaded = await ai.files.upload({
-    file: inputPath,
-    config: {mimeType: mimeFor(inputPath)},
-  });
+  const fileSize = fs.statSync(inputPath).size;
+  let uploaded = null;
+  let audioPart = null;
+  if (fileSize <= 18 * 1024 * 1024) {
+    console.log(`Transcribing ${path.basename(inputPath)} inline via ${GEMINI_TRANSCRIBE_MODEL}...`);
+    audioPart = createPartFromBase64(fs.readFileSync(inputPath).toString('base64'), mimeFor(inputPath));
+  } else {
+    console.log(`Uploading ${path.basename(inputPath)} for ${GEMINI_TRANSCRIBE_MODEL}...`);
+    uploaded = await ai.files.upload({
+      file: inputPath,
+      config: {mimeType: mimeFor(inputPath)},
+    });
+    audioPart = createPartFromUri(uploaded.uri, uploaded.mimeType || mimeFor(inputPath));
+  }
 
   try {
     const audioTranscriptionConfig = {
@@ -131,10 +140,7 @@ async function main() {
 
     const response = await ai.models.generateContent({
       model: GEMINI_TRANSCRIBE_MODEL,
-      contents: [
-        createPartFromUri(uploaded.uri, uploaded.mimeType),
-        'Transcribe the spoken audio verbatim with word-level timestamps.',
-      ],
+      contents: [audioPart],
       config: {
         temperature: 0,
         audioTranscriptionConfig,

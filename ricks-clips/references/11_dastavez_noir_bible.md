@@ -21,19 +21,21 @@ No copycat white-ball stick figures, no heavy cartoon ink outlines, and no lazy 
 
 ## 2. Hard Rules — Custom Cast & Fresh World Per Story
 
-1. **MANDATORY Custom Cast (`src/videos/<story>/cast.ts`):**
-   - Every new story MUST define its own characters via `registerStoryCast(castMap)` in `src/videos/<story>/cast.ts` and import it at the top of `stage.ts`.
-   - Reuse of `02_mritak`'s cast (`lalbihari`, `chacha`, `babu`, `patni`, `gramin1–6`) in unrelated stories is **BANNED**.
+1. **MANDATORY Custom Story-Matched Cast (`src/videos/<story>/cast.ts`):**
+   - Every new story MUST define its own bespoke characters with story-matched wardrobe, headgear, and props via `registerStoryCast(castMap)` in `src/videos/<story>/cast.ts` and import it at the top of `stage.ts`.
+   - Reuse of `02_mritak`'s cast (`lalbihari`, `chacha`, `babu`, `patni`, `gramin1–6`) or generic mismatched outfits in unrelated stories is **BANNED**.
+   - **Narrator + Character Interjections (`80–85% / 15–20%`):** Max `2–3` character quotes (`3–9` words each) voiced inline in single `voice.wav`, tagged via `[speak:who:role:LABEL]...[/speak]` in `script.txt`, driven by `talk={isSpeaking(SPEAKER_SPANS, who, f)}` in `MCU`/`CU` framing with `'manic'` spiral eyes / peak `Expr` and Amber Gold / Ice Cyan speaker caption badges.
 
 2. **MANDATORY Fresh World Per Story (`DioramaPlinth` + Custom Script Props):**
    - Every new story MUST build its own custom `6 m × 6 m` modular tabletop diorama plinth(s) (`<DioramaPlinth />` from `engine/diorama`) and floating 3D evidence vignette matched directly to the script (e.g., kirana counter + digital weighing scale, Ludhiana railway platform + coach nose, bank counter grille, post-office desk).
-   - Blindly importing `<Azamgarh />` (`engine/kits/india/azamgarh`) or copying a generic district courtroom when the story is not set there is **BANNED**.
+   - Blindly importing `<Azamgarh />` (`engine/kits/india/azamgarh`) or repeating a generic district courtroom when the story is not set there is **BANNED**.
    - Avoid coplanar z-fighting faces on all custom diorama props (keep decal offset `>= 0.004 m`, cache every `CanvasTexture` by full dynamic state key).
 
 ---
 
-## 3. Kinetic Evidence & Audio-Visual Punch
+## 3. Mid-Video Retention, 3-Act Lighting, Cutaways & Endings
 
-- **`EvidenceSlam3D` (`src/engine/diorama/index.tsx`):** Drop dramatic 3D world-space stat/verdict plaques (`"15/16"`, `"₹20 → ₹15,000"`, `"19 YEARS"`) synchronized to `atFrame` on reveal/twist beats.
-- **`sfxCameraPunch(frame, SFX)` (`src/engine/camera/sfxPunch.ts`):** Automatically applies a crisp `2–4` frame FOV micro-punch (`+1.5°` to `+3.0°` spring decay) on high-impact / meme SFX cues (`impact`, `dramatic_hit`, `vine_boom`, `stamp_slam`, `record_scratch`, `crowd_gasp`, `cash_register`, `meme/*`, or `v >= 0.60`), without altering camera position so `CAMFACE` & `SNAP` gates never fail.
-- **SFX Tiers (`0.30–0.85` allowed):** Foley/UI `0.35–0.55`, impacts/meme stings `0.60–0.85`, optional background tension/noir bed `AUDIO.bed` at `-28 to -32 LUFS`. Custom user memes live in `public/sfx/meme/` (`'meme/<name>'`).
+- **Mid-Video 20–45 s Dip Guard (`<CutawayStage>`):** Include **1 mandatory `4–7 s` `<CutawayStage>` beat** (`engine/diorama/index.tsx`) isolating dark-radial explainer props, converging arrows, and large loophole/math stats (`15 vs 16`, `"₹20 → ₹15,000"`) clear of the main diorama.
+- **3-Act Dastavez-Noir Lighting (`NOIR_MOOD` in `look.ts`):** Map shots cleanly across `'hook'` (crisp tungsten key), `'struggle'` (moody low-key + strong cool teal rim `#5ec4db` on dark `#0e121a` slate), and `'climax'` (high-contrast golden spotlight + vivid `<EvidenceSlam3D />`).
+- **`EvidenceSlam3D` & `sfxCameraPunch`:** Sync spring-recoil evidence plaques and `+1.5°..+3.0°` FOV camera punches to `vine_boom`, `record_scratch`, `stamp_slam`, `dramatic_hit`, and `meme/*` cues (`0.30–0.85` tier; optional `-30 LUFS` `AUDIO.bed` automatically ducks for `0.25 s` right before impact hits).
+- **Ending Rule:** End **`0.3 s` after the last spoken word** with a **Role-Reversal Visual Mirror** (final `2–3 s` mirroring frame `0:00` on the defeated antagonist) or a **Karmic Receipt Slam** (zero `"Subscribe"` or filler moral tags).

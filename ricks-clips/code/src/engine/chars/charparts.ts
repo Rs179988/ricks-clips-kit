@@ -173,8 +173,8 @@ export const getShape = (who: Who): Shape => SHAPES[who] ?? SHAPES.lalbihari;
 // ---------- crisp curved face feature textures (eyes, brows, viseme mouths — zero white-ball/outline fill) ----------
 export type Expr =
   | 'neutral' | 'happy' | 'fake' | 'sad' | 'smirk' | 'worried' | 'surprised' | 'closed' | 'wink' | 'angry' | 'smug' | 'tired' | 'proud'
-  | 'rage' | 'grin' | 'shock';
-type EyeK = 'dot' | 'happy' | 'wide' | 'half' | 'closed' | 'wink' | 'tired' | 'blink' | 'lid';
+  | 'rage' | 'grin' | 'shock' | 'manic';
+type EyeK = 'dot' | 'happy' | 'wide' | 'half' | 'closed' | 'wink' | 'tired' | 'blink' | 'lid' | 'spiral';
 type BrowK = 'flat' | 'up' | 'high' | 'worried' | 'angry' | 'smirk';
 export type MouthK = 'line' | 'smile' | 'grin' | 'teeth' | 'frown' | 'smirk' | 'o' | 'wavy' | 'pant' | 'grit';
 
@@ -195,6 +195,7 @@ export const EXPR: Record<Expr, {e: EyeK; b: BrowK; m: MouthK}> = {
   rage: {e: 'dot', b: 'angry', m: 'grit'},
   grin: {e: 'wide', b: 'up', m: 'grin'},
   shock: {e: 'wide', b: 'high', m: 'teeth'},
+  manic: {e: 'spiral', b: 'high', m: 'teeth'},
 };
 export type Vis = 'M' | 'A' | 'E' | 'O';
 export type HandK = 'fist' | 'open' | 'point' | 'thumb';
@@ -286,6 +287,24 @@ export function eyesTex(k: EyeK, q = 0): PartTex {
         g.arc(x + ox + 0.007, 0.011, 0.0038, 0, 7);
         g.fillStyle = '#fffcf5';
         g.fill();
+      } else if (kk === 'spiral') {
+        // Manic red-ring spiral eyes (shock / villain outburst)
+        ell(g, x, 0.002, 0.028, 0.03);
+        g.fillStyle = '#faf4ed';
+        g.fill();
+        g.lineWidth = 0.005;
+        g.strokeStyle = '#c42622';
+        g.stroke();
+        g.beginPath();
+        for (let a = 0; a <= Math.PI * 4.5; a += 0.35) {
+          const rr = (a / (Math.PI * 4.5)) * 0.023;
+          const sx = x + Math.cos(a) * rr, sy = 0.002 + Math.sin(a) * rr;
+          if (a === 0) g.moveTo(sx, sy);
+          else g.lineTo(sx, sy);
+        }
+        g.lineWidth = 0.0042;
+        g.strokeStyle = '#c42622';
+        g.stroke();
       } else if (kk === 'lid') {
         g.save();
         g.beginPath();

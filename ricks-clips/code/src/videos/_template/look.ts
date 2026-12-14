@@ -1,4 +1,4 @@
-// TEMPLATE look story: Dastavez-Noir (NOIR = true hides InkPass cartoon outlines; STORE_FX = false hides store bulbs).
+// TEMPLATE look story: Dastavez-Noir (NOIR = true hides InkPass cartoon outlines; 3-act lighting mood presets per shot).
 import type {Tod} from '../../engine/look/look';
 export const TOD: [number, Tod][] = [[0, 'day']];
 export const INTERIOR = {
@@ -13,3 +13,8 @@ export const INTERIOR = {
 export const MOOD = (_f: number) => 0;
 export const STORE_FX = false;
 export const NOIR = true;
+export const NOIR_MOOD: Record<string, 'hook' | 'struggle' | 'climax'> = {
+  intro: 'hook',
+  quote: 'climax',
+  cutaway: 'struggle',
+};

@@ -10,7 +10,7 @@ For when the user gives a finished voiceover. The voice is the master clock: the
   | English | English |
   | Hindi (incl. Hinglish) | **Roman Hindi** — the Hindi words written in English letters (`paise bachana zaroori hai`). English words said inside Hindi keep their English spelling (`credit card`, `loan`, `interest`). |
   Never Devanagari on screen (the caption font is Latin-only and the audience reads Roman Hindi), never an English translation of a Hindi line.
-- **Caption style stays the house style** (`Video.tsx`): 1–3 words, lowercase, white heavy font + black outline, centred at ~70 % height, hard swap, word-synced.
+- **Caption style & speaker separation (`Video.tsx`):** 1–3 words, lowercase, Archivo Black + black stroke at ~70 % height, hard swap, word-synced. Narrator text is crisp white `#fff`; inline quoted character speech (`SPEAKER_SPANS`) displays **Amber Gold `#ffd454`** (protagonist) or **Ice Cyan `#72e5ff`** (antagonist) + compact uppercase `[LABEL]` badge.
 - **SFX at 30–85 % gain tiers** (`0.35–0.55` Foley/UI/transitions, `0.60–0.85` impacts/meme stings with `-16 LUFS` voice at `1.0`), only on something the viewer sees. Custom clips live in `public/sfx/meme/`.
 
 ## Step 1 · Level the voice (gain only)
@@ -47,12 +47,16 @@ Spelling: write it the way the audience types Hinglish in comments, and keep it 
 
 `apply` refuses Devanagari, empty rows or a changed row count.
 
-## Step 4 · Timeline
-Copy `words.txt` (or `words_roman.txt`) into `script.txt`, then insert the `[shot]` markers. Don't retype words, because timeline.py matches the script to the timings word by word.
+## Step 4 · Timeline & Inline Speaker Spans (`[speak:who:role:LABEL]`)
+Copy `words.txt` (or `words_roman.txt`) into `script.txt`, then insert `[shot]` markers plus optional inline character-dialogue spans (`2–3` per episode, `3–9` words each) for lines voiced in character inside the single VO track:
+```text
+[intro] Clerk hanskar bola, [speak:clerk:antag:CLERK] 20 rupaye? [/speak] [cutaway] Fifteen versus sixteen.
 ```
+Don't retype spoken words — `timeline.py` strips `[speak:...]` / `[/speak]` cleanly before building `WORDS`/`CAPS` and emits typed `SPEAKER_SPANS` (`isSpeaking(SPEAKER_SPANS, who, f)` in `clock.ts`) + breaks `CAPS` cleanly on speaker changes:
+```bash
 python3 src/engine/tools/timeline.py script.txt words.json|words_roman.json public/<id>/voice.wav src/videos/<id>/timeline.ts
 ```
-Then stage / takes / set as usual (01–08). `set.tsx`: `AUDIO.voice = '<id>/voice.wav'`.
+Then stage / takes / set as usual (`01–11`). `set.tsx`: `AUDIO.voice = '<id>/voice.wav'`. When `AUDIO.bed` is set (`-28 to -32 LUFS`), `Video.tsx` automatically ducks the bed silently for `0.25 s` right before high-impact/meme SFX hits.
 
 ## Step 5 · Sound effects (`src/videos/<id>/sfx.ts`)
 Library: `public/sfx/*.wav` (33 clips at **48 kHz**, normalized to **−16.0 LUFS** or **−1.5 dBFS peak** for < 0.3 s transients via `src/engine/tools/sfx_synth.py`), plus a drop-in folder `public/sfx/meme/` for custom Indian/viral meme audio (`'meme/<name>'`).

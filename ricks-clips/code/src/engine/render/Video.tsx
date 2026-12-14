@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import {InkPass, GradeEffect, GradeParams, LensBlur} from '../look/ink';
 import {LOOK_LIGHT, LOOK_FOG, LOOK_CHAR_TINT, LOOK_HALO, LOOK_GRADE, LOOK_BLACK, LOOK_BLOOM, LOOK_NOISE, LOOK_DOF, LOOK_BG, LOOK_PREM, LOOK_COLOUR, todAt, X, XV} from '../look/look';
 import {AOPass, PREM, ColourEffect} from '../look/premium';
-import {TOTAL, shotAt, type V3, warp} from '../core/clock';
+import {TOTAL, shotAt, type V3, warp, SPEAKER_SPANS, getActiveSpeaker} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
@@ -24,8 +24,18 @@ import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import {moodAt} from '../kits/grocery/store';
 import {SfxTrack} from '../audio/SfxTrack';   // SFX v2: story cues from @story/sfx at 0.30-0.85 under the voice
 import {SFX} from '@story/sfx';
+import type {Sfx} from '../audio/sfx_api';
 import {sfxCameraPunch} from '../camera/sfxPunch';
 const NOIR = !!(STORY_LOOK as any).NOIR;
+export type NoirMood = 'hook' | 'struggle' | 'climax';
+const DUCK_SOUNDS = new Set(['vine_boom', 'record_scratch', 'dramatic_hit', 'stamp_slam', 'impact']);
+const bedVolAt = (rt: number, cues: readonly Sfx[]) => {
+  for (const c of cues) {
+    const base = c.s.split('/').pop()?.replace(/\.\w+$/, '') ?? c.s;
+    if ((c.s.startsWith('meme/') || DUCK_SOUNDS.has(base) || (c.v ?? 0.45) >= 0.60) && rt >= c.t - 0.25 && rt < c.t + 0.08) return 0;
+  }
+  return 0.18;
+};
 export {TOTAL};
 const plane = new THREE.PlaneGeometry(1, 1);
 
@@ -50,7 +60,7 @@ const shaftTex = (() => { if (typeof document === 'undefined') return null as an
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const LAMPS: V3[] = [[0, 2.95, -10], [0, 2.95, -6], [0, 2.95, -2], [0, 2.95, 1.5]];
 
-const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, extra, at}) => {
+const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3; noirMood?: NoirMood}> = ({f, extra, at, noirMood}) => {
   const k = moodAt(f), spotT = useMemo(() => new THREE.Object3D(), []), keyT = useMemo(() => new THREE.Object3D(), []), poolT = useMemo(() => new THREE.Object3D(), []);
   const sh = shotAt(f), wk = !!INTERIOR && INTERIOR.shots.includes(sh.name), ox = wk ? INTERIOR.centre[0] : Math.max(-40, Math.min(40, at.x)), oz = wk ? INTERIOR.centre[1] : Math.max(2, Math.min(16, at.z));
   const sw = extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0;   // time-lapse: the sun swings across the street
@@ -60,6 +70,8 @@ const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, e
   const L = {...L0, hemiI: L0.hemiI * XV('fill', 1), ambI: L0.ambI * XV('fill', 1), sunI: L0.sunI * XV('sun', 1)};   // XV: A/B overrides only
   { const ev = XV('ev', 1); L.sunI *= ev; L.hemiI *= ev; L.ambI *= ev; L.rimI *= ev; L.bounceI *= ev; }
   if (IN) { L.sunI *= IN.sun; L.hemiI *= IN.sky; L.ambI *= IN.amb; L.rimI *= IN.rim; }
+  if (noirMood === 'struggle') { L.sunI *= 0.72; L.ambI *= 0.68; L.hemiI *= 0.78; L.rimI *= 1.38; L.rim = '#5ec4db'; }
+  else if (noirMood === 'climax') { L.sunI *= 1.15; L.sun = '#ffe2ab'; L.rimI *= 1.25; L.rim = '#7ae0f0'; }
   // PREMIUM shadows: the light sits P.shadow.dist m away along the sun direction and its shadow camera covers +-extent m, so
   // off-screen buildings / awnings / cars throw their shadows into the frame (v4: dist 0 = 13 m, +-11 m)
   const SH = P.shadow.extent, SM = P.shadow.mapSize;
@@ -156,7 +168,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
     </EffectComposer>), [fx]);
 };
 
-// ---------- captions (matched to Ricks Clips: 1-3 words, lowercase, white heavy + black outline, ~74px@1080 ascender 54px, centre 70 % height, hard swap) ----------
+// ---------- captions (narrator crisp white; quoted characters Amber Gold / Ice Cyan + uppercase badge, 1-3 words, ~70% height) ----------
 const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
   const t = f / 30; let ci = -1;
   for (let i = 0; i < CAPS.length; i++) if (WORDS[CAPS[i][0]][1] <= t) ci = i;
@@ -165,10 +177,23 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   if (t > Math.min(end, next)) return null;
   const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
   const k = width / 1080;
+  const midF = Math.round(((WORDS[a][1] + WORDS[b][2]) * 0.5) * 30);
+  const sp = getActiveSpeaker(SPEAKER_SPANS, Math.round(f)) ?? getActiveSpeaker(SPEAKER_SPANS, midF);
+  const capColor = sp ? (sp.role === 'antag' ? '#72e5ff' : '#ffd454') : '#fff';
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
-      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
-      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center', padding: `0 ${50 * k}px`}}>
+      {sp && (
+        <div style={{marginBottom: 8 * k}}>
+          <span style={{display: 'inline-block', padding: `${4 * k}px ${14 * k}px`, borderRadius: 999,
+            backgroundColor: 'rgba(16, 20, 28, 0.9)', border: `${2.5 * k}px solid ${capColor}`,
+            fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 22 * k, color: capColor, letterSpacing: 1.5 * k, lineHeight: 1.1}}>
+            [{(sp.label || sp.who).toUpperCase()}]
+          </span>
+        </div>
+      )}
+      <div style={{fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: capColor, letterSpacing: 0.5 * k,
+        WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`}}>{txt}</div>
+    </div>
   );
 };
 
@@ -188,22 +213,24 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
-  const bg = NOIR ? new THREE.Color('#141820') : new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k);
-  const fogC = NOIR ? new THREE.Color('#161a22') : new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
+  const shName = shotAt(f).name;
+  const noirMood: NoirMood | undefined = (st as any).noirMood ?? (STORY_LOOK as any).NOIR_MOOD?.[shName];
+  const bg = NOIR ? new THREE.Color(noirMood === 'struggle' ? '#0e121a' : '#141820') : new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k);
+  const fogC = NOIR ? new THREE.Color(noirMood === 'struggle' ? '#10141c' : '#161a22') : new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
   const voice = (getInputProps() as any).voice !== false;
   const punchFov = sfxCameraPunch(Math.round(rt * 30), SFX);
   const rigCam = punchFov > 0 ? {...cc, fov: cc.fov + punchFov} : cc;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
-      {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
+      {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} volume={(frame) => bedVolAt(frame / 30, SFX)} />}
       <SfxTrack />
       <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : ''].join(' ').trim() || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows={{type: THREE.PCFShadowMap}} gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
         <Rig c={rigCam} />
-        <Lights f={f} extra={st.extra} at={cc.anchor} />
+        <Lights f={f} extra={st.extra} at={cc.anchor} noirMood={noirMood} />
         <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
         {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
         <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
