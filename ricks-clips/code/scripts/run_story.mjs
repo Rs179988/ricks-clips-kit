@@ -23,10 +23,9 @@ if (!fs.existsSync(tsconfig)) {
   process.exit(1);
 }
 
-const run = (bin, binArgs, extraEnv = {}) => {
-  const res = spawnSync(bin, binArgs, {
+const run = (cliPath, cliArgs, extraEnv = {}) => {
+  const res = spawnSync(process.execPath, [path.resolve(cliPath), ...cliArgs], {
     stdio: 'inherit',
-    shell: process.platform === 'win32',
     env: {...process.env, VIDEO: video, ...extraEnv},
   });
   process.exit(res.status ?? 1);
@@ -34,20 +33,20 @@ const run = (bin, binArgs, extraEnv = {}) => {
 
 switch (cmd) {
   case 'gates':
-    run('npx', ['tsx', '--tsconfig', tsconfig, 'src/engine/check/gates.ts']);
+    run('node_modules/tsx/dist/cli.mjs', ['--tsconfig', tsconfig, 'src/engine/check/gates.ts']);
     break;
   case 'typecheck':
-    run('npx', ['tsc', '--noEmit', '-p', tsconfig]);
+    run('node_modules/typescript/bin/tsc', ['--noEmit', '-p', tsconfig]);
     break;
   case 'still-full': {
     const frame = flagVal('--frame', '60');
     const out = flagVal('--out', `out/${video}_still_full.png`);
-    run('npx', ['remotion', 'still', 'src/index.ts', 'Preview', out, `--frame=${frame}`], {REMOTION_LOOK: 'full'});
+    run('node_modules/@remotion/cli/remotion-cli.js', ['still', 'src/index.ts', 'Preview', out, `--frame=${frame}`], {REMOTION_LOOK: 'full'});
     break;
   }
   case 'preview-full': {
     const out = flagVal('--out', `out/${video}_preview_full.mp4`);
-    run('npx', ['remotion', 'render', 'src/index.ts', 'Preview', out], {REMOTION_LOOK: 'full'});
+    run('node_modules/@remotion/cli/remotion-cli.js', ['render', 'src/index.ts', 'Preview', out], {REMOTION_LOOK: 'full'});
     break;
   }
   default:

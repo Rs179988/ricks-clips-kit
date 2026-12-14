@@ -13,7 +13,7 @@ const D2R = Math.PI / 180;
 import {shotAt, cl, type V3, TOTAL, oldF, realOf, span, shotEndReal, T, SHOT_REAL, END_REAL} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {computePose, PersonP} from '../chars/rig';
-import {SK, LOOKS, CART_K} from '../chars/charparts';
+import {SK, LOOKS, CART_K, getLook} from '../chars/charparts';
 import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
 import type {Size, Setup, Move, Take} from './takes_api';
 export type {Size, Setup, Move, Take};
@@ -39,7 +39,7 @@ export function viewOf(c: PersonP, cam: THREE.Vector3, vel?: THREE.Vector3 | nul
   return {yaw, view, dir};
 }
 export function charPts(c: PersonP, f: number, cam: THREE.Vector3, vel?: THREE.Vector3 | null): CharPts {
-  const L = LOOKS[c.who], S = L.scale ?? 1, hk = L.headK ?? 1;
+  const L = getLook(c.who), S = L.scale ?? 1, hk = L.headK ?? 1;
   const {yaw, view, dir} = viewOf(c, cam, vel);
   const p = computePose(c, f, view, dir, cam), side = view === 'side', sg = side ? 1 : -1;
   const drop = (l: number[]) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
@@ -95,10 +95,10 @@ function sampleAt(sub: string[], size: Size, f: number, cam: THREE.Vector3): Sam
         const c = q.basket ? q.handR.clone().lerp(q.basket, 0.5) : q.handR; anchor.add(c); na++; continue; }
       nChar++; if (!head) head = q;
       pts.push(q.top, q.chin, q.cheekL, q.cheekR);
-      if (k === 'arms') { const S = LOOKS[st.people[i].who].scale ?? 1, r = q.cheekR.clone().sub(q.cheekL).setY(0).normalize();   // gesture box: fixed padding, does not chase waving hands
+      if (k === 'arms') { const S = getLook(st.people[i].who).scale ?? 1, r = q.cheekR.clone().sub(q.cheekL).setY(0).normalize();   // gesture box: fixed padding, does not chase waving hands
         pts.push(q.top.clone().addScaledVector(r, 0.55 * S).add(V(0, 0.2 * S, 0)), q.top.clone().addScaledVector(r, -0.55 * S).add(V(0, 0.2 * S, 0)), q.hips.clone().addScaledVector(r, 0.46 * S), q.hips.clone().addScaledVector(r, -0.46 * S)); }
       if (mid && sub.length > 1) pts.push(q.hips);
-      if (big) { const S = LOOKS[st.people[i].who].scale ?? 1, r = V(q.cheekR.x - q.cheekL.x, 0, q.cheekR.z - q.cheekL.z).normalize().multiplyScalar(0.3 * S);
+      if (big) { const S = getLook(st.people[i].who).scale ?? 1, r = V(q.cheekR.x - q.cheekL.x, 0, q.cheekR.z - q.cheekL.z).normalize().multiplyScalar(0.3 * S);
         pts.push(q.feet.clone().add(r), q.feet.clone().sub(r), q.hips.clone().add(r), q.hips.clone().sub(r)); }   // stable body box (no swinging hands -> no camera wobble)
       anchor.add(q.head); na++;
     } else if (k === 'car') { const c = st.cars[+arg]; if (!c) continue; const r = c.ry ?? 0;

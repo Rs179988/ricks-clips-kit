@@ -1,6 +1,6 @@
 ---
 name: "ricks-clips"
-description: "Ricks-clips - make viral-style 2D-character / 3D-world animated story shorts (YouTube Shorts, TikTok, Reels) with Three.js (0.187+), React 19, R3F 9, and Remotion 4.0.550, following the mandatory Stage 0 (Anti-Cliché Viral Audit) -> Stage 5 (Local RTX GPU Render) hybrid pipeline, including Gemini `gemini-transcribe-1` word-synced captions (English or Roman Hindi) and frame-locked SFX."
+description: "Ricks-clips - make viral-style Dastavez-Noir 3D matte-vinyl character & custom tabletop diorama story shorts (YouTube Shorts, TikTok, Reels) with Three.js (0.187+), React 19, R3F 9, and Remotion 4.0.550, following the mandatory Stage 0 (Anti-Cliché Viral Audit) -> Stage 5 (Local RTX GPU Render) hybrid pipeline, Gemini `gemini-transcribe-1` word-synced captions (English or Roman Hindi), and normalized -16 LUFS SFX."
 ---
 
 # Ricks-clips
@@ -30,10 +30,12 @@ Governed by root [`AGENTS.md`](../AGENTS.md) for the **Stage 0 -> Stage 5 Hybrid
 
 ## Saved Production Defaults
 - **Voice = master, untouched.** Gain levelling only unless user explicitly invokes `voice-cleanup`.
-- **Story = the voiceover.** Never edit recorded timing/word order. For India stories, reuse `kits/india` (`Azamgarh`, tehsil, record room, field, award hall) and Indian cast (`lalbihari`, `chacha`, `babu`, `patni`, `gramin1`-`gramin6`). Never depict real politicians directly; use posters/ballots/text.
-- **Captions:** Hindi voice -> **Roman Hindi** (`paise bachana`); English voice -> English. 1–3 words, lowercase, Archivo Black + black stroke.
-- **Lighting & Shadows (Upgraded Stack):** Default `Lite` tier (`ToneMappingMode.AGX` highlight roll-off, `THREE.PCFShadowMap` replacing removed `PCFSoftShadowMap`, `HDRLoader` in `src/engine/look/env.ts` replacing `RGBELoader`). `Full` adds sun-following face shading + brush line weight (`REMOTION_LOOK=full`).
-- **Sound effects:** 1 cue per visible event (`0.20–0.30` of voice RMS, ~1 every 2–3 s, `WHOOSH_LEAD = 0.12 s` before cuts).
+- **Story = the voiceover.** Never edit recorded timing/word order. Follow [`references/11_dastavez_noir_bible.md`](references/11_dastavez_noir_bible.md): **MANDATORY Custom Story-Matched Cast (`src/videos/<story>/cast.ts` via `registerStoryCast`)** + **Fresh `6m × 6m` Tabletop Diorama (`<DioramaPlinth />` + script-matched props)** for every story. Blindly reusing `kits/india` (`Azamgarh`), a generic courtroom, or `02_mritak`'s cast is **BANNED**. Never depict real politicians directly; use posters/ballots/text.
+- **Narrator + Character Interjections & Mid-Video Dip Guard (`02_STORY_FORMULA.md`):** Keep `80–85%` narrator / `15–20%` dialogue (`2–3` crisp `3–9` word lines voiced inline in single `voice.wav`, tagged `[speak:who:role:LABEL]...[/speak]` → `SPEAKER_SPANS` + `isSpeaking()` lip-sync + `MCU`/`CU` framing + Gold/Cyan speaker caption badges). Include **1 mandatory `4–7 s` `<CutawayStage>` diagram/explainer beat**, 3-act `NOIR_MOOD` lighting (`hook`/`struggle`/`climax`), and end with a **Role-Reversal Visual Mirror** or **Karmic Receipt Slam** (`0.3 s` after last word, zero "Subscribe"/moral filler).
+- **Dastavez-Noir Visuals:** Matte-vinyl / clay-terracotta 3D characters (`MeshStandardMaterial`, warm key + cool teal rim on dark charcoal/slate surround, **zero** `#fdf9f6` white-ball faces, **zero** `#241726` ink outlines, **zero** stick limbs; supports `'manic'` spiral eyes). Export `NOIR = true`, `NOIR_MOOD`, and `STORE_FX = false` in `look.ts` (`ToneMappingMode.AGX` + `THREE.PCFShadowMap` + `HDRLoader`).
+- **Sound effects:** 1 cue per visible event (**`0.30–0.85`** of `-16 LUFS` voice: Foley `0.35–0.55`, impact/meme `0.60–0.85`; ~1 every 1.5–3 s, `WHOOSH_LEAD = 0.12 s`; optional `AUDIO.bed` auto-ducks `0.25 s` pre-impact). Custom user clips live in `public/sfx/meme/` (`'meme/<name>'`). Use `<EvidenceSlam3D />` + `sfxCameraPunch` on punch/twist beats.
+- **What is inside:**
+  - [`references/11_dastavez_noir_bible.md`](references/11_dastavez_noir_bible.md): Signature "Dastavez-Noir" (1+2 Hybrid) look, custom cast & fresh diorama rules.
 
 ## Before Rendering Checklist
 - Zero coplanar faces in new sets (prevents z-fighting `SHIMMER`).
@@ -45,7 +47,7 @@ Governed by root [`AGENTS.md`](../AGENTS.md) for the **Stage 0 -> Stage 5 Hybrid
 | Path | Purpose |
 |---|---|
 | `references/00_topic_research_audit.md` | Mandatory Stage 0 anti-cliché ban list & 5-axis viral scorecard (`>= 42/50`) |
-| `references/01_WORKFLOW.md` – `10_STABILITY.md` | End-to-end method, story formula, camera, shapes, checks, light tiers, VO/SFX, stability |
+| `references/01_WORKFLOW.md` – `11_dastavez_noir_bible.md` | End-to-end method, story formula, camera, Dastavez-Noir bible, checks, VO/SFX, stability |
 | `library/characters/` & `library/environments/` | 20+ characters + grocery, downtown, and India sets |
 | `code/scripts/` | `transcribe_gemini.mjs` (`gemini-transcribe-1`), `still_cloud.mjs`, `render_rtx.mjs`, `run_story.mjs` |
 | `code/src/engine/` & `code/src/videos/` | Core Three.js + Remotion studio engine (`_template`, `01_example`, `02_mritak`) |

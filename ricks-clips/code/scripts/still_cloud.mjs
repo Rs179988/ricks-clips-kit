@@ -29,9 +29,10 @@ const browserExec = flag('--browser-executable', process.env.REMOTION_BROWSER_EX
 fs.mkdirSync(path.dirname(out), {recursive: true});
 
 const res = spawnSync(
-  'npx',
+  process.execPath,
   [
-    'remotion', 'still', 'src/index.ts', comp, out,
+    path.resolve('node_modules/@remotion/cli/remotion-cli.js'),
+    'still', 'src/index.ts', comp, out,
     `--frame=${frame}`,
     `--scale=${scale}`,
     '--gl=swangle',
@@ -40,7 +41,6 @@ const res = spawnSync(
   ],
   {
     stdio: 'inherit',
-    shell: process.platform === 'win32',
     env: {...process.env, VIDEO: video, REMOTION_LOOK: look},
   },
 );

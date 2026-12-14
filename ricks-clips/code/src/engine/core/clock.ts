@@ -1,15 +1,42 @@
 // ENGINE core/clock: time helpers shared by every video. Story timing comes from '@story/timeline'
-// (generated from the real voice: WORDS, CAPS, SHOT_START, OLD_TOTAL, SHOT_REAL, WORDS_REAL, END_REAL, VOICE_END, WARP, warp).
+// (generated from the real voice: WORDS, CAPS, SHOT_START, OLD_TOTAL, SHOT_REAL, WORDS_REAL, END_REAL, VOICE_END, WARP, warp, optional SPEAKER_SPANS).
 import * as THREE from 'three';
+import * as TL from '@story/timeline';
 import {SHOT_START, OLD_TOTAL, SHOT_REAL, WORDS_REAL, END_REAL, VOICE_END, WARP, warp} from '@story/timeline';
+
 export const FPS = 30;
 export const TOTAL = Math.ceil(VOICE_END * 30);
+
+export type SpeakerRole = 'protag' | 'antag' | 'other';
+export type SpeakerSpan = {
+  who: string;
+  role?: SpeakerRole;
+  label?: string;
+  startFrame: number;
+  endFrame: number;
+};
+
+/** Optional character-dialogue spans (empty [] for narrator-only legacy stories). */
+export const SPEAKER_SPANS: SpeakerSpan[] = ((TL as any).SPEAKER_SPANS as SpeakerSpan[] | undefined) ?? [];
+
+export function getActiveSpeaker(spans: readonly SpeakerSpan[] | undefined | null, frame: number): SpeakerSpan | null {
+  if (!spans || spans.length === 0) return null;
+  for (const sp of spans) {
+    if (frame >= sp.startFrame && frame <= sp.endFrame) return sp;
+  }
+  return null;
+}
+
+export function isSpeaking(spans: readonly SpeakerSpan[] | undefined | null, who: string, frame: number): boolean {
+  const active = getActiveSpeaker(spans, frame);
+  return !!active && active.who === who;
+}
 
 // ---------- math ----------
 export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ease = (t: number) => { t = cl(t); return t * t * (3 - 2 * t); };
 export const sm01 = ease;
-export const pop = (t: number) => { t = cl(t); return t < 1 ? 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2) : 1; }; // overshoot 0->1
+export const pop = (t: number) => { t = cl(t); return t < 1 ? 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2) : 1; };
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export type V3 = [number, number, number];
 export const lerp3 = (a: V3, b: V3, t: number) => V(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);

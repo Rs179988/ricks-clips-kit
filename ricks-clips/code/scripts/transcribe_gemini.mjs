@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Stage 3 Gemini Audio Transcription & Exact Frame Alignment CLI.
- * Uses verified live Gemini transcription model `gemini-transcribe-1` via @google/genai.
+ * Uses verified live Gemini transcription model `gemini-transcribe-1` via @google/genai (v1alpha).
  * Reads GEMINI_API_KEY strictly from environment (never hardcoded).
  */
 import {AudioTranscriptionConfigMode, GoogleGenAI, createPartFromBase64, createPartFromUri} from '@google/genai';
