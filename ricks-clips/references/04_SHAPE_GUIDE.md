@@ -1,12 +1,18 @@
-# SHAPE GUIDE - cut-out characters + toon set (reference: Ricks Clips shorts)
+# SHAPE GUIDE - Dastavez-Noir 3D Matte-Vinyl Characters + Diorama Sets
 
-Scope: silhouettes, angles, proportions, line weight. NOT colour/light, NOT detail level.
-Rule zero (user): keep things simple and stylised. Change the *shape* of a part, never add parts. Box-like cars without doors stay.
+> **Superseding Legacy 2D Rules:** Previous iterations (`src/meter_shape` / `src/meter_face`) used flat `#fdf9f6` white-ball cutout faces, dark stick limbs (`#3a2a2c`), and heavy `#241726` ink outlines. **All of those are now deprecated and replaced** by the **Dastavez-Noir (1+2 Hybrid)** 3D chassis in [`11_dastavez_noir_bible.md`](11_dastavez_noir_bible.md).
 
-Reference studied: videos 02 (railroad), 04 (storm oil), 06 (pachinko window); 12 frames, crops in `compare_sheet.jpg` (top band).
-Numbers below are measured on 1080x1920 frames scaled to 540x960, relative to head width (HW).
+## 1. Current 3D Matte-Vinyl Proportions (`SK` in `charparts.ts`)
+- **Head (`SK.RX: 0.258`, `SK.RY: 0.252`):** Sculpted 3D rounded vinyl head with warm diverse skin tones (`L.skin`), subtle 3D ears/nose, curved expression decals (`16` `Expr` states + lip-sync), 3D glasses/mustache, and 3D headgear (`short`, `parted`, `bun`, `turban`, `bald`, `cap`, `helmet`, plus `fedora`, `cloche`, `boater`).
+- **Torso (`SK.TOP: 0.56`, `SK.BOT: 0.075`, `SK.NECK: 0.49`):** Sculpted 3D torso silhouette + tailored 3D outfit geometry (`kurta`, `suit`, `uniform`, `advocate`, `saree`, `casual`, `apron`, `vest`, `overalls`, `dress`, `kid`).
+- **Capsule Limbs (`SK.T: 0.18`, `SK.S: 0.18`, `SK.UA: 0.215`, `SK.FA: 0.20`):** Tapered 3D beveled capsule sleeves, pants, matte-vinyl sculpted hands (`fist`, `open`, `point`, `thumb`), and rounded shoes (`~1.342 m` adult standing height before `scale`).
+- **Materials & Shading:** `MeshStandardMaterial` (`roughness: 0.72–0.86`, `metalness: 0.04–0.12`, `castShadow`, `receiveShadow`) on `NOINK` layer `3` — zero cartoon ink outlines under `ToneMappingMode.AGX` + `PCFShadowMap`.
 
-## 1. What the reference actually does (measured)
+## 2. Custom Per-Story Cast (`registerStoryCast`)
+Every story defines `src/videos/<story>/cast.ts` calling `registerStoryCast({ id: CustomCastSpec })` with `skin`, `hair`, `hairStyle`, `outfit`, `primaryColor`, optional `secondaryColor`, `accentColor`, `glasses`, `mustache`, `scale`, `propAccent`.
+
+---
+*(Historical notes preserved below only for proportion reference on legacy framing tables `SHAPES` and `SK`.)*
 | feature | Ricks Clips | ours before | gap |
 |---|---|---|---|
 | head | near-round to egg, h:w 1.0-1.15, widest just BELOW centre (cheeks/jaw), often sheared/tilted 3-8 deg | ellipse, h:w 0.92 (wider than tall), perfectly symmetric | read as "circles" |

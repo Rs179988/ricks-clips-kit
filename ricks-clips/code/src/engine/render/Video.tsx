@@ -22,7 +22,10 @@ import * as STORY_LOOK from '@story/look';
 const STORE_FX = (STORY_LOOK as any).STORE_FX !== false;
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import {moodAt} from '../kits/grocery/store';
-import {SfxTrack} from '../audio/SfxTrack';   // SFX v1: story cues from @story/sfx at 0.20-0.30 under the voice
+import {SfxTrack} from '../audio/SfxTrack';   // SFX v2: story cues from @story/sfx at 0.30-0.85 under the voice
+import {SFX} from '@story/sfx';
+import {sfxCameraPunch} from '../camera/sfxPunch';
+const NOIR = !!(STORY_LOOK as any).NOIR;
 export {TOTAL};
 const plane = new THREE.PlaneGeometry(1, 1);
 
@@ -147,7 +150,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
   return useMemo(() => (
     <EffectComposer multisampling={4}>
-      <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && <primitive object={fx.ink} dispose={null} />}
+      <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && !NOIR && <primitive object={fx.ink} dispose={null} />}
       <primitive object={fx.lens.pre} dispose={null} /><primitive object={fx.lens.main} dispose={null} />
       {!X('notone') && <primitive object={fx.tone} dispose={null} />}{fx.cv && !X('nocolour') && <primitive object={fx.cv} dispose={null} />}<primitive object={fx.grade} dispose={null} /><primitive object={fx.noise} dispose={null} />
     </EffectComposer>), [fx]);
@@ -185,8 +188,11 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
   const tod = todAt(f), FG = LOOK_FOG[tod];   // LOOK
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), k));
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
-  const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
+  const bg = NOIR ? new THREE.Color('#141820') : new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k);
+  const fogC = NOIR ? new THREE.Color('#161a22') : new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
   const voice = (getInputProps() as any).voice !== false;
+  const punchFov = sfxCameraPunch(Math.round(rt * 30), SFX);
+  const rigCam = punchFov > 0 ? {...cc, fov: cc.fov + punchFov} : cc;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
@@ -196,7 +202,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       <ThreeCanvas width={width} height={height} shadows={{type: THREE.PCFShadowMap}} gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
-        <Rig c={cc} />
+        <Rig c={rigCam} />
         <Lights f={f} extra={st.extra} at={cc.anchor} />
         <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
         {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}

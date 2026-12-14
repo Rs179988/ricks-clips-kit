@@ -1,17 +1,18 @@
 // CAPTIONS + SFX CHECKER: the captions say exactly the spoken words, in sync, in the Latin alphabet; the SFX are few,
-// on screen events, and 20-30 % volume.   (gates.ts runs it; direct: npx tsx --tsconfig ... src/engine/check/check_av.ts)
+// on screen events, 30-85 % volume, and peak >= -18 dBFS.   (gates.ts runs it; direct: npx tsx --tsconfig ... src/engine/check/check_av.ts)
 //   CAPWORDS (hard) the captions skip, repeat or reorder words of the voice (CAPS must cover WORDS 0..n-1 in order)
 //   CAPLEN   (hard) a caption longer than 3 words
 //   CAPLANG  (hard) a caption contains a non-Latin letter (Hindi voice -> Roman Hindi captions; the caption font is Latin)
 //   CAPTIME  (hard) a word ends before it starts, words go back in time, or a word lies outside the voice
 //   CAPWIDE  (warn) a caption wider than ~20 characters (it would wrap to two lines)
 //   CAPFLASH (warn) a caption on screen for less than 0.2 s (hard to read; merge with its neighbour if the voice allows)
-//   SFXVOL   (hard) an SFX volume outside 0.20-0.30          SFXFILE (hard) the sound file is missing in public/
+//   SFXVOL   (hard) an SFX volume outside 0.30-0.85          SFXFILE  (hard) the sound file is missing in public/
 //   SFXTIME  (hard) a cue before 0 s or after the voice       SFXSTACK (hard) two cues < 0.12 s apart (they smear)
-//   SFXGAP   (warn) two cues < 0.35 s apart                   SFXDENSE (warn) > 5 cues in a 6 s window
-//   SFXWHY   (warn) a cue without a reason (what you SEE when you hear it)
+//   SFXLOW   (hard) referenced SFX file peaks below -18 dBFS  SFXGAP   (warn) two cues < 0.35 s apart
+//   SFXDENSE (warn) > 5 cues in a 6 s window                  SFXWHY   (warn) a cue without a reason (what you SEE when you hear it)
 import * as fs from 'fs';
 import * as path from 'path';
+import {spawnSync} from 'child_process';
 import {WORDS, CAPS, VOICE_END} from '@story/timeline';
 import {SFX} from '@story/sfx';
 import {SFX_MIN, SFX_MAX, SFX_DEFAULT, sfxPath} from '../audio/sfx_api';
@@ -20,6 +21,60 @@ export type AvIssue = {kind: string; f: number; key: string; msg: string};
 /** letters the caption font (Archivo Black, latin + latin-ext) can draw; digits, $ % & and normal punctuation */
 const LATIN = /^[A-Za-z0-9À-ɏ'’"“”.,!?;:()\-–—$%&+\/#@*= ]*$/;
 const capText = (a: number, b: number) => WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["”“]/g, '');
+
+const PEAK_CACHE = new Map<string, number | null>();
+export const SFX_MIN_PEAK_DB = -18;
+
+/** Peak amplitude in dBFS for a WAV (fast pure-Node PCM parser) or non-WAV audio (ffmpeg volumedetect fallback). */
+export function measurePeakDb(filePath: string): number | null {
+  if (PEAK_CACHE.has(filePath)) return PEAK_CACHE.get(filePath)!;
+  let peakDb: number | null = null;
+  try {
+    if (filePath.toLowerCase().endsWith('.wav')) {
+      const buf = fs.readFileSync(filePath);
+      if (buf.length >= 44 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WAVE') {
+        let off = 12, fmt = 1, bits = 16;
+        while (off + 8 <= buf.length) {
+          const id = buf.toString('ascii', off, off + 4);
+          const sz = buf.readUInt32LE(off + 4);
+          const body = off + 8;
+          if (id === 'fmt ' && body + 16 <= buf.length) {
+            fmt = buf.readUInt16LE(body);
+            bits = buf.readUInt16LE(body + 14);
+          } else if (id === 'data') {
+            const end = Math.min(buf.length, body + sz);
+            let maxAbs = 0;
+            if (fmt === 1 && bits === 16) {
+              for (let p = body; p + 2 <= end; p += 2) {
+                const v = Math.abs(buf.readInt16LE(p)) / 32768;
+                if (v > maxAbs) maxAbs = v;
+              }
+              peakDb = maxAbs > 0 ? 20 * Math.log10(maxAbs) : -120;
+            } else if (fmt === 3 && bits === 32) {
+              for (let p = body; p + 4 <= end; p += 4) {
+                const v = Math.abs(buf.readFloatLE(p));
+                if (v > maxAbs) maxAbs = v;
+              }
+              peakDb = maxAbs > 0 ? 20 * Math.log10(maxAbs) : -120;
+            }
+            break;
+          }
+          off = body + sz + (sz & 1);
+        }
+      }
+    }
+    if (peakDb === null) {
+      const res = spawnSync('ffmpeg', ['-nostats', '-i', filePath, '-af', 'volumedetect', '-f', 'null', '-'], {encoding: 'utf8'});
+      const txt = `${res.stderr ?? ''}\n${res.stdout ?? ''}`;
+      const m = /max_volume:\s*([-\d.]+)\s*dB/.exec(txt);
+      if (m) peakDb = parseFloat(m[1]);
+    }
+  } catch {
+    peakDb = null;
+  }
+  PEAK_CACHE.set(filePath, peakDb);
+  return peakDb;
+}
 
 export function captions(): AvIssue[] {
   const out: AvIssue[] = [], add = (kind: string, t: number, key: string, msg: string) => out.push({kind, f: Math.round(t * 30), key, msg});
@@ -50,12 +105,22 @@ export function sfx(publicDir = path.resolve(process.cwd(), 'public')): AvIssue[
   C.forEach((c, i) => {
     const v = c.v ?? SFX_DEFAULT, key = `sfx ${c.s}@${c.t.toFixed(2)}`;
     if (!(v >= SFX_MIN - 1e-9 && v <= SFX_MAX + 1e-9)) add('SFXVOL', c.t, key, `volume ${v} (allowed ${SFX_MIN}-${SFX_MAX})`);
-    if (!fs.existsSync(path.join(publicDir, sfxPath(c.s)))) add('SFXFILE', c.t, key, `missing public/${sfxPath(c.s)} (python3 src/engine/tools/sfx_synth.py)`);
+    const fp = path.join(publicDir, sfxPath(c.s));
+    if (!fs.existsSync(fp)) {
+      add('SFXFILE', c.t, key, `missing public/${sfxPath(c.s)} (python3 src/engine/tools/sfx_synth.py)`);
+    } else {
+      const peakDb = measurePeakDb(fp);
+      if (peakDb !== null && peakDb < SFX_MIN_PEAK_DB) {
+        add('SFXLOW', c.t, key, `peak ${peakDb.toFixed(1)} dBFS < ${SFX_MIN_PEAK_DB} dBFS (normalize via python3 src/engine/tools/sfx_synth.py --level)`);
+      }
+    }
     if (c.t < 0 || c.t > VOICE_END) add('SFXTIME', c.t, key, `at ${c.t} s, voice is 0-${VOICE_END} s`);
     if (!c.why || !c.why.trim()) add('SFXWHY', c.t, key, 'no reason given');
-    if (i) { const g = c.t - C[i - 1].t;
+    if (i) {
+      const g = c.t - C[i - 1].t;
       if (g < 0.12) add('SFXSTACK', c.t, key, `${(g * 1000).toFixed(0)} ms after ${C[i - 1].s}`);
-      else if (g < 0.35) add('SFXGAP', c.t, key, `${(g * 1000).toFixed(0)} ms after ${C[i - 1].s}`); }
+      else if (g < 0.35) add('SFXGAP', c.t, key, `${(g * 1000).toFixed(0)} ms after ${C[i - 1].s}`);
+    }
     const win = C.filter((d) => d.t >= c.t && d.t < c.t + 6).length;
     if (win > 5) add('SFXDENSE', c.t, key, `${win} cues in 6 s from ${c.t.toFixed(1)} s - keep only the ones that help`);
   });
@@ -63,6 +128,7 @@ export function sfx(publicDir = path.resolve(process.cwd(), 'public')): AvIssue[
 }
 
 if (process.argv[1]?.includes('check_av')) {
-  const l = [...captions(), ...sfx()]; for (const i of l) console.log(i.kind.padEnd(9), `f${i.f}`.padEnd(6), i.key.padEnd(18), i.msg);
+  const l = [...captions(), ...sfx()];
+  for (const i of l) console.log(i.kind.padEnd(9), `f${i.f}`.padEnd(6), i.key.padEnd(18), i.msg);
   console.log(`\n${l.length} caption/sfx issues · ${CAPS.length} captions · ${SFX.length} sfx`);
 }

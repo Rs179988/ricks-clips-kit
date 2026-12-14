@@ -17,7 +17,7 @@ Before scoring candidates, evaluate what viewers are actively stopping to watch 
 - Relatable **system vs. common-person irony** (bureaucracy, absurd rules, accidental loopholes).
 - **Clever underdog outsmarting power** with simple everyday ingenuity.
 - **Shocking hidden everyday truths** ("why does this object/rule exist?").
-- **Poetic justice** or **uncanny real-world twists** with an immediate visual payoff in 3D stick-figure sets.
+- **Poetic justice** or **uncanny real-world twists** with an immediate visual payoff in custom **Dastavez-Noir 3D tabletop dioramas** and 3D Evidence Slams.
 
 ## 3. Mandatory 5-Axis Viral & Retention Scorecard (Pass Threshold: `>= 42 / 50`)
 

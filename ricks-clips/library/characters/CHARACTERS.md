@@ -1,6 +1,20 @@
-# Character bank — 20 characters
+# Character bank — Legacy IDs + Per-Story Custom Cast (`registerStoryCast`)
 
-All share one style: white ball head (#fdf9f6), dot eyes, line mouth, thin dark stick limbs, ball hands, dark warm ink outline (#241726) heavier on the lower edge, body ~1.5–2 heads, costume = identity. Exact colours/shapes live in `code/src/engine/chars/charparts.ts` (LOOKS + SHAPES); the rig (walk, grip a cart, carry a basket, gaze, 16 expressions, mouth shapes) is `rig.tsx`.
+All characters now render using the **Dastavez-Noir 3D Matte-Vinyl / Clay-Terracotta chassis** (`MeshStandardMaterial`, warm skin tones, sculpted capsule arms/legs/shoes, tailored 3D clothing, **zero** flat white-ball faces, **zero** stick limbs, **zero** `#241726` ink outlines). Engine rig: `code/src/engine/chars/rig.tsx` + `charparts.ts`.
+
+## Custom Per-Story Cast (MANDATORY for New Stories)
+Instead of copying generic presets or `02_mritak`'s cast, create `src/videos/<story>/cast.ts`:
+```ts
+import {registerStoryCast} from '../../engine/chars/charparts';
+registerStoryCast({
+  protagonist: {skin: '#b9825a', hair: '#1e1612', hairStyle: 'short', outfit: 'kurta', primaryColor: '#e6b85c', glasses: true, mustache: true},
+  opposing_lawyer: {skin: '#c48f68', hair: '#2a2220', hairStyle: 'parted', outfit: 'advocate', primaryColor: '#1f222a', accentColor: '#f5f2ea'},
+});
+```
+Supported `hairStyle`: `'short' | 'parted' | 'bun' | 'turban' | 'bald' | 'cap' | 'helmet'`.
+Supported `outfit`: `'kurta' | 'suit' | 'uniform' | 'advocate' | 'saree' | 'casual' | 'apron'`.
+
+## Built-in Legacy IDs (auto-upgraded to 3D Matte-Vinyl)
 
 | # | id | role | age | costume | shape |
 |---|---|---|---|---|---|
@@ -25,7 +39,7 @@ All share one style: white ball head (#fdf9f6), dot eyes, line mouth, thin dark 
 | 19 | `mechanic` | Mechanic | adult man | blue cap, blue overalls over cream shirt, big arms | wide square jaw |
 | 20 | `baker` | Baker | adult woman | wavy hair, pink dress with dots, apron | round |
 
-## Make your own
-Copy any entry in LOOKS/SHAPES and change: hat (fedora/cloche/cap/boater), hairStyle (part/bob/bun/slick/kid/wave), outfit (suit/vest/overalls/dress/kid), main/second/accent colours, glasses, mustache, apron, dots, scale (kids ~0.65), wide (big men ~1.1–1.2). Add the new id to the `Who` type.
+## Make your own (Preferred Per-Story Pattern)
+Define custom characters directly in `src/videos/<story>/cast.ts` using `registerStoryCast({ id: CustomCastSpec })` (no need to touch `LOOKS` or edit engine files). Supported `hairStyle`: `short | parted | bun | turban | bald | cap | helmet`; `outfit`: `kurta | suit | uniform | advocate | saree | casual | apron`.
 
 Expressions (`Expr` in charparts.ts): neutral, happy, fake, sad, smirk, worried, surprised, closed, wink, angry, smug, tired, proud, rage, grin, shock — plus talking mouth shapes.

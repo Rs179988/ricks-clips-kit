@@ -1,31 +1,29 @@
-// Cut-out character RIG + frame-driven animation library (deterministic: everything is a pure function of the frame).
-// Hierarchy:  root(yaw to camera, flip, squash) > hips(ground-solved) > legs(thigh>shin>foot)
-//                                               > torso(lean/tilt) > body, arms(upper>fore>hand>prop), neck>head>face/hat
-// Limbs use an ink layer + fill layer per segment (all inks below all fills) so joints read as one continuous stroke.
+// Dastavez-Noir 3D Matte-Vinyl / Clay-Terracotta Character RIG + frame-driven animation library.
+// Preserves PersonP, ActName (21 poses), seq(), hipY grounding solver, wrist basket socket, hold IK, and computePose() 100%.
+// Zero flat #fdf9f6 white balls, zero stick limbs, zero #241726 ink outlines; real PBR MeshStandardMaterial for AGX + PCFShadowMap.
 import React from 'react';
 import * as THREE from 'three';
-import {CART_K, SK, LOOKS, FACE, Who, View, Expr, Vis, HandK, EXPR, PartTex, InkFill, limbTex, handTex, footTex, bodyTex, headTex, hatTex, eyesTex, browsTex, mouthTex, accTex, basketTex, sweatTex} from './charparts';
+import {
+  CART_K, SK, LOOKS, getLook, getShape, Who, View, Expr, Vis, HandK, EXPR, PartTex,
+  eyesTex, browsTex, mouthTex,
+} from './charparts';
 
 type V3 = [number, number, number];
 export type ActName = 'idle' | 'walk' | 'talk' | 'push' | 'point' | 'cross' | 'flex' | 'shrug' | 'slump' | 'bounce' | 'cheer' | 'tired' | 'tiredWalk'
   | 'wink' | 'lookSide' | 'think' | 'present' | 'proud' | 'eureka' | 'pull' | 'wave';
+
 export type PersonP = {
   who: Who; p: V3; act?: ActName; expr?: Expr;
-  from?: {act: ActName; expr?: Expr}; k?: number;     // cross-fade from a previous action (k: 0 = from, 1 = act)
-  lf?: number;                                         // frames since `act` started (pop-in gestures)
+  from?: {act: ActName; expr?: Expr}; k?: number;
+  lf?: number;
   talk?: boolean; view?: View | 'auto'; dir?: 1 | -1; look?: number; turn?: number; pace?: number; seed?: number;
   basket?: boolean; sweat?: boolean; pointUp?: boolean;
-  /** seated on a chair (front: thighs foreshortened; side: thighs forward), hip at ~0.5 m */
   sit?: boolean;
-  /** background extra (culled far from camera) / sitting inside a car (checker: exempt from person-car overlap) */
   bg?: boolean; inCar?: boolean;
-  /** cart held with both hands: world cart centre p, yaw ry (handle at local x=-0.3), scale sc, id = index in carts[], k = grip weight 0..1 */
   hold?: {p: V3; ry: number; sc?: number; id?: number; k?: number};
-  /** FACES: gaze target - a world point (scene partner's position / prop) or 'cam' (addressing the viewer). Drives pupils, a 3/4 face
-   *  turn (features slide 10-20 % HW toward it) and a head roll. Explicit `look` / `turn` still win. */
   gaze?: V3 | 'cam';
 };
-/** pick the action for a local frame from a list of [startFrame, act, expr]; cross-fades over `fade` frames */
+
 export function seq(lf: number, list: [number, ActName, Expr?][], fade = 6): Pick<PersonP, 'act' | 'expr' | 'from' | 'k' | 'lf'> {
   let i = 0; while (i + 1 < list.length && list[i + 1][0] <= lf) i++;
   const [a, act, expr] = list[i], prev = i > 0 ? list[i - 1] : null;
@@ -40,7 +38,7 @@ const backOut = (t: number) => { t = cl(t); const c = 1.9; return 1 + (c + 1) * 
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const pos = (x: number) => Math.max(0, x);
-/** 2-bone IK in the limb's "+x side" frame. Returns [upper rotation, elbow rotation]; bend +1 = elbow on the CCW side */
+
 function ik(tx: number, ty: number, sx: number, sy: number, L1: number, L2: number, bend: 1 | -1): [number, number] {
   const dx = tx - sx, dy = ty - sy, d = cl(Math.hypot(dx, dy), Math.abs(L1 - L2) + 1e-3, L1 + L2 - 1e-3);
   const base = Math.atan2(dx, -dy);
@@ -49,9 +47,9 @@ function ik(tx: number, ty: number, sx: number, sy: number, L1: number, L2: numb
   return [base + bend * A, -bend * (Math.PI - B)];
 }
 
-// ---------- pose ----------
-type Arm = [number, number, number];          // shoulder, elbow, wrist. front/back: + = outward/upward (mirrored per side); side: + = forward
-type Leg = [number, number, number, number];  // hip, knee, ankle, lift (front-view foreshortening 0..1)
+// ---------- pose solver (unchanged kinematics for framing/gates parity) ----------
+type Arm = [number, number, number];
+type Leg = [number, number, number, number];
 export type Pose = {
   x: number; y: number; sq: number; lean: number; tilt: number; tsy: number; sh: number;
   hd: number; hy: number; turn: number; look: number; lookY: number; brow: number; hat: number;
@@ -74,7 +72,6 @@ const blinkAt = (f: number, s: number) => {
   const per = 78 + Math.floor(hash(s * 3.1) * 64), ph = (f + Math.floor(hash(s + 9) * per)) % per, cyc = Math.floor((f + Math.floor(hash(s + 9) * per)) / per);
   return ph < 3 || (hash(cyc * 1.7 + s) > 0.65 && ph >= 6 && ph < 8);
 };
-// hands-to-target helpers (front view, torso frame relative to hips)
 const armIK = (tx: number, ty: number, bend: 1 | -1, side: View = 'front'): Arm => {
   const sx = side === 'side' ? 0.02 : SK.SX; const [a, b] = ik(tx, ty, sx, SK.SY, SK.UA, SK.FA, bend); return [a, b, 0];
 };
@@ -91,11 +88,11 @@ function idle(c: Ctx): Pose {
   const br = Math.sin((TAU * t) / 3.3 + s), ws = Math.sin((TAU * t) / 6.4 + s * 2.3);
   p.tsy = 1 + 0.014 * br; p.sh = 0.005 * br; p.hy = 0.004 * br;
   p.x = 0.01 * ws; p.tilt = -0.02 * ws; p.hd = 0.03 * Math.sin((TAU * t) / 4.7 + s * 1.7) + 0.02 * ws;
-  const la = Math.sin((TAU * t) / 3.3 + s - 0.7);           // arms follow the breath with a lag
+  const la = Math.sin((TAU * t) / 3.3 + s - 0.7);
   p.aL = [0.09 + 0.02 * la, 0.08 + 0.02 * la, 0]; p.aR = [0.09 + 0.02 * la, 0.08 + 0.02 * la, 0];
   p.lL = [0.035, 0, 0, 0.035 * pos(ws)]; p.lR = [0.035, 0, 0, 0.035 * pos(-ws)];
   if (c.view === 'side') { p.lL = [0.06, -0.06, 0, 0]; p.lR = [-0.05 + 0.02 * ws, -0.04, 0, 0]; p.aL = [-0.08, 0.15, 0]; p.aR = [0.06 + 0.02 * la, 0.18, 0]; }
-  const g = Math.floor((c.f + s * 40) / 70); p.look = (hash(g + s) - 0.5) * 0.8 * (hash(g * 3 + s) > 0.5 ? 1 : 0);   // occasional glances
+  const g = Math.floor((c.f + s * 40) / 70); p.look = (hash(g + s) - 0.5) * 0.8 * (hash(g * 3 + s) > 0.5 ? 1 : 0);
   p.blink = blinkAt(c.f, s);
   return p;
 }
@@ -113,12 +110,14 @@ function walk(c: Ctx, amp = 1, pace = c.pace): Pose {
     p.aR = [0.12 + 0.07 * Math.sin(ph - 0.3), 0.22 + 0.18 * Math.sin(ph + 0.2), 0]; p.aL = [0.12 - 0.07 * Math.sin(ph - 0.3), 0.22 - 0.18 * Math.sin(ph + 0.2), 0];
     p.hd = 0.045 * Math.sin(ph - 0.6);
   }
-  p.y = 0.014 * amp * pos(Math.cos(2 * ph));           // spring at the passing position
-  p.hat = 0.012 * Math.sin(2 * ph - 1.5);             // hat lags the head bob (follow-through)
+  p.y = 0.014 * amp * pos(Math.cos(2 * ph));
+  p.hat = 0.012 * Math.sin(2 * ph - 1.5);
   p.hy = -0.006 * Math.cos(2 * ph - 0.8);
   p.tsy = 1 + 0.018 * Math.cos(2 * ph + 0.4);
   return p;
 }
+function blendArm(a: Arm, b: Arm, k: number): Arm { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
+
 const ACTS: Record<ActName, (c: Ctx) => Pose> = {
   idle,
   walk: (c) => walk(c),
@@ -133,7 +132,7 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     return p;
   },
   push: (c) => {
-    const p = walk(c, 0.9), hy = (1.05 / c.scale) - (SK.T + SK.S + SK.FH);   // FACES: handle height relative to the (shorter) hip
+    const p = walk(c, 0.9), hy = (1.05 / c.scale) - (SK.T + SK.S + SK.FH);
     if (c.view === 'side') { p.aR = armIK(0.36, hy, -1, 'side'); p.aL = armIK(0.34, hy + 0.01, -1, 'side'); p.lean = 0.13; }
     else if (c.view === 'front') { p.aR = armIK(0.13, 0.27, 1); p.aL = armIK(0.13, 0.27, 1); p.tilt *= 0.5; }
     else { p.aR = armIK(0.16, 0.3, 1); p.aL = armIK(0.16, 0.3, 1); }
@@ -149,7 +148,7 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     const p = idle(c), e = sm(c.lf / 8);
     p.aR = blendArm(p.aR, armIK(-0.11, 0.24, 1), e); p.aL = blendArm(p.aL, armIK(-0.08, 0.21, 1), e);
     p.hd = 0.07 + 0.02 * Math.sin(c.t * 2); p.tilt = 0.025;
-    p.lR = [0.06, 0, 0, 0.07 * Math.pow(pos(Math.sin(c.f * 0.55)), 2)];   // impatient foot tap
+    p.lR = [0.06, 0, 0, 0.07 * Math.pow(pos(Math.sin(c.f * 0.55)), 2)];
     return p;
   },
   flex: (c) => {
@@ -175,7 +174,7 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
   bounce: (c) => {
     const p = idle(c), P = 17, u = ((c.f + c.s * 5) % P) / P, air = u < 0.72 ? Math.sin((Math.PI * u) / 0.72) : 0, land = u >= 0.72 ? Math.sin((Math.PI * (u - 0.72)) / 0.28) : 0;
     p.y = 0.13 * air; p.sq = 1 + 0.07 * air - 0.12 * land;
-    const arm = 2.35 + 0.25 * Math.sin(TAU * u - 0.8);           // arms lag the body (overlap)
+    const arm = 2.35 + 0.25 * Math.sin(TAU * u - 0.8);
     p.aL = [arm, 0.25 + 0.2 * land, 0]; p.aR = [arm, 0.25 + 0.2 * land, 0]; p.hL = p.hR = 'open';
     p.lL = [0.06, 0, 0, 0.18 * air]; p.lR = [0.06, 0, 0, 0.18 * air]; p.hat = 0.025 * land; p.brow = 0.012;
     return p;
@@ -199,7 +198,7 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
     p.tsy = 0.98 + 0.02 * Math.cos(2 * ph); p.sweat = 1; p.stR = 1.16; p.lookY = -0.015;
     if (c.view === 'side') { p.lean = 0.17; p.hd = -0.12 - 0.03 * Math.sin(2 * ph); p.aR = [-0.12 + 0.05 * Math.sin(ph), 0.02, 0]; p.aL = [0.3 * Math.sin(ph - 0.3), 0.15, 0]; }
     else { p.tilt = -0.09 + 0.03 * Math.sin(ph); p.hd = 0.12; p.aR = [0.0, 0.0, 0]; }
-    p.swing = 0.12 * Math.sin(ph - 0.8);                 // basket swings behind the step
+    p.swing = 0.12 * Math.sin(ph - 0.8);
     p.y *= 0.4; return p;
   },
   wink: (c) => {
@@ -236,10 +235,7 @@ const ACTS: Record<ActName, (c: Ctx) => Pose> = {
   },
   wave: (c) => { const p = idle(c), e = backOut(c.lf / 8); p.aR = blendArm(p.aR, [2.3, 0.35 + 0.4 * Math.sin(c.f * 0.55), 0], e); p.hR = 'open'; p.hd = 0.05; return p; },
 };
-function blendArm(a: Arm, b: Arm, k: number): Arm { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
 
-
-/** both hands on the cart handle bar (world), solved per view by 2-bone IK; weight c.hold.k blends from the action's own arms */
 function applyGrip(p: Pose, c: PersonP, view: View, dir: number, cam: THREE.Vector3, S: number) {
   const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]), h = c.hold!, sc = (h.sc ?? 1) * CART_K, k = h.k ?? 1; if (k <= 0) return;
   const side = view === 'side', sq = Math.sqrt(p.sq), sx = dir * S / sq, sy = S * p.sq;
@@ -249,7 +245,6 @@ function applyGrip(p: Pose, c: PersonP, view: View, dir: number, cam: THREE.Vect
   const hx = h.p[0] - 0.3 * sc * Math.cos(r), hz = h.p[2] + 0.3 * sc * Math.sin(r), bz = [Math.sin(r), Math.cos(r)];
   const local = (t: number): [number, number] => {
     let wx = hx + bz[0] * t * sc, wz = hz + bz[1] * t * sc, wy = 1.0 * sc;
-    // billboard parallax: slide the handle point along the camera ray onto the character's (vertical) plane -> hand and bar coincide on screen
     const nx = Math.sin(yaw), nz = Math.cos(yaw), den = (wx - cam.x) * nx + (wz - cam.z) * nz;
     if (Math.abs(den) > 1e-4) { const k2 = Math.min(3, Math.max(0.3, ((c.p[0] - cam.x) * nx + (c.p[2] - cam.z) * nz) / den)); wx = cam.x + (wx - cam.x) * k2; wz = cam.z + (wz - cam.z) * k2; wy = cam.y + (wy - cam.y) * k2; }
     wx -= c.p[0]; wz -= c.p[2];
@@ -257,7 +252,7 @@ function applyGrip(p: Pose, c: PersonP, view: View, dir: number, cam: THREE.Vect
     return [x * Math.cos(-tr) - y * Math.sin(-tr), x * Math.sin(-tr) + y * Math.cos(-tr)];
   };
   let a = local(-0.12), b = local(0.12);
-  if (a[0] > b[0]) [a, b] = [b, a];                       // a = left-most (screen), b = right-most
+  if (a[0] > b[0]) [a, b] = [b, a];
   if (side) { a = b = local(0); }
   const solve = (t: [number, number], s: number, shx: number, st: number): Arm => {
     const [u, e] = ik(s * t[0], t[1], s * shx, SK.SY * p.tsy + p.sh, SK.UA * st, SK.FA * st, side ? -1 : 1); return [u, e, 0];
@@ -266,15 +261,12 @@ function applyGrip(p: Pose, c: PersonP, view: View, dir: number, cam: THREE.Vect
   p.aL = blendArm(p.aL, hL, k); p.aR = blendArm(p.aR, hR, k); p.hL = p.hR = 'fist';
 }
 
-/** ENGINE v1.1 CARRY: a carried basket never goes into the floor. If the hanging hand would put the basket bottom (hand - 0.34,
- *  same point as camera.charPts basket) below 2 cm, the carrying arm bends (2-bone IK) to lift the hand just enough. */
 function applyCarry(p: Pose, c: PersonP, view: View, S: number) {
   const side = view === 'side', sy = S * p.sq, tr = -p.lean + p.tilt;
   const drop = (l: Leg) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
   const hipY = Math.max(drop(p.lL), drop(p.lR)) + p.y;
   const rot = (x: number, y: number, a: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
   const shx = side ? 0.02 : SK.SX, shY = SK.SY * p.tsy + p.sh, a = p.aR, st = p.stR;
-  // FK of the right hand (hip-relative, same as camera.charPts)
   const sh = rot(shx, shY, tr); let ang = tr + a[0];
   const el = rot(0, -SK.UA * st, ang); ang += a[1];
   const wr = rot(0, -SK.FA * st, ang); ang += a[2];
@@ -282,7 +274,6 @@ function applyCarry(p: Pose, c: PersonP, view: View, S: number) {
   const hx = sh[0] + el[0] + wr[0] + hd[0], hy = hipY + sh[1] + el[1] + wr[1] + hd[1];
   const need = 0.34 + (0.02 - c.p[1]) / sy;
   if (hy >= need) return;
-  // target wrist point in the torso frame, relative to the hips
   const ty = need + 0.035 - hipY, t = rot(hx, ty, -tr);
   const [u, e] = ik(t[0], t[1], shx, shY, SK.UA * st, SK.FA * st, side ? -1 : 1);
   p.aR = [u, e, 0];
@@ -293,8 +284,9 @@ function viseme(f: number, s: number): Vis {
   if (Math.floor((f + s * 11) / 3) % 6 === 5) return 'M';
   return h < 0.12 ? 'M' : h < 0.55 ? 'A' : h < 0.8 ? 'E' : 'O';
 }
+
 export function computePose(c: PersonP, f: number, view: View, dir: number, cam?: THREE.Vector3): Pose {
-  const L = LOOKS[c.who], s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);
+  const L = getLook(c.who), s = c.seed ?? (c.who.length * 1.37 + c.p[0] * 3.1 + c.p[2] * 1.7);
   const ctx: Ctx = {f, t: f / 30, lf: c.lf ?? f, s, view, pace: c.pace ?? 1.45, dir, pointUp: !!c.pointUp, scale: L.scale ?? 1};
   let p = ACTS[c.act ?? 'idle'](ctx); p.expr = c.expr ?? 'neutral';
   if (c.from && (c.k ?? 1) < 1) {
@@ -304,18 +296,22 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
   if (c.talk) { p.vis = viseme(f, s); p.hd += 0.03 * Math.sin(f * 0.37 + s); p.hy += 0.005 * Math.abs(Math.sin(f * 0.5 + s)); p.brow += 0.012 * Math.pow(pos(Math.sin(f * 0.21 + s)), 3); }
   if (c.hold && cam) applyGrip(p, c, view, dir, cam, L.scale ?? 1);
   if (c.basket && !c.hold) applyCarry(p, c, view, L.scale ?? 1);
-  if (c.sit) { if (view === 'side') { p.lL = [-1.45, 1.4, 0, 0]; p.lR = [-1.4, 1.35, 0, 0]; } else { p.lL = [0.16, 0, 0, 0.82]; p.lR = [0.16, 0, 0, 0.82]; }
-    // FACES: hips stay on the chair seat (0.5 m) with the short legs dangling, independent of leg length
-    const dr = (l: Leg) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH; p.y += SEAT_HIP - Math.max(dr(p.lL), dr(p.lR)); }
-  // FACES: gaze -> pupils + 3/4 turn + head roll (RC: 7/10 faces look off-lens toward the partner/object, heads tilt 5-15 deg)
+  if (c.sit) {
+    if (view === 'side') { p.lL = [-1.45, 1.4, 0, 0]; p.lR = [-1.4, 1.35, 0, 0]; }
+    else { p.lL = [0.16, 0, 0, 0.82]; p.lR = [0.16, 0, 0, 0.82]; }
+    const dr = (l: Leg) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
+    p.y += SEAT_HIP - Math.max(dr(p.lL), dr(p.lR));
+  }
   if (view !== 'side') {
     let g: number | null = null;
     if (c.gaze === 'cam') g = 0;
-    else if (c.gaze && cam) { const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]), dx = (c.gaze[0] - c.p[0]) * Math.cos(yaw) - (c.gaze[2] - c.p[2]) * Math.sin(yaw);
-      g = cl(dx / 0.9, -1, 1) * dir * (view === 'back' ? -1 : 1); }
+    else if (c.gaze && cam) {
+      const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]), dx = (c.gaze[0] - c.p[0]) * Math.cos(yaw) - (c.gaze[2] - c.p[2]) * Math.sin(yaw);
+      g = cl(dx / 0.9, -1, 1) * dir * (view === 'back' ? -1 : 1);
+    }
     const a = c.from && (c.k ?? 1) < 1 ? sm(c.k ?? 1) : 1;
     if (g !== null) { p.look = lerp(p.look, g, a); p.turn = lerp(p.turn, 0.55 * g, a); p.hd += -0.13 * g + (c.gaze === 'cam' ? 0.05 * (hash(s) - 0.5) : 0); }
-    else { const d0 = hash(s * 1.9) > 0.5 ? 1 : -1; p.turn += 0.22 * d0; p.look += 0.35 * d0; p.hd += -0.05 * d0; }   // never dead-front symmetric
+    else { const d0 = hash(s * 1.9) > 0.5 ? 1 : -1; p.turn += 0.22 * d0; p.look += 0.35 * d0; p.hd += -0.05 * d0; }
   }
   if (c.look !== undefined) p.look = c.look;
   if (c.turn !== undefined) p.turn = c.turn;
@@ -323,41 +319,356 @@ export function computePose(c: PersonP, f: number, view: View, dir: number, cam?
   return p;
 }
 
-const SEAT_HIP = 0.5;   // chair seat (street.tsx: top at 0.47) + cushion of the body sack
+const SEAT_HIP = 0.5;
 
-// ---------- rendering ----------
-const NOINK = 3;
-const unit = new THREE.PlaneGeometry(1, 1);
+// ---------- 3D Matte-Vinyl / Clay-Terracotta rendering ----------
+const NOINK = 3; // Layer 3: bypasses InkPass outline extraction completely
 const blobGeo = new THREE.CircleGeometry(1, 28);
-const blobMat = new THREE.MeshBasicMaterial({color: '#000', transparent: true, opacity: 0.26, depthWrite: false});
-const mats = new Map<string, THREE.MeshBasicMaterial>();
+const blobMat = new THREE.MeshBasicMaterial({color: '#0a0812', transparent: true, opacity: 0.32, depthWrite: false});
+
 const TINT = new THREE.Color('#ffffff');
-const FAR = 0.74;
-/** FACES: heads + face layers take only FACE_LIT of the scene tint (RC faces stay white in every light) */
-const FACE_LIT = 0.2, WHITE = new THREE.Color('#ffffff');
-const isFace = (k: string) => /^(head|eyes|brows|mouth|acc)/.test(k);
-const tintOf = (m: THREE.MeshBasicMaterial, k: string) => { const far = k.endsWith('#far'); if (isFace(k)) m.color.copy(WHITE).lerp(TINT, FACE_LIT).multiplyScalar(far ? 0.93 : 1); else m.color.copy(TINT).multiplyScalar(far ? FAR : 1); };
-/** global light tint of all characters (mood: warm store -> blue night) */
-export function setCharTint(c: THREE.Color) { TINT.copy(c); mats.forEach((m, k) => tintOf(m, k)); }
-function mat(p: PartTex, far = false) {
-  const k = p.key + (far ? '#far' : ''); let m = mats.get(k);
-  if (!m) { m = new THREE.MeshBasicMaterial({map: p.tex, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: !isFace(k)}); tintOf(m, k); mats.set(k, m); }   // FACES: toneMapped off -> no tone-map grey on white faces
+const WHITE = new THREE.Color('#ffffff');
+const STD_MATS = new Map<string, THREE.MeshStandardMaterial>();
+const FACE_MATS = new Map<string, THREE.MeshStandardMaterial>();
+
+function updateTint(m: THREE.MeshStandardMaterial, baseHex: string, tintWeight = 0.28) {
+  m.color.set(baseHex).multiply(WHITE.clone().lerp(TINT, tintWeight));
+}
+
+export function setCharTint(c: THREE.Color) {
+  TINT.copy(c);
+  STD_MATS.forEach((m, key) => {
+    const hex = key.split('|')[0];
+    updateTint(m, hex, 0.28);
+  });
+  FACE_MATS.forEach((m) => {
+    m.color.copy(WHITE).lerp(TINT, 0.22);
+  });
+}
+
+function matStd(color: string, roughness = 0.78, metalness = 0.06): THREE.MeshStandardMaterial {
+  const key = `${color}|${roughness.toFixed(2)}|${metalness.toFixed(2)}`;
+  let m = STD_MATS.get(key);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({color, roughness, metalness});
+    updateTint(m, color, 0.28);
+    STD_MATS.set(key, m);
+  }
   return m;
 }
-const Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}> = ({p, x = 0, y = 0, z = 0, sx = 1, sy = 1, far}) =>
-  <mesh geometry={unit} material={mat(p, far)} position={[(p.w / 2 - p.ax) * sx + x, (p.ay - p.h / 2) * sy + y, z]} scale={[p.w * sx, p.h * sy, 1]} layers={NOINK} />;
-const IF: React.FC<{t: InkFill; sy?: number; far?: boolean; z?: number}> = ({t, sy = 1, far, z = 0}) => <><Part p={t.ink} sy={sy} far={far} z={z} /><Part p={t.fill} sy={sy} far={far} z={z + 0.0015} /></>;
 
-const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: number; head: number}> = {
-  front: {lL: 0, lR: 0.0004, body: 0.012, aL: 0.02, aR: 0.026, head: 0.036},
-  side: {lL: -0.009, lR: 0.004, body: 0.012, aL: -0.004, aR: 0.026, head: 0.036},
-  back: {lL: 0, lR: 0.0004, body: 0.012, aL: 0.003, aR: 0.006, head: 0.036},
+function faceDecalMat(p: PartTex): THREE.MeshStandardMaterial {
+  let m = FACE_MATS.get(p.key);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({
+      map: p.tex,
+      transparent: true,
+      alphaTest: 0.14,
+      roughness: 0.68,
+      metalness: 0.02,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+    m.color.copy(WHITE).lerp(TINT, 0.22);
+    FACE_MATS.set(p.key, m);
+  }
+  return m;
+}
+
+// ---------- Cached sculpted 3D geometries ----------
+const GEOS = (() => {
+  const capsuleLimb = (rTop: number, rBot: number, len: number) => {
+    const pts: THREE.Vector2[] = [];
+    const capSeg = 6;
+    for (let i = 0; i <= capSeg; i++) {
+      const a = (i / capSeg) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(Math.sin(a) * rBot, -len - Math.cos(a) * rBot * 0.72));
+    }
+    pts.push(new THREE.Vector2(rBot, -len * 0.85));
+    pts.push(new THREE.Vector2((rTop + rBot) * 0.52, -len * 0.45));
+    pts.push(new THREE.Vector2(rTop, -len * 0.08));
+    for (let i = 0; i <= capSeg; i++) {
+      const a = (i / capSeg) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(Math.cos(a) * rTop, Math.sin(a) * rTop * 0.72));
+    }
+    const g = new THREE.LatheGeometry(pts, 18);
+    g.computeVertexNormals();
+    return g;
+  };
+
+  // Sculpted torso capsule silhouette (y from -0.07 to +0.50)
+  const torsoPts: THREE.Vector2[] = [
+    new THREE.Vector2(0.001, -0.075),
+    new THREE.Vector2(0.115, -0.068),
+    new THREE.Vector2(0.165, -0.01),
+    new THREE.Vector2(0.178, 0.14),
+    new THREE.Vector2(0.162, 0.34),
+    new THREE.Vector2(0.142, 0.44),
+    new THREE.Vector2(0.09, 0.49),
+    new THREE.Vector2(0.001, 0.50),
+  ];
+  const torso = new THREE.LatheGeometry(torsoPts, 24);
+  torso.scale(1.02, 1.0, 0.76);
+  torso.computeVertexNormals();
+
+  // Sculpted torso + smooth kurta/dress hems matching torso waist circumference with zero seam z-fighting
+  const kurtaHem = new THREE.CylinderGeometry(0.176, 0.208, 0.26, 24, 1, false);
+  kurtaHem.scale(1.02, 1.0, 0.76);
+  const dressSkirt = new THREE.CylinderGeometry(0.168, 0.258, 0.36, 24, 1, false);
+  dressSkirt.scale(1.02, 1.0, 0.80);
+
+  const head = new THREE.SphereGeometry(1, 28, 22);
+  const sphere = new THREE.SphereGeometry(1, 16, 12);
+  const cyl = new THREE.CylinderGeometry(1, 1, 1, 18);
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const torus = new THREE.TorusGeometry(1, 0.16, 12, 24);
+  const glassesRim = new THREE.TorusGeometry(0.044, 0.0065, 10, 22);
+
+  // Curved facial decal patch mapped gently onto anterior cheek sphere radius R = 0.255
+  const curvedPatch = (w: number, h: number, radius = 0.255, zOffset = 0.006) => {
+    const g = new THREE.PlaneGeometry(w, h, 8, 4);
+    const posAttr = g.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i), y = posAttr.getY(i);
+      const sq = Math.max(0.04, radius * radius - x * x - y * y * 0.7);
+      const dz = Math.sqrt(sq) - radius;
+      posAttr.setZ(i, dz + zOffset);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+
+  // Sculpted 3D rounded shoe (+Z forward)
+  const shoe = new THREE.SphereGeometry(1, 16, 12);
+  shoe.scale(0.052, 0.036, 0.095);
+
+  // Beveled moustache / brow bar arch
+  const mustache = new THREE.TorusGeometry(0.042, 0.014, 10, 18, Math.PI * 0.82);
+
+  return {
+    thigh: capsuleLimb(0.058, 0.046, SK.T),
+    shin: capsuleLimb(0.045, 0.034, SK.S),
+    armU: capsuleLimb(0.044, 0.038, SK.UA),
+    armUBig: capsuleLimb(0.054, 0.046, SK.UA),
+    armF: capsuleLimb(0.037, 0.031, SK.FA),
+    armFBig: capsuleLimb(0.045, 0.037, SK.FA),
+    torso, kurtaHem, dressSkirt,
+    head, sphere, cyl, box, torus, glassesRim, shoe, mustache,
+    eyePatch: curvedPatch(0.32, 0.16, 0.25, 0.008),
+    browPatch: curvedPatch(0.36, 0.15, 0.255, 0.011),
+    mouthPatch: curvedPatch(0.28, 0.2, 0.245, 0.009),
+  };
+})();
+
+const Headgear3D: React.FC<{who: Who; rx: number; ry: number; rz: number; hairTilt: number}> = ({who, rx, ry, rz, hairTilt}) => {
+  const L = getLook(who);
+  const hairCol = L.hair;
+  const hs = L.hairStyle;
+  const hatCol = L.hatCol ?? L.main;
+  const bandCol = L.hatBand ?? L.accent;
+
+  const Hair = () => {
+    if (hs === 'bald') {
+      return (
+        <group>
+          <mesh geometry={GEOS.torus} material={matStd(hairCol, 0.84, 0.03)} position={[0, -ry * 0.05, -rz * 0.2]}
+            rotation={[Math.PI * 0.52, 0, 0]} scale={[rx * 0.88, rz * 0.82, 0.24]} layers={NOINK} castShadow />
+        </group>
+      );
+    }
+    if (hs === 'turban') {
+      return (
+        <group position={[0, ry * 0.56, -0.01]} rotation={[0.04, 0, hairTilt]}>
+          <mesh geometry={GEOS.sphere} material={matStd(hatCol, 0.85, 0.03)} position={[0, 0.06, 0]} scale={[rx * 1.14, ry * 0.68, rz * 1.12]} layers={NOINK} castShadow receiveShadow />
+          <mesh geometry={GEOS.torus} material={matStd(hatCol, 0.84, 0.03)} position={[0, 0.02, 0]} rotation={[Math.PI / 2 - 0.08, 0.14, 0]} scale={[rx * 1.08, rz * 1.07, 0.30]} layers={NOINK} castShadow />
+          <mesh geometry={GEOS.torus} material={matStd(bandCol, 0.82, 0.04)} position={[0, 0.075, 0.01]} rotation={[Math.PI / 2 + 0.08, -0.14, 0]} scale={[rx * 1.03, rz * 1.03, 0.24]} layers={NOINK} castShadow />
+          <mesh geometry={GEOS.sphere} material={matStd(hatCol, 0.84, 0.04)} position={[0, 0.13, rz * 0.42]} scale={[0.052, 0.075, 0.045]} layers={NOINK} castShadow />
+        </group>
+      );
+    }
+    if (hs === 'helmet') {
+      return (
+        <group position={[0, ry * 0.28, -0.01]}>
+          <mesh geometry={GEOS.sphere} material={matStd(hatCol, 0.42, 0.15)} scale={[rx * 1.14, ry * 0.96, rz * 1.16]} layers={NOINK} castShadow receiveShadow />
+          <mesh geometry={GEOS.cyl} material={matStd(bandCol, 0.5, 0.12)} position={[0, -ry * 0.06, rz * 0.6]} rotation={[0.18, 0, 0]} scale={[rx * 1.02, 0.025, rz * 0.65]} layers={NOINK} />
+        </group>
+      );
+    }
+    return (
+      <group>
+        {/* Sculpted crown cap */}
+        <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.85, 0.03)} position={[0, ry * 0.28, -rz * 0.1]}
+          scale={[rx * 1.04, ry * 0.84, rz * 1.04]} layers={NOINK} castShadow receiveShadow />
+        {/* Sideburn puffs */}
+        <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.85, 0.03)} position={[-rx * 0.92, ry * 0.14, -0.02]}
+          scale={[0.045, ry * 0.42, rz * 0.45]} layers={NOINK} />
+        <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.85, 0.03)} position={[rx * 0.92, ry * 0.14, -0.02]}
+          scale={[0.045, ry * 0.42, rz * 0.45]} layers={NOINK} />
+        {(hs === 'part' || hs === 'parted' || hs === 'short') && !L.hat && (
+          <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.85, 0.03)} position={[rx * 0.18, ry * 0.68, rz * 0.24]}
+            rotation={[0.22, 0, -0.22]} scale={[rx * 0.78, 0.085, rz * 0.62]} layers={NOINK} castShadow />
+        )}
+        {hs === 'slick' && !L.hat && (
+          <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.68, 0.06)} position={[0, ry * 0.88, rz * 0.16]}
+            rotation={[-0.2, 0, 0]} scale={[rx * 0.62, 0.09, rz * 0.68]} layers={NOINK} castShadow />
+        )}
+        {hs === 'kid' && !L.hat && (
+          <>
+            <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.85, 0.03)} position={[-0.05, ry * 0.94, rz * 0.42]} scale={[0.065, 0.065, 0.065]} layers={NOINK} />
+            <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.85, 0.03)} position={[0.04, ry * 0.96, rz * 0.46]} scale={[0.058, 0.072, 0.058]} layers={NOINK} />
+          </>
+        )}
+        {(hs === 'bob' || hs === 'wave') && (
+          <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.85, 0.03)} position={[0, -ry * 0.18, -rz * 0.48]}
+            scale={[rx * 1.06, ry * 0.88, rz * 0.72]} layers={NOINK} castShadow />
+        )}
+        {hs === 'bun' && (
+          <mesh geometry={GEOS.sphere} material={matStd(hairCol, 0.85, 0.03)} position={[0, ry * 0.45, -rz * 1.02]}
+            scale={[rx * 0.42, rx * 0.4, rx * 0.4]} layers={NOINK} castShadow />
+        )}
+      </group>
+    );
+  };
+
+  const hatKind = L.hat ?? (hs === 'cap' ? 'cap' : undefined);
+  return (
+    <group>
+      <Hair />
+      {hatKind === 'fedora' && (
+        <group position={[0, ry * 0.72, 0]} rotation={[0.04, 0, hairTilt]}>
+          <mesh geometry={GEOS.cyl} material={matStd(hatCol, 0.82, 0.04)} position={[0, 0.01, 0]} scale={[rx * 1.38, 0.022, rz * 1.38]} layers={NOINK} castShadow receiveShadow />
+          <mesh geometry={GEOS.cyl} material={matStd(bandCol, 0.78, 0.05)} position={[0, 0.055, 0]} scale={[rx * 0.9, 0.055, rz * 0.9]} layers={NOINK} />
+          <mesh geometry={GEOS.cyl} material={matStd(hatCol, 0.82, 0.04)} position={[0, 0.13, 0]} scale={[rx * 0.86, 0.12, rz * 0.86]} layers={NOINK} castShadow />
+        </group>
+      )}
+      {hatKind === 'boater' && (
+        <group position={[0, ry * 0.74, 0]} rotation={[0.04, 0, hairTilt]}>
+          <mesh geometry={GEOS.cyl} material={matStd(hatCol, 0.78, 0.04)} position={[0, 0.01, 0]} scale={[rx * 1.32, 0.018, rz * 1.32]} layers={NOINK} castShadow />
+          <mesh geometry={GEOS.cyl} material={matStd(bandCol, 0.72, 0.05)} position={[0, 0.045, 0]} scale={[rx * 0.9, 0.042, rz * 0.9]} layers={NOINK} />
+          <mesh geometry={GEOS.cyl} material={matStd(hatCol, 0.78, 0.04)} position={[0, 0.09, 0]} scale={[rx * 0.88, 0.065, rz * 0.88]} layers={NOINK} castShadow />
+        </group>
+      )}
+      {hatKind === 'cloche' && (
+        <group position={[0, ry * 0.56, 0]} rotation={[0.06, 0, hairTilt]}>
+          <mesh geometry={GEOS.sphere} material={matStd(hatCol, 0.82, 0.04)} position={[0, 0.04, 0]} scale={[rx * 1.06, ry * 0.72, rz * 1.06]} layers={NOINK} castShadow />
+          <mesh geometry={GEOS.cyl} material={matStd(bandCol, 0.76, 0.05)} position={[0, -0.02, 0]} scale={[rx * 1.07, 0.036, rz * 1.07]} layers={NOINK} />
+          <mesh geometry={GEOS.cyl} material={matStd(hatCol, 0.82, 0.04)} position={[0, -0.048, 0.02]} scale={[rx * 1.18, 0.02, rz * 1.18]} layers={NOINK} />
+        </group>
+      )}
+      {hatKind === 'cap' && (
+        <group position={[0, ry * 0.56, 0]} rotation={[-0.06, 0, hairTilt]}>
+          <mesh geometry={GEOS.sphere} material={matStd(hatCol, 0.78, 0.04)} scale={[rx * 1.04, ry * 0.72, rz * 1.04]} layers={NOINK} castShadow />
+          <mesh geometry={GEOS.cyl} material={matStd(bandCol, 0.74, 0.05)} position={[0, -0.01, rz * 0.82]} rotation={[0.14, 0, 0]} scale={[rx * 0.85, 0.018, rz * 0.65]} layers={NOINK} castShadow />
+        </group>
+      )}
+    </group>
+  );
 };
 
+const Torso3D: React.FC<{who: Who; tsy: number}> = ({who, tsy}) => {
+  const L = getLook(who);
+  const w = L.wide ?? 1;
+  const colMain = L.jacket ?? L.main;
+  const shirtCol = L.outfit === 'kurta' ? L.main : L.second;
+  return (
+    <group scale={[w, tsy, 1]}>
+      {/* Main sculpted vinyl torso */}
+      <mesh geometry={GEOS.torso} material={matStd(colMain, 0.8, 0.05)} layers={NOINK} castShadow receiveShadow />
+      {/* Tailored collars / hems / wraps per outfit */}
+      {(L.outfit === 'kurta') && (
+        <>
+          <mesh geometry={GEOS.kurtaHem} material={matStd(L.main, 0.82, 0.04)} position={[0, -0.04, 0]} layers={NOINK} castShadow receiveShadow />
+          <mesh geometry={GEOS.cyl} material={matStd(L.main, 0.8, 0.04)} position={[0, 0.48, 0]} scale={[0.088, 0.05, 0.082]} layers={NOINK} />
+          {[0.38, 0.31, 0.24].map((y, idx) => (
+            <mesh key={idx} geometry={GEOS.sphere} material={matStd(L.accent, 0.5, 0.12)} position={[0, y, 0.128]} scale={[0.011, 0.011, 0.008]} layers={NOINK} />
+          ))}
+          {L.jacket && (
+            <mesh geometry={GEOS.box} material={matStd(shirtCol, 0.82, 0.04)} position={[0, 0.34, 0.118]} scale={[0.075, 0.24, 0.025]} layers={NOINK} />
+          )}
+        </>
+      )}
+      {L.outfit === 'suit' && (
+        <>
+          <mesh geometry={GEOS.box} material={matStd(L.second, 0.78, 0.04)} position={[0, 0.35, 0.118]} scale={[0.085, 0.22, 0.024]} layers={NOINK} />
+          <mesh geometry={GEOS.box} material={matStd(L.accent, 0.7, 0.06)} position={[0, 0.31, 0.132]} scale={[0.028, 0.21, 0.012]} layers={NOINK} />
+          {[-1, 1].map((s) => (
+            <mesh key={s} geometry={GEOS.box} material={matStd(colMain, 0.78, 0.05)} position={[s * 0.062, 0.33, 0.124]}
+              rotation={[0, 0, -s * 0.22]} scale={[0.046, 0.24, 0.018]} layers={NOINK} />
+          ))}
+        </>
+      )}
+      {L.outfit === 'advocate' && (
+        <>
+          <mesh geometry={GEOS.kurtaHem} material={matStd(colMain, 0.82, 0.04)} position={[0, -0.06, 0]} layers={NOINK} castShadow receiveShadow />
+          {[-1, 1].map((s) => (
+            <mesh key={s} geometry={GEOS.box} material={matStd('#f7f3eb', 0.72, 0.03)} position={[s * 0.024, 0.39, 0.132]}
+              rotation={[0, 0, -s * 0.18]} scale={[0.034, 0.13, 0.015]} layers={NOINK} />
+          ))}
+          <mesh geometry={GEOS.torus} material={matStd(L.accent ?? '#2a2830', 0.84, 0.05)} position={[0, 0.44, 0]}
+            rotation={[Math.PI / 2, 0, 0]} scale={[0.145, 0.11, 0.22]} layers={NOINK} />
+        </>
+      )}
+      {L.outfit === 'uniform' && (
+        <>
+          <mesh geometry={GEOS.cyl} material={matStd('#231d1a', 0.55, 0.15)} position={[0, 0.07, 0]} scale={[0.178, 0.042, 0.138]} layers={NOINK} />
+          <mesh geometry={GEOS.box} material={matStd(L.accent, 0.35, 0.28)} position={[0, 0.07, 0.136]} scale={[0.048, 0.036, 0.014]} layers={NOINK} />
+          <mesh geometry={GEOS.box} material={matStd(L.accent, 0.35, 0.28)} position={[0.07, 0.35, 0.128]} scale={[0.038, 0.026, 0.014]} layers={NOINK} />
+        </>
+      )}
+      {L.outfit === 'saree' && (
+        <>
+          <mesh geometry={GEOS.dressSkirt} material={matStd(L.main, 0.82, 0.04)} position={[0, -0.1, 0]} layers={NOINK} castShadow receiveShadow />
+          {/* Draped pallu sash across chest */}
+          <mesh geometry={GEOS.box} material={matStd(L.second, 0.78, 0.05)} position={[0.01, 0.24, 0.01]}
+            rotation={[0.08, 0, 0.62]} scale={[0.13, 0.52, 0.24]} layers={NOINK} castShadow />
+          <mesh geometry={GEOS.box} material={matStd(L.accent, 0.76, 0.05)} position={[0.055, 0.23, 0.02]}
+            rotation={[0.08, 0, 0.62]} scale={[0.024, 0.51, 0.25]} layers={NOINK} />
+        </>
+      )}
+      {(L.outfit === 'overalls' || L.outfit === 'apron') && (
+        <>
+          <mesh geometry={GEOS.box} material={matStd(L.second, 0.8, 0.04)} position={[0, 0.21, 0.12]} scale={[0.19, 0.32, 0.028]} layers={NOINK} />
+          {[-1, 1].map((s) => (
+            <mesh key={s} geometry={GEOS.box} material={matStd(L.second, 0.8, 0.04)} position={[s * 0.068, 0.39, 0.0]}
+              scale={[0.032, 0.18, 0.24]} layers={NOINK} />
+          ))}
+        </>
+      )}
+      {(L.outfit === 'dress' || L.outfit === 'kid' || L.outfit === 'vest' || L.outfit === 'casual') && (
+        <>
+          {(L.outfit === 'dress') && (
+            <mesh geometry={GEOS.dressSkirt} material={matStd(L.main, 0.82, 0.04)} position={[0, -0.1, 0]} layers={NOINK} castShadow receiveShadow />
+          )}
+          {L.outfit === 'vest' && (
+            <mesh geometry={GEOS.box} material={matStd(L.second, 0.8, 0.04)} position={[0, 0.36, 0.118]} scale={[0.08, 0.2, 0.022]} layers={NOINK} />
+          )}
+          <mesh geometry={GEOS.torus} material={matStd(L.accent, 0.78, 0.04)} position={[0, 0.45, 0.01]}
+            rotation={[Math.PI / 2, 0, 0]} scale={[0.088, 0.075, 0.2]} layers={NOINK} />
+        </>
+      )}
+      {L.propAccent && (
+        <mesh geometry={GEOS.box} material={matStd(L.propAccent, 0.45, 0.18)} position={[0.08, 0.33, 0.13]} scale={[0.032, 0.036, 0.012]} layers={NOINK} />
+      )}
+    </group>
+  );
+};
+
+const Basket3D: React.FC = () => (
+  <group position={[0, -0.22, 0.02]}>
+    <mesh geometry={GEOS.cyl} material={matStd('#b8803c', 0.84, 0.04)} position={[0, 0, 0]} scale={[0.145, 0.17, 0.12]} layers={NOINK} castShadow receiveShadow />
+    <mesh geometry={GEOS.torus} material={matStd('#8f5d24', 0.84, 0.04)} position={[0, 0.09, 0]} rotation={[0, 0, 0]} scale={[0.125, 0.14, 0.15]} layers={NOINK} />
+    <mesh geometry={GEOS.sphere} material={matStd('#d94638', 0.65, 0.05)} position={[-0.045, 0.095, 0.02]} scale={0.042} layers={NOINK} />
+    <mesh geometry={GEOS.sphere} material={matStd('#e8a82e', 0.65, 0.05)} position={[0.045, 0.092, -0.01]} scale={0.044} layers={NOINK} />
+    <mesh geometry={GEOS.sphere} material={matStd('#6fa045', 0.68, 0.04)} position={[0.0, 0.1, 0.035]} scale={0.038} layers={NOINK} />
+  </group>
+);
+
 export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel?: THREE.Vector3 | null}> = ({c, f, cam, vel}) => {
-  const L = LOOKS[c.who], S = L.scale ?? 1, hk = L.headK ?? 1, big = !!L.bigArms;
+  const L = getLook(c.who), S_sh = getShape(c.who);
+  const S = L.scale ?? 1, hk = L.headK ?? 1, big = !!L.bigArms;
   const yaw = Math.atan2(cam.x - c.p[0], cam.z - c.p[2]);
-  // ---- view from motion relative to the camera: across = side view (facing the way it moves), toward = front, away = back
+
   let view: View = c.view && c.view !== 'auto' ? c.view : 'front', dir = c.dir ?? 1;
   const sp = vel ? Math.hypot(vel.x, vel.z) : 0;
   if (vel && sp > 0.0015) {
@@ -366,65 +677,141 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
     if (c.dir === undefined) dir = vx >= 0 ? 1 : -1;
   }
   if (view !== 'side' && c.dir === undefined) dir = 1;
+
   const p = computePose(c, f, view, dir, cam);
-  const side = view === 'side', back = view === 'back', sg = side ? 1 : -1, Z = ZT[view];
-  // ---- textures (cached)
-  const thigh = limbTex('leg', SK.T), shin = limbTex('shin', SK.S),   /* SHAPE: tapered lower segments */ foot = footTex(side ? 'side' : 'front', L.shoe ?? '#2a1d1a', L.outfit === 'dress');
-  const ua = limbTex(big ? 'bigU' : 'arm', SK.UA, FACE), fa = limbTex(big ? 'bigF' : 'fore', SK.FA, FACE);
-  const ex = EXPR[p.expr], eyeK = p.blink && ex.e !== 'closed' && ex.e !== 'happy' ? (ex.e === 'wink' ? 'wink' : 'blink') : ex.e;
-  // ---- ground solve: the lower foot stays on the floor
+  const side = view === 'side', back = view === 'back';
   const drop = (l: Leg) => SK.T * (1 - l[3]) * Math.cos(l[0]) + SK.S * Math.cos(l[0] + l[1]) + SK.FH;
   const hipY = Math.max(drop(p.lL), drop(p.lR)) + p.y;
-  const torsoRot = -p.lean + p.tilt;
-  const leg = (l: Leg, s: number, x: number, z: number, far: boolean) => (
-    <group position={[x, 0, z]} rotation={[0, 0, s * l[0]]}>
-      <IF t={thigh} sy={1 - l[3]} far={far} />
-      <group position={[0, -SK.T * (1 - l[3]), 0]} rotation={[0, 0, s * l[1]]}>
-        <IF t={shin} far={far} />
-        <group position={[0, -SK.S, 0]} rotation={[0, 0, -s * (l[0] + l[1]) + s * l[2]]}><IF t={foot} far={far} z={0.0002} /></group>
-      </group>
-    </group>);
-  const arm = (a: Arm, s: number, x: number, z: number, far: boolean, st: number, hand: HandK, basket: boolean) => {
-    const ht = handTex(hand, big, FACE), comp = -(torsoRot + s * (a[0] + a[1] + a[2]));
+
+  const ex = EXPR[p.expr], eyeK = p.blink && ex.e !== 'closed' && ex.e !== 'happy' ? (ex.e === 'wink' ? 'wink' : 'blink') : ex.e;
+  const rx = SK.RX * S_sh.w * hk, ry = SK.RY * S_sh.h * hk, rz = rx * 0.90;
+
+  const pantsCol = L.pants ?? L.main;
+  const sleeveUpper = L.jacket ?? (L.outfit === 'apron' ? L.second : L.main);
+  const sleeveFore = (L.outfit === 'suit' || L.outfit === 'advocate' || L.outfit === 'uniform' || L.outfit === 'kurta' || L.outfit === 'overalls')
+    ? sleeveUpper : L.skin;
+  const shoeCol = L.shoe ?? '#281f1b';
+
+  // Character body facing yaw in local camera-facing frame (always positive scale — clean lighting & shadows)
+  const faceYaw = back ? Math.PI : side ? dir * (Math.PI * 0.43) : cl(p.turn, -1, 1) * 0.36;
+  const torsoTiltX = side ? p.lean : 0;
+  const torsoTiltZ = side ? 0 : (-p.lean + p.tilt);
+  const wScale = L.wide ?? 1;
+
+  const renderLeg = (l: Leg, idx: number, xPos: number, sSign: number) => {
+    // True 3D seated pose or side stride vs subtle front stance
+    const thighX = c.sit ? -1.28 : (side ? -l[0] : -l[3] * 0.35);
+    const thighZ = side ? 0 : sSign * l[0];
+    const shinX = c.sit ? 1.24 : (side ? -l[1] : l[3] * 0.55);
+    const shinLen = side ? SK.T : SK.T * (1 - l[3] * 0.35);
+    const ankleX = c.sit ? 0.04 : (side ? l[0] + l[1] - l[2] : 0);
     return (
-      <group position={[x, SK.SY * p.tsy + p.sh, z]} rotation={[0, 0, s * a[0]]}>
-        <IF t={ua} sy={st} far={far} />
-        <group position={[0, -SK.UA * st, 0]} rotation={[0, 0, s * a[1]]}>
-          <IF t={fa} sy={st} far={far} />
-          <group position={[0, -SK.FA * st, 0]} rotation={[0, 0, s * a[2]]}>
-            <IF t={ht} far={far} z={0.0004} />
-            {basket && <group rotation={[0, 0, comp + p.swing]}><Part p={basketTex()} z={-0.0012} far={far} /></group>}
+      <group key={idx} position={[xPos * wScale, 0, 0]} rotation={[thighX, 0, thighZ]}>
+        <mesh geometry={GEOS.thigh} material={matStd(pantsCol, 0.84, 0.04)} layers={NOINK} castShadow receiveShadow />
+        <group position={[0, -shinLen, 0]} rotation={[shinX, 0, 0]}>
+          <mesh geometry={GEOS.shin} material={matStd(pantsCol, 0.84, 0.04)} layers={NOINK} castShadow receiveShadow />
+          <group position={[0, -SK.S, 0]} rotation={[ankleX, 0, side ? 0 : -sSign * l[0]]}>
+            <mesh geometry={GEOS.shoe} material={matStd(shoeCol, 0.68, 0.08)} position={[0, -0.015, 0.042]} layers={NOINK} castShadow receiveShadow />
           </group>
         </group>
-      </group>);
+      </group>
+    );
   };
-  const shx = side ? [-0.025, 0.02] : [-SK.SX, SK.SX], hipx = side ? [-0.012, 0.012] : [-SK.HX, SK.HX];
-  const turn = side ? 1.15 : p.turn, rx = SK.RX * hk, ry = SK.RY * hk;
-  const hat = hatTex(c.who, view);
+
+  const renderArm = (a: Arm, idx: number, xPos: number, sSign: number, st: number, hand: HandK, basket: boolean) => {
+    // Clear 3D chest depth on crossed/inward poses; side view swings along local X
+    const inward = !side && (a[0] < -0.05 || (a[1] > 1.2 && a[0] < 1.1));
+    const shX = side ? -a[0] : (inward ? -0.52 : (hand === 'point' || c.hold ? -0.38 : -0.16));
+    const shZ = side ? sSign * 0.09 : sSign * Math.max(0.08, a[0]);
+    const elX = side ? -a[1] : (inward ? -0.62 : -0.24);
+    const elZ = side ? 0 : sSign * a[1];
+    const wrX = side ? -a[2] : 0;
+    const wrZ = side ? 0 : sSign * a[2];
+    const armUGeo = big ? GEOS.armUBig : GEOS.armU;
+    const armFGeo = big ? GEOS.armFBig : GEOS.armF;
+    const compX = side ? (a[0] + a[1] + a[2]) : -shX - elX - wrX;
+    const compZ = -(torsoTiltZ + shZ + elZ + wrZ);
+
+    return (
+      <group key={idx} position={[xPos * wScale, SK.SY * p.tsy + p.sh, side ? 0 : (inward ? 0.045 : 0.015)]} rotation={[shX, 0, shZ]}>
+        <mesh geometry={armUGeo} material={matStd(sleeveUpper, 0.8, 0.04)} scale={[1, st, 1]} layers={NOINK} castShadow receiveShadow />
+        <group position={[0, -SK.UA * st, 0]} rotation={[elX, 0, elZ]}>
+          <mesh geometry={armFGeo} material={matStd(sleeveFore, 0.8, 0.04)} scale={[1, st, 1]} layers={NOINK} castShadow receiveShadow />
+          <group position={[0, -SK.FA * st, 0]} rotation={[wrX, 0, wrZ]}>
+            {/* Sculpted matte-vinyl hand */}
+            <mesh geometry={GEOS.sphere} material={matStd(L.skin, 0.76, 0.04)} position={[0, -0.028, 0]} scale={[0.042, 0.046, 0.036]} layers={NOINK} castShadow />
+            {hand === 'point' && (
+              <mesh geometry={GEOS.cyl} material={matStd(L.skin, 0.76, 0.04)} position={[0, -0.062, 0.014]} scale={[0.014, 0.055, 0.014]} layers={NOINK} />
+            )}
+            {hand === 'thumb' && (
+              <mesh geometry={GEOS.cyl} material={matStd(L.skin, 0.76, 0.04)} position={[0.02, 0.01, 0.025]} rotation={[0.4, 0, -0.4]} scale={[0.015, 0.045, 0.015]} layers={NOINK} />
+            )}
+            {basket && (
+              <group rotation={[compX, 0, compZ + p.swing]}>
+                <Basket3D />
+              </group>
+            )}
+          </group>
+        </group>
+      </group>
+    );
+  };
+
   const drip = (f * 0.004) % 0.09;
+  const eyeTex = eyesTex(eyeK, p.look * 2.2);
+  const browTex = browsTex(ex.b, L.hair === '#d8d4de' || L.hair === '#d8d4d0' ? '#4a444a' : '#1e161a');
+  const mthTex = mouthTex(ex.m, p.vis);
+
   return (
     <group position={c.p} rotation={[0, yaw, 0]}>
-      <mesh geometry={blobGeo} material={blobMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} scale={[0.27 * S, 0.15 * S, 1]} />
-      <group scale={[dir * S / Math.sqrt(p.sq), S * p.sq, S]}>
+      {/* Ground contact shadow disc */}
+      <mesh geometry={blobGeo} material={blobMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} scale={[0.3 * S, 0.18 * S, 1]} />
+      <group scale={[S / Math.sqrt(p.sq), S * p.sq, S]} rotation={[0, faceYaw, 0]}>
         <group position={[0, hipY, 0]}>
-          {leg(p.lL, sg, hipx[0], Z.lL, side)}
-          {leg(p.lR, 1, hipx[1], Z.lR, false)}
-          <group position={[p.x, 0, 0]} rotation={[0, 0, torsoRot]}>
-            <Part p={bodyTex(c.who, view)} z={Z.body} sy={p.tsy} />
-            {arm(p.aL, sg, shx[0], Z.aL, side, p.stL, p.hL, false)}
-            {arm(p.aR, 1, shx[1], Z.aR, false, p.stR, p.hR, !!c.basket)}
-            <group position={[0, SK.NECK * p.tsy + p.sh * 0.6 + p.hy, Z.head]} rotation={[0, 0, p.hd]}>
-              <group position={[0, SK.HC * hk, 0]}>
-                <Part p={headTex(c.who, view)} />
-                {/* FACES: 3/4 turn - features slide up to ~0.16 m*turn toward the look side and compress; eyes sit low and close under the brows */}
-                {!back && <group position={[(side ? 0.12 : 0.16) * turn * hk, p.lookY * hk, 0.002]} scale={[hk * (1 - 0.22 * Math.min(1, Math.abs(turn))), hk, 1]}>
-                  <Part p={eyesTex(eyeK, p.look * 2.2)} x={p.look * 0.024} y={-0.004} z={0.001} />
-                  <Part p={browsTex(ex.b)} x={p.look * 0.014} y={0.066 + p.brow} z={0.0015} />
-                  <Part p={mouthTex(ex.m, p.vis)} x={p.look * 0.016 + (side ? 0.012 : 0)} y={-0.112} z={0.001} />
-                  <Part p={accTex(c.who)} z={0.002} />
-                </group>}
-                {hat && <Part p={hat} y={p.hat} x={side ? 0.01 : 0} z={0.006} />}
-                {p.sweat > 0.5 && !back && <Part p={sweatTex()} x={rx * 0.92} y={ry * 0.45 - drip} z={0.008} />}
+          {renderLeg(p.lL, 0, -SK.HX, -1)}
+          {renderLeg(p.lR, 1, SK.HX, 1)}
+          <group position={[side ? 0 : p.x, 0, side ? p.x : 0]} rotation={[torsoTiltX, 0, torsoTiltZ]}>
+            <Torso3D who={c.who} tsy={p.tsy} />
+            {renderArm(p.aL, 0, -SK.SX - 0.036, -1, p.stL, p.hL, false)}
+            {renderArm(p.aR, 1, SK.SX + 0.036, 1, p.stR, p.hR, !!c.basket)}
+            {/* Neck & Head */}
+            <group position={[0, SK.NECK * p.tsy + p.sh * 0.6 + p.hy, 0]} rotation={[0, side ? dir * p.turn * 0.25 : p.turn * 0.28, side ? 0 : p.hd]}>
+              <mesh geometry={GEOS.cyl} material={matStd(L.skin, 0.78, 0.04)} position={[0, 0.02, 0]} scale={[0.044, 0.075, 0.044]} layers={NOINK} castShadow />
+              <group position={[0, SK.HC * hk, 0]} rotation={[0, 0, S_sh.sk * 0.4]}>
+                {/* Sculpted warm skin 3D head */}
+                <mesh geometry={GEOS.head} material={matStd(L.skin, 0.76, 0.04)} scale={[rx, ry, rz]} layers={NOINK} castShadow receiveShadow />
+                {/* Ears & Nose */}
+                <mesh geometry={GEOS.sphere} material={matStd(L.skin, 0.78, 0.04)} position={[-rx * 0.94, -0.02, -0.02]} scale={[0.042, 0.056, 0.036]} layers={NOINK} />
+                <mesh geometry={GEOS.sphere} material={matStd(L.skin, 0.78, 0.04)} position={[rx * 0.94, -0.02, -0.02]} scale={[0.042, 0.056, 0.036]} layers={NOINK} />
+                <mesh geometry={GEOS.sphere} material={matStd(L.skin, 0.74, 0.05)} position={[0, -0.03, rz * 0.97]} scale={[0.028, 0.026, 0.034]} layers={NOINK} castShadow />
+
+                {/* Curved facial expressions mounted cleanly on front face surface */}
+                <group position={[p.look * 0.018 * hk, p.lookY * hk, rz]} scale={[hk, hk, 1]}>
+                  <mesh geometry={GEOS.eyePatch} material={faceDecalMat(eyeTex)} position={[0, 0.018, 0]} layers={NOINK} />
+                  <mesh geometry={GEOS.browPatch} material={faceDecalMat(browTex)} position={[0, 0.078 + p.brow, 0]} layers={NOINK} />
+                  <mesh geometry={GEOS.mouthPatch} material={faceDecalMat(mthTex)} position={[0, -0.105, 0]} layers={NOINK} />
+                </group>
+
+                {/* 3D Glasses & Mustache */}
+                {L.glasses && (
+                  <group position={[0, 0.018 * hk, rz * 1.01]} scale={hk}>
+                    <mesh geometry={GEOS.glassesRim} material={matStd('#2b2420', 0.35, 0.35)} position={[-0.072, 0, 0]} layers={NOINK} />
+                    <mesh geometry={GEOS.glassesRim} material={matStd('#2b2420', 0.35, 0.35)} position={[0.072, 0, 0]} layers={NOINK} />
+                    <mesh geometry={GEOS.box} material={matStd('#2b2420', 0.35, 0.35)} position={[0, 0.008, 0]} scale={[0.056, 0.008, 0.008]} layers={NOINK} />
+                  </group>
+                )}
+                {L.mustache && (
+                  <mesh geometry={GEOS.mustache} material={matStd(L.hair === '#d8d4de' ? '#9e9aa6' : L.hair, 0.85, 0.03)}
+                    position={[0, -0.078 * hk, rz * 0.93]} rotation={[0.25, 0, 0.24]} scale={[hk * 1.08, hk * 0.88, hk]} layers={NOINK} castShadow />
+                )}
+
+                <Headgear3D who={c.who} rx={rx} ry={ry} rz={rz} hairTilt={S_sh.tilt + p.hat * 0.4} />
+
+                {/* 3D Sweat drop */}
+                {p.sweat > 0.5 && (
+                  <mesh geometry={GEOS.sphere} material={matStd('#7cc8f0', 0.22, 0.12)}
+                    position={[rx * 0.85, ry * 0.42 - drip, rz * 0.45]} scale={[0.022, 0.038, 0.022]} layers={NOINK} />
+                )}
               </group>
             </group>
           </group>

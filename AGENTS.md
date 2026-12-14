@@ -39,7 +39,10 @@ Both **Cloud Neon** and **Local Antigravity** agents MUST follow this exact **St
 - For Hindi audio (`needsRoman: true`), run `python3 src/engine/tools/roman_hindi.py draft|apply`, then `python3 src/engine/tools/timeline.py` to generate `timeline.ts` synced 1:1 to Remotion frames (`30 fps`).
 
 ### Stage 4 — Scene Build, Gates & Lightweight Still QA (`STOP GATE` — Cloud Neon)
-- Build scenes under `ricks-clips/code/src/videos/<story>/` reusing `engine/kits/*`, `engine/chars/*`, and `_template/`.
+- Follow [`ricks-clips/references/11_dastavez_noir_bible.md`](ricks-clips/references/11_dastavez_noir_bible.md) — build scenes under `ricks-clips/code/src/videos/<story>/` from `_template/`:
+  - **Custom Cast (`cast.ts`):** Register story-specific 3D matte-vinyl characters via `registerStoryCast(...)` (never copy `02_mritak`'s cast; zero white balls, zero stick limbs, zero ink outlines).
+  - **Fresh Diorama Per Story (`set.tsx`):** Build a script-matched `6m × 6m` modular tabletop diorama using `<DioramaPlinth />`, custom props, and `<EvidenceSlam3D />` (`NOIR = true`, `STORE_FX = false` in `look.ts`). Blindly importing `<Azamgarh />` or generic courtrooms is **BANNED**.
+  - **SFX (`sfx.ts`):** Normalized `-16 LUFS` library (`0.30–0.85` allowed: Foley `0.35–0.55`, impacts/meme stings `0.60–0.85`), custom memes in `public/sfx/meme/` (`'meme/<name>'`).
 - Run mandatory checks inside `ricks-clips/code/`:
   ```bash
   node scripts/run_story.mjs gates --video <story>      # MUST pass: hard=0 waived=0 warnings=0

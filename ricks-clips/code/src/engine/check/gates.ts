@@ -12,7 +12,7 @@
 // Ricks-clips additions (check_stability.ts, check_av.ts):
 //   CAMJUMP POP SNAP          animation stability: camera pops, people teleporting / snapping pose without a cut
 //   CAPWORDS CAPLEN CAPLANG CAPTIME   captions = exactly the spoken words, 1-3 words, Latin letters (Roman Hindi), in sync
-//   SFXVOL SFXFILE SFXTIME SFXSTACK   sound effects at 0.20-0.30, files present, inside the voice, not stacked
+//   SFXVOL SFXFILE SFXTIME SFXSTACK SFXLOW  sound effects at 0.30-0.85, files present, peak >= -18 dBFS, inside voice, not stacked
 //   warnings: CAMSHAKE APPEAR CAPWIDE CAPFLASH SFXGAP SFXDENSE SFXWHY
 import * as THREE from 'three';
 import {TOTAL} from '../core/clock';
@@ -25,7 +25,7 @@ import {stability} from './check_stability';
 import {captions, sfx} from './check_av';
 
 const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
-  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK'];
+  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK', 'SFXLOW'];
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 

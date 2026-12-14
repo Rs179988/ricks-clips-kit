@@ -11,7 +11,7 @@ For when the user gives a finished voiceover. The voice is the master clock: the
   | Hindi (incl. Hinglish) | **Roman Hindi** — the Hindi words written in English letters (`paise bachana zaroori hai`). English words said inside Hindi keep their English spelling (`credit card`, `loan`, `interest`). |
   Never Devanagari on screen (the caption font is Latin-only and the audience reads Roman Hindi), never an English translation of a Hindi line.
 - **Caption style stays the house style** (`Video.tsx`): 1–3 words, lowercase, white heavy font + black outline, centred at ~70 % height, hard swap, word-synced.
-- **SFX at 20–30 % volume** (cue volume 0.20–0.30 with the voice at 1.0), only on something the viewer sees.
+- **SFX at 30–85 % gain tiers** (`0.35–0.55` Foley/UI/transitions, `0.60–0.85` impacts/meme stings with `-16 LUFS` voice at `1.0`), only on something the viewer sees. Custom clips live in `public/sfx/meme/`.
 
 ## Step 1 · Level the voice (gain only)
 ```
@@ -55,31 +55,32 @@ python3 src/engine/tools/timeline.py script.txt words.json|words_roman.json publ
 Then stage / takes / set as usual (01–08). `set.tsx`: `AUDIO.voice = '<id>/voice.wav'`.
 
 ## Step 5 · Sound effects (`src/videos/<id>/sfx.ts`)
-Library: `public/sfx/*.wav` (built by `src/engine/tools/sfx_synth.py`). Every file has the same level, so a volume means the same loudness for every sound.
+Library: `public/sfx/*.wav` (33 clips at **48 kHz**, normalized to **−16.0 LUFS** or **−1.5 dBFS peak** for < 0.3 s transients via `src/engine/tools/sfx_synth.py`), plus a drop-in folder `public/sfx/meme/` for custom Indian/viral meme audio (`'meme/<name>'`).
 
-| sound | use it for |
-|---|---|
-| whoosh / whoosh_soft / swish | whip pan, fast travel, something flying past / a hand or card moving fast |
-| riser | tension in the 1 s before the turn ("You see…") — rarely |
-| pop / pop_soft | an object, label, number or person popping into frame |
-| click / tick / type | phone or app UI, a button, a counter or clock, typing |
-| ding / chime_up / chime_down | the realisation / good outcome / bad outcome |
-| thud / impact / stamp | a landing, a heavy drop, a slam, a decision stamped (impact: once per video at most) |
-| coin / coins / cash | money landing, a balance going up, a purchase |
-| shutter / paper / slide | a white flash, a newspaper or document, a card sliding in |
-| boing / buzz_wrong | a cartoon bounce, a wrong choice |
-| shop_bell / car_horn | the grocery-store door, the 1930s street |
+| sound | tier | use it for |
+|---|---|---|
+| whoosh / whoosh_soft / swish | Foley (0.35–0.50) | whip pan, fast travel, something flying past / a hand or card moving fast |
+| riser | Build (0.40–0.55) | tension in the 1 s before the turn ("You see…") — rarely |
+| pop / pop_soft / click / tick / type | UI / Pop (0.35–0.50) | object, label, counter or clock tick, phone UI, typing |
+| ding / chime_up / chime_down / coin / coins / cash | Payoff (0.45–0.65) | realisation, good/bad outcome, money landing |
+| paper / paper_snap / slide / shutter | Foley (0.40–0.55) | snappy paper flick, document card slide, white flash |
+| thud / stamp / boing / buzz_wrong / shop_bell / car_horn | Accent (0.45–0.65) | landing, stamp, comic bounce, wrong choice, door/horn |
+| **vine_boom / record_scratch / stamp_slam / dramatic_hit** | **Punch/Meme (0.60–0.85)** | **big reveal, ironic freeze, desk gavel/stamp slam, twist hit** |
+| **weigh_beep / cash_register / crowd_gasp** | **Foley/Reaction (0.50–0.80)** | **digital scale beep, register drawer ka-ching, crowd gasp** |
+| **`meme/<name>` (`public/sfx/meme/`)** | **Meme/Punch (0.60–0.85)** | **drop any custom `.wav`/`.mp3` meme clip in `public/sfx/meme/`** |
 
 How to place them:
 - **One cue = one visible event.** If you can't write the `why` (what we SEE), there is no cue.
-- `t` is when the file starts. Hits (pop, thud, coin, click) start **on the frame** the thing lands or appears. Whooshes start `WHOOSH_LEAD` (0.12 s) **before** the move. `cameraSfx()` suggests cues for the whips, flashes and kicks already in `takes.ts`; keep only the useful ones.
+- `t` is when the file starts. Hits (`pop`, `thud`, `stamp_slam`, `vine_boom`) start **on the frame** the thing lands or appears. Whooshes start `WHOOSH_LEAD` (0.12 s) **before** the move. `cameraSfx()` suggests cues for the whips, flashes and kicks already in `takes.ts`; keep only the useful ones.
 - Lock cues to the story with `at(shot, word, n, offset)` or to staging frames (`R.shot + frame / 30`), so they move when the timeline is regenerated.
 - **Few:** about 1 cue every 1.5–3 s on average, ≥ 0.35 s apart, never more than 5 in any 6 s. Not every cut, not every caption.
-- **Keep the voice clear.** Noise-type sounds (whoosh, swish, paper) can sit under speech. Tonal sounds (ding, chime, cash, coins, bell) go into a breath gap or on the last word of a sentence, not on top of a stressed word.
-- Volume: **0.20** under continuous speech, **0.25** default, **0.30** only for a big moment in a pause. Nothing outside 0.20–0.30.
-- The music/ambience bed rule from 02 is unchanged (bed 10–15 dB under the voice).
-- The user's own licensed SFX: copy them to `public/sfx/`, level them with `python3 src/engine/tools/sfx_synth.py --level public/sfx/<file>`, then use them by name.
+- **Keep the voice clear.** Noise-type sounds (`whoosh`, `swish`, `paper_snap`) can sit under speech. Tonal/meme sounds (`ding`, `vine_boom`, `record_scratch`, `cash_register`) hit best in a breath gap or on the turn word, not burying a stressed syllable.
+- **Gain tiers (`0.30–0.85` allowed by `SFXVOL`):**
+  - **Foley / UI / transitions:** `0.35–0.55` (`0.45` default)
+  - **Impact / Meme / Punch stings:** `0.60–0.85` (`0.72` recommended for big twists & Dastavez-Noir slams)
+  - **Optional subtle music/ambience bed:** `AUDIO.bed` at **−28 to −32 LUFS** (`12–16 dB` under `-16 LUFS` voice) when the story benefits from tension or noir pulse.
+- Custom SFX / memes: drop `.wav` or `.mp3` into `public/sfx/meme/` and run `python3 src/engine/tools/sfx_synth.py --level public/sfx/meme/<file>` (normalizes to 48 kHz `-16.0 LUFS` / `-1.5 dBFS` peak), then reference as `'meme/<name>'`.
 
 ## Step 6 · Checks
-- `gates.ts` (render.command runs it) now also fails on caption and SFX problems: **CAPWORDS** (a word skipped, repeated or reordered), **CAPLEN** (> 3 words), **CAPLANG** (non-Latin letters, e.g. Devanagari left), **CAPTIME** (timing out of order or outside the voice), **SFXVOL** (outside 0.20–0.30), **SFXFILE**, **SFXTIME**, **SFXSTACK**. Warnings: CAPWIDE, CAPFLASH, SFXGAP, SFXDENSE, SFXWHY.
+- `gates.ts` fails on caption and SFX problems: **CAPWORDS**, **CAPLEN** (> 3 words), **CAPLANG** (non-Latin letters), **CAPTIME**, **SFXVOL** (outside `0.30–0.85`), **SFXFILE**, **SFXTIME**, **SFXSTACK**, and **SFXLOW** (file peak below `-18 dBFS`). Warnings: CAPWIDE, CAPFLASH, SFXGAP, SFXDENSE, SFXWHY.
 - After rendering: `final_check.py` (see `10_STABILITY.md`) checks the voice inside the render is in sync with the original (±20 ms), the length matches, and the loudness. `--master` writes a −14 LUFS copy without touching the picture.

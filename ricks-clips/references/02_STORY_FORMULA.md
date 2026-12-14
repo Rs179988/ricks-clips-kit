@@ -34,9 +34,9 @@
 - Language follows the voice: English audio → English captions; Hindi audio → Roman Hindi (Hindi in English letters). Exactly the spoken words, never translated (`09_VOICEOVER_CAPTIONS_SFX.md`).
 
 ## Picture
-- 3D toon world + flat 2D characters; simple characters, detailed hero object.
+- **Dastavez-Noir 3D world + matte-vinyl 3D custom characters** (`11_dastavez_noir_bible.md`); vivid hero evidence props and `<EvidenceSlam3D />` pop against charcoal surrounds. Every story gets a custom cast (`cast.ts`) and fresh `6m × 6m` tabletop diorama (`<DioramaPlinth />`).
 - Something moves in ~90 % of frames; scene change every 1–3.5 s (cuts or travelling camera).
 
 ## Sound
-- −14 LUFS master. One narrator. A music/ambience bed that never stops, 10–15 dB under the voice; SFX tucked under the voice.
-- SFX cue volume 0.20–0.30 (voice = 1.0), one per visible event — placement rules and library in `09_VOICEOVER_CAPTIONS_SFX.md`.
+- **−14 LUFS master** (or `-16 LUFS` voice clock). Optional subtle music/ambience bed `-28 to -32 LUFS` (`AUDIO.bed`).
+- **SFX cue volume `0.30–0.85`** (Foley/UI `0.35–0.55`, impacts/meme stings `0.60–0.85`), one per visible event — placement rules and `public/sfx/meme/` library in `09_VOICEOVER_CAPTIONS_SFX.md`.
