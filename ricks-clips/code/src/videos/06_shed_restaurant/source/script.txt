@@ -1,0 +1,35 @@
+[hook] bina kitchen aur bina chef ke is ladke ne apne toote garden shed ko London ka number ek restaurant bana diya.
+
+[south_london] 2017 South London. Oobah Butler ek chhote se backyard shed mein rehta tha
+
+[fake_reviews_past] aur pehle restaurants ke liye fake reviews likhta tha.
+
+[idea] ek din usne socha kya sirf jhoothi hype se ek nakli restaurant ko top par pahunchaaya ja sakta hai?
+
+[listing] usne apne shed ka naam rakha The Shed at Dulwich aur Trip Advisor par list kar diya.
+
+[moods_menu] na koi pata, na koi menu, sirf appointment only aur moods ke naam par dishes. phir shuru hua asli khel.
+
+[cutaway_fake_food] Oobah ne shaving foam, dishwasher tablets aur yahan tak ki apne nange pair ko breakfast ki tarah sajaakar
+
+[five_star_photos] paanch star food photos kheench deen. doston se fake reviews dalwaye
+
+[climbing_ranks] aur saat mahine mein 18,000 se zyada restaurants ko peechhe chhodkar
+
+[rank_one] uska shed ban gaya London ka number ek restaurant.
+
+[phones_ringing] ameer food critics aur VIPs ke phone bajne lage.
+
+[critic_plea] ek critic gidgidaakar bola, [speak:critic:antag:CRITIC] ek table chahiye, kitne bhi paise lo. [/speak]
+
+[opening_night] aakhirkaar November 2017 mein Oobah ne ek raat ke liye 10 mehmaanon ko bula liya.
+
+[backstage_plan] parde ke peechhe wo muskuraakar bola, [speak:oobah:protag:OOBAH] bas ek pound ka frozen khaana garam karo. [/speak]
+
+[fancy_plating] usne saste microwave ready meals ko fancy plates mein sajaakar paros diya.
+
+[critic_taste] pehla nivaala khaate hi wo critic chaunk kar bola, [speak:critic:antag:CRITIC] waah, aisa luxury taste pehli baar chakha. [/speak]
+
+[guests_leave] mehmaan taareef karte hue chale gaye.
+
+[mirror_end] bina jaane ki London ka number ek restaurant asal mein ek pound ka microwave dinner tha.
