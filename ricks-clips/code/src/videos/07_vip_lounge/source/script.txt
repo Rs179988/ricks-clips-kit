@@ -1,0 +1,41 @@
+[hook]
+is aadmi ne sirf ek First Class ticket kharida aur bina ek baar ude poore ek saal tak roz free 5 star khana khaya.
+
+[setup]
+2013, China ka Xi'an Airport. Zhang ne China Eastern Airlines ka ek refundable First Class flight ticket kharida.
+
+[lounge]
+is ticket par VIP lounge bilkul free tha, garam noodles, luxury buffet, drinks aur sofa, sab kuch unlimited.
+
+[trick]
+har subah Zhang lounge aata, shaahi khana khata aur boarding se theek pehle counter par flight agle din shift karwa leta.
+
+[quote1]
+Manager muskurakar boli, [speak:manager:antag:MANAGER]Sir, aapki flight kal par shift ho gayi![/speak]
+
+[cutaway_loophole]
+ab dekhiye asli loophole. ek gold ticket. roz free VIP buffet. phir ek din aage reschedule. na extra fees, na koi limit.
+
+[loop300]
+din hafte bane, hafte mahine aur yeh loop chala lagaataar 300 baar.
+
+[caught]
+ek saal baad airline ke system mein alert baja. ek hi ticket, 300 baar date change.
+
+[quote2]
+Manager shock mein chillayi, [speak:manager:antag:MANAGER]ek hi ticket, 300 baar reschedule kaise?[/speak]
+
+[confront]
+Staff daudkar lounge pahuncha. Unhe laga aaj jail hogi ya laakhon ka bill bharna padega.
+
+[twist]
+par Zhang ne koi rule nahi toda tha. Free reschedule aur full refund airline ki policy thi.
+
+[quote3]
+Zhang shaanti se bola, [speak:zhang:protag:ZHANG]Theek hai, cancel karo, poora refund do![/speak]
+
+[settle]
+Airline majboor thi, poora paisa waapas karna pada.
+
+[receipt]
+300 VIP meals, zero kharch, aur 100% legal refund.
