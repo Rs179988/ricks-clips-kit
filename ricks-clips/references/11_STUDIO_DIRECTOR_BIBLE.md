@@ -1,41 +1,50 @@
-# `11_dastavez_noir_bible.md` — Signature Visual & Production Bible ("Dastavez-Noir" 1+2 Hybrid)
+# `11_STUDIO_DIRECTOR_BIBLE.md` — 3D Studio Visual & Director Bible (v2.0)
 
-This bible defines the visual and structural standard for every new episode in `ricks-clips-kit`.
-No copycat white-ball stick figures, no heavy cartoon ink outlines, and no lazy town/courtroom recycling.
-
----
-
-## 1. Visual Signature: "Dastavez-Noir" (Tactile Clay Diorama + Evidence Spotlight)
-
-- **Characters (`engine/chars/rig.tsx` + `charparts.ts`):**
-  - Sculpted **3D matte-vinyl / clay-terracotta characters** (`MeshStandardMaterial`, `roughness: 0.72–0.86`, `metalness: 0.04–0.12`, `castShadow`, `receiveShadow`) rendered under `ToneMappingMode.AGX` and `THREE.PCFShadowMap`.
-  - **BANNED:** Flat `#fdf9f6` white-ball faces, thick `#241726` cartoon ink outlines, and thin dark stick limbs (`LIMB`).
-  - **MANDATORY:** Warm diverse skin tones, sculpted 3D capsule arms/legs/shoes, tailored 3D outfits (`kurta`, `suit`, `uniform`, `advocate`, `saree`, `casual`, `apron`), sculpted hair/turban/cap/helmet, physical 3D glasses/mustaches, and curved 3D expression decals (`16` `Expr` states + lip-sync visemes).
-
-- **Lighting & Surround Contrast:**
-  - Warm tungsten/directional **key light** illuminating hero characters and central evidence, paired with a cool **teal/cyan rim light** on a **desaturated charcoal / deep slate** surrounding plinth (`#141820`–`#282d38`).
-  - Story clues, banknotes/rupees, official seals, contracts, and hero props pop intentionally in **vivid gold (`#e5a93c`), crimson (`#c4322a`), or emerald (`#1d7a52`)**.
-  - Set `export const NOIR = true;` in `src/videos/<story>/look.ts` (and `export const STORE_FX = false;`) for pure outline-free 3D diorama rendering.
+This is the single source of truth for **character animation, facial expressions, dynamic wardrobe, 360° world-building, continuous camera direction, and retention craft** on branch `main-3`. Every new story MUST follow these rules.
 
 ---
 
-## 2. Hard Rules — Custom Cast & Fresh World Per Story
+## 1. Character Engine: `<RiggedActor />` + 34 Mixamo Clips
+- **Master Rig (`public/rig/hero_rigged.glb`):** Single stylized matte-vinyl 3D humanoid (25-joint Mixamo skeleton, 1.645m tall, feet locked at `Y = 0.0`, 4 PBR material slots: `Mat_Skin`, `Mat_Shirt`, `Mat_Pants`, `Mat_Shoes`) packed with **34 named animations** (see `public/rig/animations_catalog.json`).
+- **Import from `src/engine/chars_rigged`:**
+  - `<RiggedActor />` clones the skeleton independently per character (multiple actors on screen with distinct palettes, fabrics, poses, and emotions).
+  - Use `seqRigged(frame, beats)` for deterministic frame-locked cross-fade transitions (`blendFrames`) between actions — **never** jump-cut between 3 repetitive poses or flap stiff procedural arms.
+- **Bone Sockets (Zero Floating Props):**
+  - `headSlot` → `mixamorigHead`
+  - `chestSlot` → `mixamorigSpine2`
+  - `rightHandSlot` → `mixamorigRightHand`
+  - `leftHandSlot` → `mixamorigLeftHand`
+  - `hipSlot` → `mixamorigHips`
+  - Every held object (ticket, phone, bowl, stamp, money stack, notepad, cloche) MUST be mounted in a hand socket or grounded on a physical surface — **floating props are banned**.
 
-1. **MANDATORY Custom Story-Matched Cast (`src/videos/<story>/cast.ts`):**
-   - Every new story MUST define its own bespoke characters with story-matched wardrobe, headgear, and props via `registerStoryCast(castMap)` in `src/videos/<story>/cast.ts` and import it at the top of `stage.ts`.
-   - Reuse of `02_mritak`'s cast (`lalbihari`, `chacha`, `babu`, `patni`, `gramin1–6`) or generic mismatched outfits in unrelated stories is **BANNED**.
-   - **Narrator + Character Interjections (`80–85% / 15–20%`):** Max `2–3` character quotes (`3–9` words each) voiced inline in single `voice.wav`, tagged via `[speak:who:role:LABEL]...[/speak]` in `script.txt`, driven by `talk={isSpeaking(SPEAKER_SPANS, who, f)}` in `MCU`/`CU` framing with `'manic'` spiral eyes / peak `Expr` and Amber Gold / Ice Cyan speaker caption badges.
+## 2. Face Engine: 58 Minimalist Kawaii Ink Expressions
+- **Asset Pack (`public/emotions/*.png` + `emotions_catalog.json`):** 58 clean transparent `512×512` minimalist ink dot-eye expressions mounted onto `mixamorigHead` via strongly typed `RigEmotionId`.
+- **Directing Faces:** Match facial emotion beats to every comedic, shocked, smug, crying, angry, or scheming turn in the voiceover. Pair `talking` / `sitting_talking` / `standing_arguing` / `yelling` with `isSpeaking(SPEAKER_SPANS, who, f)` so the speaking character's face and body lead the shot.
 
-2. **MANDATORY Fresh World Per Story (`DioramaPlinth` + Custom Script Props):**
-   - Every new story MUST build its own custom `6 m × 6 m` modular tabletop diorama plinth(s) (`<DioramaPlinth />` from `engine/diorama`) and floating 3D evidence vignette matched directly to the script (e.g., kirana counter + digital weighing scale, Ludhiana railway platform + coach nose, bank counter grille, post-office desk).
-   - Blindly importing `<Azamgarh />` (`engine/kits/india/azamgarh`) or repeating a generic district courtroom when the story is not set there is **BANNED**.
-   - Avoid coplanar z-fighting faces on all custom diorama props (keep decal offset `>= 0.004 m`, cache every `CanvasTexture` by full dynamic state key).
+## 3. Dynamic Per-Story Cast & Modular Wardrobe (`wardrobe.tsx`)
+- **NEVER lock or reuse characters across stories.** Every story gets a fresh, script-matched cast designed dynamically using `<RiggedActor />` + `wardrobe.tsx`:
+  - **`HeadAddon`:** `hair_parted`, `hair_bun`, `hair_curly`, `hair_spiky`, `hat_chef`, `hat_bowler`, `hat_cap`, `glasses_round`, `glasses_square`, `monocle`, `mustache`.
+  - **`ChestAddon`:** `suit_tie`, `airline_scarf_badge`, `apron_bib`, `coat_collar` (with subtle secondary sway).
+  - **`HandProp`:** `ticket`, `phone`, `noodle_bowl`, `cloche`, `notepad`, `money_stack`, `stamp`.
+  - Mix skin tones, shirt/pants/shoe palettes, fabric presets (`matte`, `denim`, `wool`, `suit`, `apron`), and scale tweaks so every role is instantly readable in silhouette.
+- **VO-to-Gender Match Gate (MANDATORY):** If the Hindi/Hinglish voiceover says *"manager boli"* / *"ladki ne kaha"* / *"staff wali"*, the 3D character MUST visibly match (e.g., `hair_bun` + `airline_scarf_badge` + matching proportions). Zero gender/role mismatches.
+- Never depict real politicians directly; use posters, ballots, documents, or text props.
 
----
+## 4. 360° Living Worlds (`src/engine/world360`) — Zero Void Edges
+- **Floating black-void diorama boxes are deprecated.** Every story MUST live inside a continuous 360° enclosed `<WorldShell />` so the camera can orbit, pan, and push freely without ever seeing an empty dark edge.
+- **Built-in Presets (`WorldPreset`):**
+  - `indoor_lounge` — Warm-vs-cool enclosed architectural interior (wood floor, paneled walls, warm brass accents, ceiling sconces, cool exterior ambiance).
+  - `outdoor_twilight` — Full sky dome, distant skyline/horizon silhouette, twilight ground plane, streetlamp pools, `FogExp2` atmospheric depth.
+  - `street_office` — Enclosed urban street / storefront / office block with warm interior window glow vs cool twilight exterior.
+- **Always-On Ambient Life:** Layer `<FairyLights />`, `<AmbientSteam />`, and `<DustMotes />` (plus story-specific props) so every wide and medium shot feels alive and handcrafted.
+- **Lighting & Tone:** Warm key vs cool fill + `AgX` tone mapping + `FogExp2` depth. Shift lighting subtly across the 3 acts (`hook` → `struggle` → `climax`).
 
-## 3. Mid-Video Retention, 3-Act Lighting, Cutaways & Endings
+## 5. Continuous Camera (`<SplineCamera />`) & Show-Don't-Tell Gate
+- **Continuous 3D Choreography:** Use `<SplineCamera keyframes={...} drift={0.022} />` to glide smoothly between wide establishing shots, 3/4 orbits, over-the-shoulder dialogue, and macro prop close-ups — with subtle handheld micro-drift so no frame is ever frozen. Use `cut: true` on a keyframe ONLY for intentional punchy comedic hard-cuts or scene jumps.
+- **Show-Don't-Tell Physical Prop Gate (Every 3–5s):** Never leave a character standing still talking for 8+ seconds. Every 3–5s beat MUST show a concrete physical action or world reaction (picking up an object, handing a ticket, stamping a document, eating noodles, typing furiously, slamming evidence).
+- **In-World Cutaways & Clean Framing:** Keep explainer cutaways (`20–45s` retention dip guard) grounded inside the 3D world (macro desk/board/phone zoom or clean in-world spotlight) rather than disconnected dark void rings. Verify zero text/HUD clipping on 9:16 mobile safe zones.
 
-- **Mid-Video 20–45 s Dip Guard (`<CutawayStage>`):** Include **1 mandatory `4–7 s` `<CutawayStage>` beat** (`engine/diorama/index.tsx`) isolating dark-radial explainer props, converging arrows, and large loophole/math stats (`15 vs 16`, `"₹20 → ₹15,000"`) clear of the main diorama.
-- **3-Act Dastavez-Noir Lighting (`NOIR_MOOD` in `look.ts`):** Map shots cleanly across `'hook'` (crisp tungsten key), `'struggle'` (moody low-key + strong cool teal rim `#5ec4db` on dark `#0e121a` slate), and `'climax'` (high-contrast golden spotlight + vivid `<EvidenceSlam3D />`).
-- **`EvidenceSlam3D` & `sfxCameraPunch`:** Sync spring-recoil evidence plaques and `+1.5°..+3.0°` FOV camera punches to `vine_boom`, `record_scratch`, `stamp_slam`, `dramatic_hit`, and `meme/*` cues (`0.30–0.85` tier; optional `-30 LUFS` `AUDIO.bed` automatically ducks for `0.25 s` right before impact hits).
-- **Ending Rule:** End **`0.3 s` after the last spoken word** with a **Role-Reversal Visual Mirror** (final `2–3 s` mirroring frame `0:00` on the defeated antagonist) or a **Karmic Receipt Slam** (zero `"Subscribe"` or filler moral tags).
+## 6. Voiceover Interjections, SFX & Endings
+- **80–85% Narrator / 15–20% Character Interjections:** Max 2–3 short character lines (`3–9 words`, `1.2–2.8s`) per 60–75s Short, tagged `[speak:<who>:protag|antag]...[/speak]` for inline single-track VO recording and `SPEAKER_SPANS` alignment (`#ffd454` protag / `#72e5ff` antag captions).
+- **Normalized Foley & Meme SFX:** `0.30–0.85` volume band (`public/sfx/` + `meme/*`) synced with `sfxCameraPunch` and physical prop impacts.
+- **Punchy Ending:** End with a **Role-Reversal Visual Mirror** or **Karmic Receipt Slam** `0.3s` after the final word — zero "Subscribe" or preachy moral filler.
