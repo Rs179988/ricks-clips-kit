@@ -1,6 +1,6 @@
 # SHAPE GUIDE - Dastavez-Noir 3D Matte-Vinyl Characters + Diorama Sets
 
-> **Superseding Legacy 2D Rules:** Previous iterations (`src/meter_shape` / `src/meter_face`) used flat `#fdf9f6` white-ball cutout faces, dark stick limbs (`#3a2a2c`), and heavy `#241726` ink outlines. **All of those are now deprecated and replaced** by the **Dastavez-Noir (1+2 Hybrid)** 3D chassis in [`11_dastavez_noir_bible.md`](11_dastavez_noir_bible.md).
+> **Superseding Legacy 2D Rules:** Previous iterations (`src/meter_shape` / `src/meter_face`) used flat `#fdf9f6` white-ball cutout faces, dark stick limbs (`#3a2a2c`), and heavy `#241726` ink outlines. **All of those are now deprecated and replaced** by the **v2.0 Studio Director (RiggedActor + 58 Kawaii Emotions + 360° WorldShell)** 3D chassis in [`11_STUDIO_DIRECTOR_BIBLE.md`](11_STUDIO_DIRECTOR_BIBLE.md).
 
 ## 1. Current 3D Matte-Vinyl Proportions (`SK` in `charparts.ts`)
 - **Head (`SK.RX: 0.258`, `SK.RY: 0.252`):** Sculpted 3D rounded vinyl head with warm diverse skin tones (`L.skin`), subtle 3D ears/nose, curved expression decals (`16` `Expr` states + lip-sync), 3D glasses/mustache, and 3D headgear (`short`, `parted`, `bun`, `turban`, `bald`, `cap`, `helmet`, plus `fedora`, `cloche`, `boater`).

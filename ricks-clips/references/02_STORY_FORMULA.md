@@ -40,7 +40,7 @@
 - Language follows the voice: English audio → English captions; Hindi audio → Roman Hindi (Hindi in English letters). Exactly the spoken words, never translated (`09_VOICEOVER_CAPTIONS_SFX.md`).
 
 ## Picture
-- **Dastavez-Noir 3D world + matte-vinyl 3D custom characters** (`11_dastavez_noir_bible.md`); vivid hero evidence props and `<EvidenceSlam3D />` pop against charcoal surrounds. Every story gets a custom cast (`cast.ts`) and fresh `6m × 6m` tabletop diorama (`<DioramaPlinth />`).
+- **360° enclosed `<WorldShell />` + `<RiggedActor />` (34 Mixamo clips + 58 kawaii emotions + dynamic `wardrobe.tsx`)** (`11_STUDIO_DIRECTOR_BIBLE.md`); vivid hero evidence props and `<EvidenceSlam3D />` pop against charcoal surrounds. Every story gets a custom cast (`cast.ts`) and 360° enclosed `<WorldShell />` + `<SplineCamera />`.
 - Something moves in ~90 % of frames; scene change every 1–3.5 s (cuts or travelling camera).
 
 ## Sound

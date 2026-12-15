@@ -1,0 +1,297 @@
+{
+  "version": "1.0.0",
+  "style": "minimalist_kawaii_ink",
+  "count": 58,
+  "emotions": [
+    {
+      "id": "happy_open",
+      "file": "emotions/happy_open.png",
+      "desc": "Cheerful open-mouth smile with dot eyes and blush"
+    },
+    {
+      "id": "laugh_squint",
+      "file": "emotions/laugh_squint.png",
+      "desc": "Happy > < squinting laugh"
+    },
+    {
+      "id": "cute_smile",
+      "file": "emotions/cute_smile.png",
+      "desc": "Friendly warm dot-eye smile"
+    },
+    {
+      "id": "wink_smile",
+      "file": "emotions/wink_smile.png",
+      "desc": "Playful wink with cute smile"
+    },
+    {
+      "id": "heart_eyes",
+      "file": "emotions/heart_eyes.png",
+      "desc": "Heart-shaped eyes with open happy mouth"
+    },
+    {
+      "id": "peaceful_closed",
+      "file": "emotions/peaceful_closed.png",
+      "desc": "Calm closed eyes with gentle smile (great for blink/peaceful)"
+    },
+    {
+      "id": "puppy_sad",
+      "file": "emotions/puppy_sad.png",
+      "desc": "Big glossy puppy eyes with sad pout"
+    },
+    {
+      "id": "joy_blush",
+      "file": "emotions/joy_blush.png",
+      "desc": "Closed happy arcs with oval blush cheeks and open laugh"
+    },
+    {
+      "id": "giggle_squint",
+      "file": "emotions/giggle_squint.png",
+      "desc": "Energetic > < laughing face"
+    },
+    {
+      "id": "cool_shades",
+      "file": "emotions/cool_shades.png",
+      "desc": "Cool sunglasses with sparkle and confident smirk"
+    },
+    {
+      "id": "tear_sad",
+      "file": "emotions/tear_sad.png",
+      "desc": "Sad droopy brows with a single teardrop"
+    },
+    {
+      "id": "shock_o",
+      "file": "emotions/shock_o.png",
+      "desc": "Shocked wide eyes with big O-mouth"
+    },
+    {
+      "id": "cry_waterfall",
+      "file": "emotions/cry_waterfall.png",
+      "desc": "Comedic waterfall crying streams"
+    },
+    {
+      "id": "angry_vein",
+      "file": "emotions/angry_vein.png",
+      "desc": "Angry furrowed brows with anger vein pop"
+    },
+    {
+      "id": "huff_annoyed",
+      "file": "emotions/huff_annoyed.png",
+      "desc": "Annoyed flat eyes puffing out air"
+    },
+    {
+      "id": "love_bliss",
+      "file": "emotions/love_bliss.png",
+      "desc": "Peaceful closed eyes with floating heart"
+    },
+    {
+      "id": "kiss_wink",
+      "file": "emotions/kiss_wink.png",
+      "desc": "Winking kiss face with heart"
+    },
+    {
+      "id": "derp_tongue",
+      "file": "emotions/derp_tongue.png",
+      "desc": "Goofy wide mismatched eyes sticking tongue out"
+    },
+    {
+      "id": "star_eyes",
+      "file": "emotions/star_eyes.png",
+      "desc": "Star-struck sparkling star eyes"
+    },
+    {
+      "id": "dizzy_spiral",
+      "file": "emotions/dizzy_spiral.png",
+      "desc": "Dizzy spiral eyes with wavy mouth"
+    },
+    {
+      "id": "playful_tongue",
+      "file": "emotions/playful_tongue.png",
+      "desc": "Playful > < eyes sticking tongue out"
+    },
+    {
+      "id": "nervous_grit",
+      "file": "emotions/nervous_grit.png",
+      "desc": "Anxious gritted teeth with sweat drops"
+    },
+    {
+      "id": "worried_sweat",
+      "file": "emotions/worried_sweat.png",
+      "desc": "Worried open wavy mouth with sweat drop"
+    },
+    {
+      "id": "cat_smug",
+      "file": "emotions/cat_smug.png",
+      "desc": "Cute mischievous :3 cat smile"
+    },
+    {
+      "id": "neutral_blush",
+      "file": "emotions/neutral_blush.png",
+      "desc": "Simple neutral friendly dot eyes with blush"
+    },
+    {
+      "id": "soft_cat_smile",
+      "file": "emotions/soft_cat_smile.png",
+      "desc": "Innocent big dot eyes with :3 smile"
+    },
+    {
+      "id": "eureka_excited",
+      "file": "emotions/eureka_excited.png",
+      "desc": "Excited eureka burst lines around open happy face"
+    },
+    {
+      "id": "deadpan_flat",
+      "file": "emotions/deadpan_flat.png",
+      "desc": "Completely blank deadpan ._."
+    },
+    {
+      "id": "confused_question",
+      "file": "emotions/confused_question.png",
+      "desc": "Confused worried brows with ? mark"
+    },
+    {
+      "id": "surprised_bang",
+      "file": "emotions/surprised_bang.png",
+      "desc": "Surprised open mouth with ! exclamation mark"
+    },
+    {
+      "id": "in_love_hearts",
+      "file": "emotions/in_love_hearts.png",
+      "desc": "Adoring smile surrounded by little hearts"
+    },
+    {
+      "id": "sleepy_zzz",
+      "file": "emotions/sleepy_zzz.png",
+      "desc": "Sleeping closed eyes with ZZZ"
+    },
+    {
+      "id": "content_smile",
+      "file": "emotions/content_smile.png",
+      "desc": "Sweet content closed-arc smile"
+    },
+    {
+      "id": "wink_tongue",
+      "file": "emotions/wink_tongue.png",
+      "desc": "Cheeky wink sticking tongue out"
+    },
+    {
+      "id": "happy_cat_squint",
+      "file": "emotions/happy_cat_squint.png",
+      "desc": "Excited >w< squint face"
+    },
+    {
+      "id": "begging_plead",
+      "file": "emotions/begging_plead.png",
+      "desc": "Sparkling pleading eyes with tiny hands/cheeks"
+    },
+    {
+      "id": "crying_laugh",
+      "file": "emotions/crying_laugh.png",
+      "desc": "Laughing so hard tears are flying"
+    },
+    {
+      "id": "shy_nervous",
+      "file": "emotions/shy_nervous.png",
+      "desc": "Shy worried blush with tiny wavy mouth"
+    },
+    {
+      "id": "big_grin",
+      "file": "emotions/big_grin.png",
+      "desc": "Huge toothy happy grin"
+    },
+    {
+      "id": "wide_stare_shock",
+      "file": "emotions/wide_stare_shock.png",
+      "desc": "Frozen wide staring shock eyes with tiny o-mouth"
+    },
+    {
+      "id": "sad_closed",
+      "file": "emotions/sad_closed.png",
+      "desc": "Quiet closed-eye sad frown"
+    },
+    {
+      "id": "sweet_heart",
+      "file": "emotions/sweet_heart.png",
+      "desc": "Warm happy smile with floating heart"
+    },
+    {
+      "id": "panic_sweat",
+      "file": "emotions/panic_sweat.png",
+      "desc": "Panicked wavy mouth with sweat drop"
+    },
+    {
+      "id": "furious_steam",
+      "file": "emotions/furious_steam.png",
+      "desc": "Furious blowing steam out of both ears"
+    },
+    {
+      "id": "star_grin",
+      "file": "emotions/star_grin.png",
+      "desc": "Star eyes with huge excited toothy grin"
+    },
+    {
+      "id": "suspicious_flat",
+      "file": "emotions/suspicious_flat.png",
+      "desc": "Suspicious half-lidded side-glare"
+    },
+    {
+      "id": "silly_happy_tongue",
+      "file": "emotions/silly_happy_tongue.png",
+      "desc": "Happy closed eyes sticking tongue out"
+    },
+    {
+      "id": "cute_bow_wink",
+      "file": "emotions/cute_bow_wink.png",
+      "desc": "Cute female bow wink with heart"
+    },
+    {
+      "id": "sparkle_happy",
+      "file": "emotions/sparkle_happy.png",
+      "desc": "Radiant sparkling happy face"
+    },
+    {
+      "id": "teary_pout",
+      "file": "emotions/teary_pout.png",
+      "desc": "Glossy teary eyes about to cry"
+    },
+    {
+      "id": "cheeky_grin",
+      "file": "emotions/cheeky_grin.png",
+      "desc": "Mischievous > < toothy grin"
+    },
+    {
+      "id": "bawling_cry",
+      "file": "emotions/bawling_cry.png",
+      "desc": "Loud open-mouth bawling waterfall cry"
+    },
+    {
+      "id": "gentle_blush_smile",
+      "file": "emotions/gentle_blush_smile.png",
+      "desc": "Soft happy closed-eye smile with blush"
+    },
+    {
+      "id": "smug_side_smirk",
+      "file": "emotions/smug_side_smirk.png",
+      "desc": "Sly smug side-eye smirk (perfect for scam/loophole beats)"
+    },
+    {
+      "id": "panic_sweat_heavy",
+      "file": "emotions/panic_sweat_heavy.png",
+      "desc": "Heavy sweating nervous panic"
+    },
+    {
+      "id": "sparkle_plead",
+      "file": "emotions/sparkle_plead.png",
+      "desc": "Ultra-cute sparkling big pleading eyes"
+    },
+    {
+      "id": "lonely_tear",
+      "file": "emotions/lonely_tear.png",
+      "desc": "Sad downcast eyes with falling teardrop"
+    },
+    {
+      "id": "beaming_happy",
+      "file": "emotions/beaming_happy.png",
+      "desc": "Big beaming happy open smile"
+    }
+  ]
+}
