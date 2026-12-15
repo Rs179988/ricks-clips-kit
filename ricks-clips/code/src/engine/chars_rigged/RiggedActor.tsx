@@ -4,7 +4,7 @@ import { createPortal } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import type { FabricPreset, RigActionId, RiggedBeat, RiggedPalette } from './types';
+import type { FabricPreset, RigActionId, RigEmotionId, RiggedBeat, RiggedPalette } from './types';
 
 export interface RiggedActorProps {
   /** World position [x, y, z] — y = 0 keeps feet grounded on floor */
@@ -28,7 +28,7 @@ export interface RiggedActorProps {
   /** Custom per-character colors & fabric roughness */
   palette?: Partial<RiggedPalette>;
   /** Optional emotion PNG name under public/emotions/<emotion>.png */
-  emotion?: string;
+  emotion?: RigEmotionId;
   /** Emotion squash-bounce scale multiplier (e.g. 1.0 -> 1.12 on beat change) */
   emotionPop?: number;
   /** Cast & receive shadows */
@@ -72,7 +72,7 @@ export function seqRigged(
   fromAction?: RigActionId;
   blend: number;
   localFrame: number;
-  emotion?: string;
+  emotion?: RigEmotionId;
   speed: number;
   loop: boolean;
 } {
@@ -262,7 +262,7 @@ export const RiggedActor: React.FC<RiggedActorProps> = ({
 };
 
 interface EmotionFaceDecalProps {
-  emotion: string;
+  emotion: RigEmotionId;
   pop?: number;
 }
 
