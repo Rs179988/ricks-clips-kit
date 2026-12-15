@@ -1,0 +1,36 @@
+// SOUND EFFECTS — 07_vip_lounge: Dastavez-Noir Foley (0.35-0.55) + Impact/Meme Slams (0.60-0.85) synced to visible 3D events.
+import {type Sfx, cue, WHOOSH_LEAD} from "../../engine/audio/sfx_api";
+import {SHOT_REAL as R, T} from "../../engine/core/clock";
+
+export const SFX: Sfx[] = [
+  cue(T("hook", "ticket"), "paper_snap", "Zhang lifts gleaming Gold First-Class Boarding Pass into spotlight", 0.46),
+  cue(T("hook", "poore"), "stamp_slam", "Golden EvidenceSlam3D plaque 1 TICKET 1 YEAR slams into VIP lounge", 0.74),
+  cue(R.setup - WHOOSH_LEAD, "whoosh", "Cut to 2013 Xi'an Airport VIP lounge establishing view", 0.44),
+  cue(T("setup", "refundable"), "chime_up", "Manager hands gleaming refundable First-Class ticket to Zhang", 0.50),
+  cue(R.lounge - WHOOSH_LEAD, "whoosh_soft", "Cut to warm tungsten VIP buffet counter with steaming gold bowls", 0.42),
+  cue(T("lounge", "garam"), "pop", "Steaming luxury noodle buffet & lounge sofa reveal", 0.46),
+  cue(R.trick - WHOOSH_LEAD, "whoosh_soft", "Cut to Zhang daily routine walking buffet to check-in desk", 0.42),
+  cue(T("trick", "shift"), "click", "Departure board flips to MU-2101 SHIFTED +1 DAY", 0.48),
+  cue(R.quote1 - WHOOSH_LEAD, "whoosh", "Cut to MCU on smiling Manager interjection", 0.44),
+  cue(T("quote1", "Sir,"), "ding", "Manager flashes bright smile and waves on shift confirmation", 0.48),
+  cue(R.cutaway_loophole - WHOOSH_LEAD, "whoosh_soft", "Cut to mid-video dark-radial CutawayStage loophole diagram", 0.44),
+  cue(T("cutaway_loophole", "gold"), "pop", "3D Gold Ticket icon pops inside CutawayStage", 0.48),
+  cue(T("cutaway_loophole", "VIP"), "chime_up", "3D Gold VIP Buffet bowl pops inside CutawayStage", 0.48),
+  cue(T("cutaway_loophole", "reschedule."), "tick", "Reschedule +1 Day loop ring spins inside CutawayStage", 0.46),
+  cue(T("cutaway_loophole", "limit."), "dramatic_hit", "Cutaway callout locks on 0 EXTRA FEES ZERO LIMIT", 0.70),
+  cue(R.loop300 - WHOOSH_LEAD, "whoosh", "Cut back to moody diorama as departure board spins to 300", 0.44),
+  cue(T("loop300", "300"), "vine_boom", "Crimson EvidenceSlam3D REBOOKED x 300 slams beside Zhang", 0.80),
+  cue(R.caught - WHOOSH_LEAD, "whoosh", "Cut to check-in kiosk flashing crimson RED ALERT", 0.44),
+  cue(T("caught", "alert"), "buzz_wrong", "Crimson 300x DATE CHANGE alert slams onto check-in terminal", 0.72),
+  cue(R.quote2 - WHOOSH_LEAD, "whoosh", "Cut to tight MCU on manic spiral-eyed Manager outburst", 0.45),
+  cue(T("quote2", "ek"), "record_scratch", "Manager eyes snap to manic spirals screaming 300 baar reschedule", 0.74),
+  cue(R.confront - WHOOSH_LEAD, "whoosh", "Cut to Manager and airline staff rushing into VIP lounge", 0.44),
+  cue(T("confront", "pahuncha."), "crowd_gasp", "Airline staff surround calm Zhang in lounge confrontation", 0.54),
+  cue(R.twist - WHOOSH_LEAD, "whoosh_soft", "Cut to climax gold spotlight for legal policy reveal", 0.42),
+  cue(T("twist", "Free"), "dramatic_hit", "Emerald EvidenceSlam3D 100% LEGAL POLICY slams into view", 0.76),
+  cue(R.quote3 - WHOOSH_LEAD, "whoosh", "Cut to deadpan MCU on Zhang demanding full refund", 0.44),
+  cue(T("quote3", "cancel"), "paper_snap", "Zhang firmly presents ticket demanding full refund", 0.52),
+  cue(R.settle - WHOOSH_LEAD, "whoosh_soft", "Cut to defeated Manager handing over full refund bundle", 0.42),
+  cue(T("settle", "paisa"), "cash_register", "100% full refund cash bundle lands between Manager and Zhang", 0.72),
+  cue(T("receipt", "300"), "vine_boom", "Final Karmic Receipt Slam 0 COST 100% REFUND locks on screen", 0.82),
+];
