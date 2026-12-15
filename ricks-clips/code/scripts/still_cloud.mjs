@@ -24,6 +24,7 @@ const comp = flag('--comp', 'Preview');
 const scale = flag('--scale', '0.5');
 const look = flag('--look', process.env.REMOTION_LOOK || 'lite');
 const out = flag('--out', `out/${video}_still_f${frame}.png`);
+const browserExec = flag('--browser-executable', process.env.REMOTION_BROWSER_EXECUTABLE || '');
 
 fs.mkdirSync(path.dirname(out), {recursive: true});
 
@@ -35,7 +36,7 @@ const res = spawnSync(
     `--frame=${frame}`,
     `--scale=${scale}`,
     '--gl=swangle',
-    '--concurrency=1',
+    ...(browserExec ? [`--browser-executable=${browserExec}`] : []),
     '--timeout=120000',
   ],
   {
