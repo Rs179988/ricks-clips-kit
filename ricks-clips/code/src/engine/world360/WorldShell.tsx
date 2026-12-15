@@ -149,19 +149,61 @@ export const WorldShell: React.FC<WorldShellProps> = ({
           <meshStandardMaterial color={ground} roughness={0.92} />
         </mesh>
 
-        {/* Enclosed Wooden Backyard Fences on 3 sides */}
-        <mesh position={[0, 1.35, -5.5]} receiveShadow castShadow>
-          <boxGeometry args={[14, 2.7, 0.22]} />
-          <meshStandardMaterial color={fence} roughness={0.88} />
+        {/* Enclosed Textured Wooden Backyard Fence (slats + timber posts + rails + hedges) */}
+        <group position={[0, 0, -5.6]}>
+          {/* Main fence backing */}
+          <mesh position={[0, 1.35, -0.08]} receiveShadow>
+            <boxGeometry args={[14.4, 2.7, 0.12]} />
+            <meshStandardMaterial color="#4a3122" roughness={0.94} />
+          </mesh>
+          {/* Alternating vertical wooden fence planks */}
+          {Array.from({ length: 24 }).map((_, i) => {
+            const x = -6.9 + i * 0.6;
+            const shade = i % 2 === 0 ? '#6e472f' : '#5e3c27';
+            return (
+              <mesh key={i} position={[x, 1.35, 0.02]} receiveShadow castShadow>
+                <boxGeometry args={[0.52, 2.68, 0.08]} />
+                <meshStandardMaterial color={shade} roughness={0.92} />
+              </mesh>
+            );
+          })}
+          {/* Horizontal timber rails & dark corner posts */}
+          <mesh position={[0, 0.55, 0.06]}>
+            <boxGeometry args={[14.4, 0.14, 0.08]} />
+            <meshStandardMaterial color="#3d271a" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 2.25, 0.06]}>
+            <boxGeometry args={[14.4, 0.14, 0.08]} />
+            <meshStandardMaterial color="#3d271a" roughness={0.9} />
+          </mesh>
+          {[-7.1, -3.55, 0, 3.55, 7.1].map((px, i) => (
+            <mesh key={i} position={[px, 1.45, 0.08]} castShadow>
+              <boxGeometry args={[0.24, 2.9, 0.24]} />
+              <meshStandardMaterial color="#362217" roughness={0.88} />
+            </mesh>
+          ))}
+        </group>
+        {/* Side enclosure fences */}
+        <mesh position={[-7.2, 1.35, 0]} receiveShadow>
+          <boxGeometry args={[0.22, 2.7, 14]} />
+          <meshStandardMaterial color="#593824" roughness={0.92} />
         </mesh>
-        <mesh position={[-5.5, 1.35, 0.5]} receiveShadow castShadow>
-          <boxGeometry args={[0.22, 2.7, 13]} />
-          <meshStandardMaterial color={fence} roughness={0.88} />
+        <mesh position={[7.2, 1.35, 0]} receiveShadow>
+          <boxGeometry args={[0.22, 2.7, 14]} />
+          <meshStandardMaterial color="#593824" roughness={0.92} />
         </mesh>
-        <mesh position={[5.5, 1.35, 0.5]} receiveShadow castShadow>
-          <boxGeometry args={[0.22, 2.7, 13]} />
-          <meshStandardMaterial color={fence} roughness={0.88} />
-        </mesh>
+        {/* Cozy Backyard Hedges & Shrubs along fence base */}
+        {[
+          [-5.2, 0.55, -4.9, 0.85],
+          [-4.2, 0.45, -5.0, 0.65],
+          [4.4, 0.5, -5.0, 0.72],
+          [5.4, 0.62, -4.85, 0.92],
+        ].map(([bx, by, bz, br], i) => (
+          <mesh key={i} position={[bx, by, bz]} scale={[1.25, 0.88, 0.9]} castShadow receiveShadow>
+            <dodecahedronGeometry args={[br, 1]} />
+            <meshStandardMaterial color={i % 2 === 0 ? '#2b4d33' : '#23402a'} roughness={0.92} />
+          </mesh>
+        ))}
 
         {/* Distant Townhouse Silhouettes with Warm Lit Windows (eliminates empty horizon!) */}
         {[
@@ -237,8 +279,23 @@ export const FairyLights: React.FC<{ y: number; z: number; span: number; color?:
 }) => {
   const frame = useCurrentFrame();
   const bulbs = 11;
+  const cablePts = useMemo(() => {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const x = -span / 2 + t * span;
+      const sag = Math.sin(t * Math.PI) * 0.45;
+      pts.push(new THREE.Vector3(x, y - sag, z));
+    }
+    return new THREE.CatmullRomCurve3(pts);
+  }, [span, y, z]);
   return (
     <group>
+      {/* Curved dark wire connecting all fairy lights */}
+      <mesh>
+        <tubeGeometry args={[cablePts, 28, 0.014, 6, false]} />
+        <meshStandardMaterial color="#1f1c1a" roughness={0.85} />
+      </mesh>
       {Array.from({ length: bulbs }).map((_, i) => {
         const t = i / (bulbs - 1);
         const x = -span / 2 + t * span;

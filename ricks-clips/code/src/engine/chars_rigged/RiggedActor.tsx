@@ -233,6 +233,11 @@ export const RiggedActor: React.FC<RiggedActorProps> = ({
   }
 
   mixer.update(0);
+  // v2.2 In-Place Lock: strip horizontal XZ root-motion drift so walk/run loops never snap-back teleport
+  if (bones.mixamorigHips) {
+    bones.mixamorigHips.position.x = 0;
+    bones.mixamorigHips.position.z = 0;
+  }
   root.updateMatrixWorld(true);
 
   const headBone = bones.mixamorigHead;
@@ -278,9 +283,9 @@ const EmotionFaceDecal: React.FC<EmotionFaceDecalProps> = ({ emotion, pop = 1 })
   }, [url]);
 
   return (
-    <mesh position={[0, 0.13, 0.215]} scale={[0.25 * pop, 0.25 * pop, 1]}>
+    <mesh position={[0, 0.135, 0.219]} scale={[0.285 * pop, 0.285 * pop, 1]}>
       <planeGeometry args={[1, 1]} />
-      <meshBasicMaterial map={tex} transparent alphaTest={0.05} depthWrite={false} />
+      <meshBasicMaterial map={tex} transparent alphaTest={0.05} depthWrite={false} toneMapped={false} />
     </mesh>
   );
 };

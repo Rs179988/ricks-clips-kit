@@ -95,20 +95,26 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'hair_curly':
       return (
-        <group position={[0, 0.14, 0]}>
+        <group position={[0, 0.125, -0.015]}>
+          {/* Fitted base hair cap so curls sit naturally on the skull */}
+          <mesh position={[0, 0.065, -0.01]} scale={[1.04, 0.72, 1.04]} castShadow>
+            <sphereGeometry args={[0.205, 20, 16]} />
+            <meshStandardMaterial color={color} roughness={0.82} />
+          </mesh>
+          {/* Compact sculpted curls tucked around the crown */}
           {[
-            [0, 0.22, 0.02, 0.11],
-            [-0.12, 0.19, 0.06, 0.095],
-            [0.12, 0.19, 0.06, 0.095],
-            [-0.16, 0.12, -0.03, 0.09],
-            [0.16, 0.12, -0.03, 0.09],
-            [0, 0.18, -0.12, 0.11],
-            [-0.10, 0.12, -0.15, 0.095],
-            [0.10, 0.12, -0.15, 0.095],
+            [-0.12, 0.12, 0.09, 0.068],
+            [0.0, 0.15, 0.11, 0.072],
+            [0.12, 0.12, 0.09, 0.068],
+            [-0.15, 0.09, -0.03, 0.068],
+            [0.15, 0.09, -0.03, 0.068],
+            [-0.08, 0.155, -0.07, 0.072],
+            [0.08, 0.155, -0.07, 0.072],
+            [0.0, 0.12, -0.14, 0.07],
           ].map(([x, y, z, r], i) => (
             <mesh key={i} position={[x, y, z]} castShadow>
-              <sphereGeometry args={[r, 16, 14]} />
-              <meshStandardMaterial color={color} roughness={0.85} />
+              <sphereGeometry args={[r, 14, 12]} />
+              <meshStandardMaterial color={color} roughness={0.84} />
             </mesh>
           ))}
         </group>

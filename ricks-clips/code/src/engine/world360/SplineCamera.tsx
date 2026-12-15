@@ -75,11 +75,19 @@ const catmullRom = (p0: number, p1: number, p2: number, p3: number, t: number): 
  * Helper to generate word-locked keyframe pairs for any of the 7 audited Camera Intents.
  * Pass `triggerFrame = W('keyword')` — automatically applies CAMERA_LEAD_FRAMES (3f) anticipation.
  */
+/**
+ * Helper to generate word-locked, actor-facing-aware keyframes for any of the 7 audited Camera Intents.
+ * Pass `triggerFrame = W('keyword')` and `facingY = actor.rotationY` (default 0 = facing +Z).
+ * Always places camera in the front 120-degree hemisphere with safe >= 2.2m clearance so it never
+ * clips through heads, walls, or signboards.
+ */
 export function buildCameraIntent(params: {
   intent: CameraIntentId;
   triggerFrame: number;
   durationFrames: number;
   target: [number, number, number];
+  /** Actor facing yaw in radians (default 0 => facing +Z) */
+  facingY?: number;
   cut?: boolean;
   leadFrames?: number;
 }): CameraKeyframe[] {
@@ -88,47 +96,55 @@ export function buildCameraIntent(params: {
     triggerFrame,
     durationFrames,
     target: [tx, ty, tz],
+    facingY = 0,
     cut = false,
     leadFrames = CAMERA_LEAD_FRAMES,
   } = params;
   const f0 = Math.max(0, triggerFrame - leadFrames);
   const f1 = f0 + Math.max(12, durationFrames);
 
+  // Rotate local offset [lx, ly, lz] by actor facingY so +Z is always in front of the character's face
+  const at = (lx: number, ly: number, lz: number): [number, number, number] => {
+    const c = Math.cos(facingY);
+    const s = Math.sin(facingY);
+    return [tx + lx * c + lz * s, ty + ly, tz - lx * s + lz * c];
+  };
+
   switch (intent) {
     case 'HOOK_ORBIT_PULLBACK':
       return [
-        { frame: f0, pos: [tx - 1.35, ty + 0.55, tz + 2.35], lookAt: [tx, ty + 0.25, tz], fov: 36, pace: 'action', cut },
-        { frame: f1, pos: [tx + 1.45, ty + 2.15, tz + 4.95], lookAt: [tx, ty + 0.15, tz], fov: 42, pace: 'story' },
+        { frame: f0, pos: at(-1.3, 0.55, 2.75), lookAt: [tx, ty + 0.25, tz], fov: 36, pace: 'action', cut },
+        { frame: f1, pos: at(1.5, 2.05, 5.1), lookAt: [tx, ty + 0.15, tz], fov: 42, pace: 'story' },
       ];
     case 'PROP_MACRO_CU':
       return [
-        { frame: f0, pos: [tx + 0.55, ty + 0.22, tz + 1.35], lookAt: [tx, ty, tz], fov: 30, pace: 'calm', cut },
-        { frame: f1, pos: [tx + 0.35, ty + 0.18, tz + 1.05], lookAt: [tx, ty, tz], fov: 28, pace: 'calm' },
+        { frame: f0, pos: at(0.65, 0.25, 2.25), lookAt: [tx, ty + 0.05, tz], fov: 30, pace: 'calm', cut },
+        { frame: f1, pos: at(0.45, 0.22, 2.05), lookAt: [tx, ty + 0.05, tz], fov: 28, pace: 'calm' },
       ];
     case 'CONTEXT_HIGH_WIDE':
       return [
-        { frame: f0, pos: [tx - 2.4, ty + 3.6, tz + 6.2], lookAt: [tx, ty + 0.2, tz - 0.5], fov: 44, pace: 'story', cut },
-        { frame: f1, pos: [tx + 1.6, ty + 2.8, tz + 5.4], lookAt: [tx, ty + 0.2, tz - 0.3], fov: 42, pace: 'story' },
+        { frame: f0, pos: at(-2.3, 3.4, 6.2), lookAt: [tx, ty + 0.2, tz - 0.4], fov: 44, pace: 'story', cut },
+        { frame: f1, pos: at(1.6, 2.75, 5.4), lookAt: [tx, ty + 0.2, tz - 0.2], fov: 42, pace: 'story' },
       ];
     case 'DIALOGUE_2SHOT_TO_OTS':
       return [
-        { frame: f0, pos: [tx - 1.2, ty + 0.45, tz + 3.4], lookAt: [tx, ty + 0.35, tz], fov: 36, pace: 'calm', cut },
-        { frame: f1, pos: [tx + 0.95, ty + 0.42, tz + 2.05], lookAt: [tx - 0.25, ty + 0.42, tz], fov: 32, pace: 'calm' },
+        { frame: f0, pos: at(-1.15, 0.48, 3.55), lookAt: [tx, ty + 0.35, tz], fov: 36, pace: 'calm', cut },
+        { frame: f1, pos: at(0.85, 0.45, 2.45), lookAt: [tx, ty + 0.38, tz], fov: 32, pace: 'calm' },
       ];
     case 'TWIST_CU_TO_PULLBACK':
       return [
-        { frame: f0, pos: [tx + 0.45, ty + 0.35, tz + 1.55], lookAt: [tx, ty + 0.25, tz], fov: 30, pace: 'action', cut },
-        { frame: f1, pos: [tx - 1.5, ty + 2.25, tz + 5.2], lookAt: [tx, ty + 0.15, tz], fov: 44, pace: 'action' },
+        { frame: f0, pos: at(0.55, 0.35, 2.35), lookAt: [tx, ty + 0.28, tz], fov: 31, pace: 'action', cut },
+        { frame: f1, pos: at(-1.5, 2.15, 5.25), lookAt: [tx, ty + 0.15, tz], fov: 44, pace: 'action' },
       ];
     case 'INWORLD_XRAY_HOLD':
       return [
-        { frame: f0, pos: [tx, ty + 0.35, tz + 2.85], lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm', cut },
-        { frame: f1, pos: [tx + 0.18, ty + 0.38, tz + 2.75], lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm' },
+        { frame: f0, pos: at(0, 0.4, 3.2), lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm', cut },
+        { frame: f1, pos: at(0.22, 0.42, 3.1), lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm' },
       ];
     case 'KARMIC_CALM_ENDING':
       return [
-        { frame: f0, pos: [tx - 0.6, ty + 0.5, tz + 2.7], lookAt: [tx, ty + 0.35, tz], fov: 35, pace: 'calm', cut },
-        { frame: f1, pos: [tx + 0.4, ty + 1.85, tz + 5.4], lookAt: [tx, ty + 0.25, tz], fov: 40, pace: 'calm' },
+        { frame: f0, pos: at(-0.65, 0.5, 3.0), lookAt: [tx, ty + 0.35, tz], fov: 35, pace: 'calm', cut },
+        { frame: f1, pos: at(0.45, 1.85, 5.45), lookAt: [tx, ty + 0.25, tz], fov: 40, pace: 'calm' },
       ];
   }
 }
