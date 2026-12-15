@@ -1,0 +1,362 @@
+{
+  "version": "1.0.0",
+  "model": "hero_rigged.glb",
+  "rawHeightUnits": 1.645,
+  "recommendedScale": 1,
+  "materials": [
+    "Mat_Skin",
+    "Mat_Shirt",
+    "Mat_Pants",
+    "Mat_Shoes"
+  ],
+  "sockets": {
+    "head": "mixamorigHead",
+    "rightHand": "mixamorigRightHand",
+    "leftHand": "mixamorigLeftHand",
+    "chest": "mixamorigSpine2",
+    "hips": "mixamorigHips"
+  },
+  "animationCount": 34,
+  "animations": [
+    {
+      "id": "idle_neutral",
+      "category": "locomotion",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 9.933,
+      "tracks": 21,
+      "desc": "Calm standing breathing idle for neutral beats"
+    },
+    {
+      "id": "idle_sad",
+      "category": "locomotion",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 2.8,
+      "tracks": 21,
+      "desc": "Slumped sad/defeated standing idle"
+    },
+    {
+      "id": "walk_normal",
+      "category": "locomotion",
+      "loop": true,
+      "inPlace": true,
+      "propHand": null,
+      "durationSec": 1.033,
+      "tracks": 21,
+      "desc": "Standard casual walking cycle (in-place)"
+    },
+    {
+      "id": "walk_female",
+      "category": "locomotion",
+      "loop": true,
+      "inPlace": true,
+      "propHand": null,
+      "durationSec": 1.167,
+      "tracks": 21,
+      "desc": "Confident/female stylized walking cycle (in-place)"
+    },
+    {
+      "id": "run_panic",
+      "category": "locomotion",
+      "loop": true,
+      "inPlace": true,
+      "propHand": null,
+      "durationSec": 0.633,
+      "tracks": 21,
+      "desc": "Fast running / rushing in panic (in-place)"
+    },
+    {
+      "id": "walk_sneak",
+      "category": "locomotion",
+      "loop": true,
+      "inPlace": true,
+      "propHand": null,
+      "durationSec": 1.067,
+      "tracks": 21,
+      "desc": "Tip-toeing sneaky walk for scheming/loophole beats (in-place)"
+    },
+    {
+      "id": "talk_normal",
+      "category": "dialogue",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 5.933,
+      "tracks": 21,
+      "desc": "Natural conversational explaining hand gestures"
+    },
+    {
+      "id": "talk_arguing",
+      "category": "dialogue",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 20.8,
+      "tracks": 21,
+      "desc": "Heated argument / confrontation standing dialogue"
+    },
+    {
+      "id": "action_point",
+      "category": "action",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 2.767,
+      "tracks": 21,
+      "desc": "Pointing at a board, prop, or another character"
+    },
+    {
+      "id": "react_shrug",
+      "category": "reaction",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 2,
+      "tracks": 21,
+      "desc": "Casual shoulder shrug (\"no rules broken / dunno\")"
+    },
+    {
+      "id": "action_think",
+      "category": "action",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 4.233,
+      "tracks": 21,
+      "desc": "Chin-stroking / scheming / thinking of an idea"
+    },
+    {
+      "id": "react_laugh",
+      "category": "reaction",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 9.767,
+      "tracks": 21,
+      "desc": "Hearty standing laugh"
+    },
+    {
+      "id": "react_thankful",
+      "category": "reaction",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 3,
+      "tracks": 21,
+      "desc": "Polite grateful bow/gesture"
+    },
+    {
+      "id": "sit_idle",
+      "category": "sitting",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 4.3,
+      "tracks": 21,
+      "desc": "Relaxed sitting idle on sofa or chair"
+    },
+    {
+      "id": "sit_talk",
+      "category": "sitting",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 44.067,
+      "tracks": 21,
+      "desc": "Talking while seated on sofa or chair"
+    },
+    {
+      "id": "sit_laugh",
+      "category": "sitting",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 8.333,
+      "tracks": 21,
+      "desc": "Laughing while seated"
+    },
+    {
+      "id": "sit_clap",
+      "category": "sitting",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 6.5,
+      "tracks": 21,
+      "desc": "Clapping while seated (audience / critic praise)"
+    },
+    {
+      "id": "prop_phone",
+      "category": "prop",
+      "loop": true,
+      "inPlace": false,
+      "propHand": "right",
+      "durationSec": 38.833,
+      "tracks": 21,
+      "desc": "Holding phone to ear and talking"
+    },
+    {
+      "id": "prop_typing",
+      "category": "prop",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 16.467,
+      "tracks": 21,
+      "desc": "Typing at laptop / desk / check-in counter"
+    },
+    {
+      "id": "prop_pickup_stand",
+      "category": "prop",
+      "loop": false,
+      "inPlace": false,
+      "propHand": "right",
+      "durationSec": 3.433,
+      "tracks": 21,
+      "desc": "Reaching to pick up an object from a counter/table"
+    },
+    {
+      "id": "prop_pickup_bend",
+      "category": "prop",
+      "loop": false,
+      "inPlace": false,
+      "propHand": "right",
+      "durationSec": 9.567,
+      "tracks": 21,
+      "desc": "Bending down to pick up an object from low height/floor"
+    },
+    {
+      "id": "prop_throw",
+      "category": "prop",
+      "loop": false,
+      "inPlace": false,
+      "propHand": "right",
+      "durationSec": 4.867,
+      "tracks": 21,
+      "desc": "Picking up and tossing/throwing an object"
+    },
+    {
+      "id": "action_wave",
+      "category": "action",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 0.533,
+      "tracks": 21,
+      "desc": "Friendly one-hand wave hello/goodbye"
+    },
+    {
+      "id": "action_wave_two_hands",
+      "category": "action",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 3.167,
+      "tracks": 21,
+      "desc": "Energetic two-hand wave to grab attention"
+    },
+    {
+      "id": "action_look_around",
+      "category": "action",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 6.467,
+      "tracks": 21,
+      "desc": "Standing and looking around suspiciously/curiously"
+    },
+    {
+      "id": "crouch_look_around",
+      "category": "stealth",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 5.833,
+      "tracks": 21,
+      "desc": "Crouched low and looking around (hiding/spying)"
+    },
+    {
+      "id": "crouch_peek_corner",
+      "category": "stealth",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 3,
+      "tracks": 21,
+      "desc": "Crouched peeking around a wall/corner"
+    },
+    {
+      "id": "react_shock",
+      "category": "reaction",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 4,
+      "tracks": 21,
+      "desc": "Sudden jump-back shock / plot twist reaction"
+    },
+    {
+      "id": "react_panic",
+      "category": "reaction",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 20,
+      "tracks": 21,
+      "desc": "Terrified / panicked shaking reaction"
+    },
+    {
+      "id": "react_defeated",
+      "category": "reaction",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 6.733,
+      "tracks": 21,
+      "desc": "Defeated slump / head down"
+    },
+    {
+      "id": "react_angry",
+      "category": "reaction",
+      "loop": false,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 7.833,
+      "tracks": 21,
+      "desc": "Furious yelling / outburst (manager/boss/critic)"
+    },
+    {
+      "id": "react_clap",
+      "category": "reaction",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 1.167,
+      "tracks": 21,
+      "desc": "Standing applause / clapping"
+    },
+    {
+      "id": "react_dance_silly",
+      "category": "celebration",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 5.433,
+      "tracks": 21,
+      "desc": "Comedic goofy victory dance when scheme succeeds"
+    },
+    {
+      "id": "react_dance_twerk",
+      "category": "celebration",
+      "loop": true,
+      "inPlace": false,
+      "propHand": null,
+      "durationSec": 15.2,
+      "tracks": 21,
+      "desc": "Over-the-top meme celebration dance"
+    }
+  ]
+}
