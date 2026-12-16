@@ -248,7 +248,8 @@ export const ComputerMonitor3D: React.FC<{ position?: [number, number, number]; 
 /** SET A: Full Wide-Framed Sunny Florida Suburban Home Exterior (roof, lawn, driveway, palm trees, mailbox). */
 export const FloridaHomeSet: React.FC<{
   showForeclosure: boolean;
-}> = ({ showForeclosure }) => {
+  hideTopSign?: boolean;
+}> = ({ showForeclosure, hideTopSign = false }) => {
   const sky = showForeclosure ? '#6e829c' : '#85c6f2';
   const fog = showForeclosure ? '#788ca6' : '#a8d5f5';
   return (
@@ -465,7 +466,8 @@ export const CourtroomSet: React.FC<{
   accentColor: string;
   bgColor: string;
   showCalendarMonth?: number;
-}> = ({ gavelSlamAngle, title, subtitle, accentColor, bgColor, showCalendarMonth }) => (
+  hideWallSign?: boolean;
+}> = ({ gavelSlamAngle, title, subtitle, accentColor, bgColor, showCalendarMonth, hideWallSign = false }) => (
   <WorldShell
     preset="street_office"
     wallColor="#634029"
