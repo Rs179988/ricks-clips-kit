@@ -1,9 +1,15 @@
-# `ricks-clips-kit` — Hybrid Cloud ↔ Local RTX Studio Contract (`AGENTS.md`, v3.0)
+# `ricks-clips-kit` — Hybrid Cloud ↔ Local RTX Studio Contract (`AGENTS.md`, v3.1)
 
 Single operational contract for every **Cloud Agent** and **Local RTX Agent** working on this repository.
 
+## 0. RULE 0 — VO-to-Screen Literal Kill-Switch & Anti-Band-Aid Mandate
+- **Mandatory Beat-by-Beat VO-to-Screen Matrix (Stage 1 & Stage 4):** Every beat MUST declare `LocationSetId`, `CastAndVehicles`, `PhysicalVerbAction`, and `HandProp`.
+- **Literal 0.5s Visual Fulfillment:** Every narrated location, vehicle (moving truck, police car), cast role (police, movers, judge), and physical verb MUST visibly happen on screen within `0.5s`.
+- **Coverage Kill-Switch:** Target **`>= 80%`** literal VO-to-Screen coverage; **`< 75%`** is an **AUTOMATIC P0 FAIL (`VO_VISUAL_DISCONNECT`)**.
+- **Anti-Band-Aid Rule:** Never ship a 1-room cosmetic patch when narrated locations, vehicles, cast roles, or physical actions are missing.
+
 ## 1. Branch & Environment Preflight (Mandatory First Step)
-- **Dynamic Active Branch:** Never assume or hardcode a branch name. Always inspect the active branch with `git branch --show-current` and commit/push strictly to that active branch. Never touch, merge, or force-push other branches unless explicitly instructed.
+- **Dynamic Active Branch:** Never assume or hardcode a branch name inside docs. Inspect the active branch with `git branch --show-current` and commit/push strictly to that active branch.
 - **Environment Check (`Node >= 20`):** Run `node scripts/preflight.mjs` inside `ricks-clips/code/` before running gates or builds.
 - **Zero Secret Leaks:** Never print, echo, log, or commit any PAT, `GEMINI_API_KEY`, `.env`, or credentialed remote URL (`git remote -v` output must never be pasted in chat/logs).
 
@@ -19,14 +25,25 @@ Single operational contract for every **Cloud Agent** and **Local RTX Agent** wo
 | Stage | Owner | Single Source of Truth | Stop Gate / Output |
 |---|---|---|---|
 | **Stage 0 — Topic Audit** | Cloud Agent | `ricks-clips/references/00_topic_research_audit.md` + root `produced_topics.txt` | Pitch 3 audited candidates (`>= 42/50`) + 1 rejected cliché → **STOP** for user approval. |
-| **Stage 1 — Script + Beat Sheet** | Cloud Agent | `ricks-clips/references/02_STORY_FORMULA.md` | Output ready-to-record VO script + 3–6s Director Beat Sheet → **STOP**. Never auto-generate TTS. |
+| **Stage 1 — Script + VO-to-Screen Matrix** | Cloud Agent | `ricks-clips/references/02_STORY_FORMULA.md` | Output ready-to-record VO script + Beat-by-Beat VO-to-Screen Matrix (`>= 80%` coverage) → **STOP**. Never auto-generate TTS. |
 | **Stage 2 — Manual VO Drop** | User | `voice_inbox/README.md` (`voice-cleanup/SKILL.md` only if asked) | User drops raw VO in `voice_inbox/` and pushes to active branch. Voice = untouched master clock. |
 | **Stage 3 — Transcription & Timeline** | Cloud / Local Agent | `ricks-clips/references/09_VOICEOVER_CAPTIONS_SFX.md` | Run `transcribe_gemini.mjs --story <id>` → `roman_hindi.py` (if Hindi) → `timeline.py` → `timeline.ts`. |
-| **Stage 4 — v3.0 3D Scene Build & QA** | Cloud Agent | `ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md` + `06_CHECKS.md` | Copy `src/videos/_template/`, build v3.0 scene, pass `gates` + `typecheck` + optional still QA, push to active branch → **STOP**. |
-| **Stage 5 — Local RTX MP4 Render** | Local RTX Agent | `ricks-clips/references/06_CHECKS.md` | Pull active branch, verify `preflight.mjs` + `gates`, render `1080x1920 @ 30fps` via `render_rtx.mjs --gl=angle`, run `final_check.py`. |
+| **Stage 4 — v3.1 3D Scene Build & QA** | Cloud Agent | `ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md` + `06_CHECKS.md` | Copy `src/videos/_template/`, enforce **13 Hard Bans** + **8-Point Binary QA Gate**, pass `gates` + `typecheck`, push to active branch → **STOP**. |
+| **Stage 5 — Local RTX MP4 Render** | Local RTX Agent | `ricks-clips/references/06_CHECKS.md` | Pull active branch, verify `preflight.mjs` + `gates` + 8-Point QA PASS, render `1080x1920 @ 30fps` via `render_rtx.mjs --gl=angle`, run `final_check.py`. |
 
-## 4. Non-Negotiable Operational Rules
-- **Cloud NEVER renders full-res MP4s:** Cloud agents run code, `gates`, `typecheck`, and lightweight still QA (`scripts/still_cloud.mjs --scale 0.5 --gl=swangle`) only. Final MP4 rendering runs exclusively on Local RTX GPU (`scripts/render_rtx.mjs --video <story> --comp Video --crf 17 --look lite`).
+## 4. Mandatory 8-Point Pre-Render Binary QA Gate (PASS Required Before Stage 5 Handoff)
+All 8 binary checks (full spec in `ricks-clips/references/06_CHECKS.md`) MUST hit their target status before Stage 5 RTX export:
+1. `>= 80%` literal VO-to-Screen coverage (`< 75%` = P0 `VO_VISUAL_DISCONNECT`)? **[YES]**
+2. Every narrated location has a distinct color-graded micro-set (zero mono-grey box)? **[YES]**
+3. Any non-target foreground head blocking `>30%` of frame or hiding active speaker (`CAMERA_OCCLUSION_FAIL`)? **[NO]**
+4. Any `<SignBoard />` or diegetic text clipped at 9:16 horizontal edges or colliding with bottom 20% / right 15% UI? **[NO]**
+5. Any indoor beat exposing dark void above walls or floating white space-dots (`<DustMotes />`)? **[NO]**
+6. Every narrated vehicle, role, legal order, cheque, or furniture prop built at readable scale (zero 2–3cm placeholder blobs)? **[YES]**
+7. All multi-actor walks laterally separated (`>= 0.75m`, zero `TOTEM_STACKING`) with zero collar/tie chest clipping? **[YES]**
+8. Subtle act-shifting ducked BGM bed (`-22 to -28 LUFS`) + grounded diegetic Foley (`0.30–0.85`), zero cartoon SFX in serious/ironic stories? **[YES]**
+
+## 5. Non-Negotiable Operational Rules
+- **Cloud NEVER renders full-res MP4s:** Cloud runs code, `preflight.mjs`, `gates`, `typecheck`, and lightweight still QA (`scripts/still_cloud.mjs --scale 0.5 --gl=swangle`) only. Final MP4 rendering runs exclusively on Local RTX GPU (`scripts/render_rtx.mjs --video <story> --comp Video --crf 17 --look lite`).
 - **Per-Story Commands (`ricks-clips/code/`):**
   ```bash
   node scripts/preflight.mjs

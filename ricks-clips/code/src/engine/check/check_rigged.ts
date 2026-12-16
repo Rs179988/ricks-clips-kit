@@ -1,7 +1,10 @@
-// v3.0 RiggedActor & SplineCamera Quality Police Gates:
-//   TREADMILL_WALK     (hard) walk_*/run_* beat > 0.5s (15f) with XZ displacement < 0.25m (unless inPlaceAllowed)
-//   EMOTION_FLICKER    (hard) >= 3 emotion switches for an actor within any 3.0s (90f) window
-//   CAMERA_TARGET_MISS (hard) active speaker (SPEAKER_SPANS) is not framed/tracked by cameraFocus
+// v3.1 RiggedActor & SplineCamera Quality Police Gates:
+//   TREADMILL_WALK        (hard) walk_*/run_* beat > 0.5s (15f) with XZ displacement < 0.25m (unless inPlaceAllowed)
+//   EMOTION_FLICKER       (hard) >= 3 emotion switches for an actor within any 3.0s (90f) window
+//   CAMERA_TARGET_MISS    (hard) active speaker (SPEAKER_SPANS) is not framed/tracked by cameraFocus
+//   TOTEM_STACKING        (hard) simultaneous moving actors with < 0.75m lateral X separation (Ban #13)
+//   CAMERA_OCCLUSION_FAIL (hard) non-target foreground actor/head blocks >30% of frame / sightline to focused actor,
+//                                or OTS lateralOffset < 0.45m (unless allowOccluded)
 import * as storyStage from '@story/stage';
 import * as timeline from '@story/timeline';
 import type { RiggedBeat } from '../chars_rigged/types';
@@ -11,6 +14,12 @@ export interface RiggedCameraFocus {
   startFrame: number;
   endFrame: number;
   focusActor?: string;
+  /** Optional world camera position [x, y, z] for sightline occlusion verification */
+  camPos?: [number, number, number];
+  /** Optional lateral OTS shoulder offset in meters (must be >= 0.45m when isOts is true) */
+  lateralOffset?: number;
+  isOts?: boolean;
+  allowOccluded?: boolean;
 }
 
 export interface RiggedManifest {
@@ -18,9 +27,35 @@ export interface RiggedManifest {
   cameraFocus?: RiggedCameraFocus[];
 }
 
-export type RiggedIssue = { kind: 'TREADMILL_WALK' | 'EMOTION_FLICKER' | 'CAMERA_TARGET_MISS' | 'TOTEM_STACKING'; key: string; f: number; msg: string };
+export type RiggedIssue = {
+  kind:
+    | 'TREADMILL_WALK'
+    | 'EMOTION_FLICKER'
+    | 'CAMERA_TARGET_MISS'
+    | 'TOTEM_STACKING'
+    | 'CAMERA_OCCLUSION_FAIL';
+  key: string;
+  f: number;
+  msg: string;
+};
 
 const LOCOMOTION_CLIPS = /^(walk_|run_)/;
+
+function sampleActorXZ(beats: RiggedBeat[], frame: number): [number, number] | null {
+  if (!beats.length) return null;
+  const sorted = [...beats].sort((a, b) => a.startFrame - b.startFrame);
+  let idx = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    if (sorted[i].startFrame <= frame) idx = i;
+  }
+  const b = sorted[idx];
+  if (!b.pos) return null;
+  if (!b.toPos) return [b.pos[0], b.pos[2]];
+  const nextStart = idx + 1 < sorted.length ? sorted[idx + 1].startFrame : TOTAL;
+  const dur = Math.max(1, nextStart - b.startFrame);
+  const t = Math.min(1, Math.max(0, (frame - b.startFrame) / dur));
+  return [b.pos[0] + (b.toPos[0] - b.pos[0]) * t, b.pos[2] + (b.toPos[2] - b.pos[2]) * t];
+}
 
 export function riggedChecks(): RiggedIssue[] {
   const manifest = (storyStage as { RIGGED_MANIFEST?: RiggedManifest }).RIGGED_MANIFEST;
@@ -36,7 +71,7 @@ export function riggedChecks(): RiggedIssue[] {
       if (!LOCOMOTION_CLIPS.test(b.action) || b.inPlaceAllowed) continue;
       const nextStart = i + 1 < beats.length ? beats[i + 1].startFrame : TOTAL;
       const durFrames = Math.max(0, nextStart - b.startFrame);
-      if (durFrames <= 15) continue; // <= 0.5s micro-step allowed
+      if (durFrames <= 15) continue;
       const dist =
         b.pos && b.toPos ? Math.hypot(b.toPos[0] - b.pos[0], b.toPos[2] - b.pos[2]) : 0;
       if (dist < 0.25) {
@@ -64,7 +99,7 @@ export function riggedChecks(): RiggedIssue[] {
           kind: 'EMOTION_FLICKER',
           key: `${actorId}@f${switchFrames[i]}`,
           f: switchFrames[i],
-          msg: `${actorId} switches emotions 3+ times inside 3.0s (f${switchFrames[i]}..f${switchFrames[i + 2]}). Hold each emotion >= 2-3s.`,
+          msg: `${actorId} switches emotions 3+ times inside 3.0s (f${switchFrames[i]}..f${switchFrames[i + 2]}). Hold each emotion >= 12f.`,
         });
         break;
       }
@@ -89,8 +124,7 @@ export function riggedChecks(): RiggedIssue[] {
     }
   }
 
-
-  // 4. TOTEM_STACKING check: simultaneous moving actors must maintain >= 0.65m lateral X separation
+  // 4. TOTEM_STACKING check (Ban #13): simultaneous moving actors must maintain >= 0.75m lateral X separation
   const actorEntries = Object.entries(manifest.actors || {});
   const movingClips = /^(walk_|run_|prop_carry_box)/;
   for (let a = 0; a < actorEntries.length; a++) {
@@ -105,14 +139,56 @@ export function riggedChecks(): RiggedIssue[] {
             const dxStart = Math.abs(ba.pos[0] - bb.pos[0]);
             const dxEnd = Math.abs(ba.toPos[0] - bb.toPos[0]);
             const dxMid = Math.abs((ba.pos[0] + ba.toPos[0]) * 0.5 - (bb.pos[0] + bb.toPos[0]) * 0.5);
-            if (Math.min(dxStart, dxEnd, dxMid) < 0.65) {
+            const minDx = Math.min(dxStart, dxEnd, dxMid);
+            if (minDx < 0.75) {
               out.push({
                 kind: 'TOTEM_STACKING',
                 key: `${idA}+${idB}@f${ba.startFrame}`,
                 f: ba.startFrame,
-                msg: `${idA} & ${idB} move in same lane (min |dx|=${Math.min(dxStart, dxEnd, dxMid).toFixed(2)}m < 0.65m). Separate laterally to avoid head-stacking.`,
+                msg: `${idA} & ${idB} move in same lane (min |dx|=${minDx.toFixed(2)}m < 0.75m). Separate laterally >= 0.75m to prevent head-stacking.`,
               });
             }
+          }
+        }
+      }
+    }
+  }
+
+  // 5. CAMERA_OCCLUSION_FAIL check: non-target foreground actor blocking >30% sightline or OTS lateralOffset < 0.45m
+  for (const cf of camFocus) {
+    if (cf.allowOccluded) continue;
+    if (cf.isOts && cf.lateralOffset !== undefined && Math.abs(cf.lateralOffset) < 0.45) {
+      out.push({
+        kind: 'CAMERA_OCCLUSION_FAIL',
+        key: `ots:${cf.focusActor ?? 'cam'}@f${cf.startFrame}`,
+        f: cf.startFrame,
+        msg: `OTS camera lateralOffset ${cf.lateralOffset.toFixed(2)}m < 0.45m; offset +0.45m to +0.55m outside foreground shoulder.`,
+      });
+    }
+    if (cf.camPos && cf.focusActor && manifest.actors[cf.focusActor]) {
+      const mid = Math.round((cf.startFrame + cf.endFrame) / 2);
+      const targetXZ = sampleActorXZ(manifest.actors[cf.focusActor], mid);
+      if (!targetXZ) continue;
+      const cx = cf.camPos[0], cz = cf.camPos[2];
+      const vx = targetXZ[0] - cx, vz = targetXZ[1] - cz;
+      const segLenSq = vx * vx + vz * vz;
+      if (segLenSq < 0.25) continue;
+      const segLen = Math.sqrt(segLenSq);
+      for (const [otherId, otherBeats] of actorEntries) {
+        if (otherId === cf.focusActor) continue;
+        const otherXZ = sampleActorXZ(otherBeats, mid);
+        if (!otherXZ) continue;
+        const ox = otherXZ[0] - cx, oz = otherXZ[1] - cz;
+        const proj = (ox * vx + oz * vz) / segLenSq;
+        if (proj > 0.12 && proj < 0.88) {
+          const perpDist = Math.abs(ox * vz - oz * vx) / segLen;
+          if (perpDist < 0.42) {
+            out.push({
+              kind: 'CAMERA_OCCLUSION_FAIL',
+              key: `occl:${otherId}->${cf.focusActor}@f${mid}`,
+              f: mid,
+              msg: `Foreground actor "${otherId}" blocks sightline to "${cf.focusActor}" (perp=${perpDist.toFixed(2)}m < 0.42m, >30% frame occlusion). Offset camera laterally +0.45m..+0.55m.`,
+            });
           }
         }
       }

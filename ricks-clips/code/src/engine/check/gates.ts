@@ -26,7 +26,7 @@ import {captions, sfx} from './check_av';
 import {riggedChecks} from './check_rigged';
 
 const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
-  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK', 'SFXLOW', 'TREADMILL_WALK', 'EMOTION_FLICKER', 'CAMERA_TARGET_MISS', 'TOTEM_STACKING'];
+  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK', 'SFXLOW', 'TREADMILL_WALK', 'EMOTION_FLICKER', 'CAMERA_TARGET_MISS', 'TOTEM_STACKING', 'CAMERA_OCCLUSION_FAIL'];
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
