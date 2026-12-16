@@ -160,8 +160,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_SHOT09_SEIZURE - 3, pos: [0.15, 1.72, 3.75], lookAt: [0, 1.08, -0.2], fov: 42, pace: 'action' },
 
       // SHOT 09 (1513..1715): Smug Lawyer holding up Giant Readable SEIZURE ORDER!
-      { frame: F_SHOT09_SEIZURE, pos: [0.1, 1.65, 3.05], lookAt: [0.1, 1.42, 0.25], fov: 42, pace: 'action', cut: true },
-      { frame: F_SHOT10_RAID - 3, pos: [-0.15, 1.58, 2.55], lookAt: [0.1, 1.42, 0.25], fov: 38, pace: 'action' },
+      { frame: F_SHOT09_SEIZURE, pos: [0.05, 1.68, 3.85], lookAt: [0.05, 1.42, 0.25], fov: 44, pace: 'action', cut: true },
+      { frame: F_SHOT10_RAID - 3, pos: [-0.05, 1.62, 3.45], lookAt: [0.05, 1.42, 0.25], fov: 42, pace: 'action' },
 
       // SHOT 10 (1715..1842): Bank Street Raid — Moving Truck + Flashing Police Cruiser + 3-Lane March!
       { frame: F_SHOT10_RAID, pos: [0.0, 3.8, 14.4], lookAt: [0, 1.65, -1.5], fov: 54, pace: 'action', cut: true },
@@ -237,11 +237,11 @@ export const SetBefore: React.FC<P> = ({ f }) => {
           <FloridaHomeSet showForeclosure={false} />
           {/* Shot 04: Animated 3D PAID IN CASH badge + 3D cash stack beside Warren */}
           {activeSet === 'florida_home' && f >= F_SHOT04_HOUSE + 22 ? (
-            <group position={[0.72, 1.35 + (1 - paidPop) * 0.6, 1.05]} scale={Math.max(0.01, paidPop)}>
+            <group position={[0.48, 1.32 + (1 - paidPop) * 0.6, 1.05]} scale={Math.max(0.01, paidPop)}>
               <SignBoard
                 position={[0, 0, 0]}
-                width={1.38}
-                height={0.62}
+                width={1.16}
+                height={0.56}
                 title="PAID IN CASH"
                 subtitle="100% • $0 LOAN"
                 bgColor="#065f46"
@@ -294,33 +294,33 @@ export const SetBefore: React.FC<P> = ({ f }) => {
           />
           {/* Shot 07: Giant Upright 3D COURT ORDER $2,534 card sliding beside Judge */}
           {activeSet === 'courtroom' && f >= F_SHOT07_COURT + 32 ? (
-            <group position={[0.78, 1.68 + (1 - courtOrderSlide) * 0.7, -1.55]} rotation={[0, -0.18, 0]}>
+            <group position={[0.52, 1.56 + (1 - courtOrderSlide) * 0.6, -1.55]} rotation={[0, -0.14, 0]}>
               <SignBoard
                 position={[0, 0, 0]}
-                width={1.25}
-                height={0.95}
+                width={0.96}
+                height={0.72}
                 title="COURT ORDER"
                 subtitle="PAY FEES: $2,534"
-                bgColor="#fef3c7"
-                accentColor="#dc2626"
+                bgColor="#1e293b"
+                accentColor="#facc15"
               />
             </group>
           ) : null}
           {/* Shot 09: Giant Upright 3D SEIZURE ORDER beside Smug Lawyer + Sparks! */}
           {activeSet === 'courtroom_seizure' ? (
             <group>
-              <group position={[0.48, 1.38, 0.52]} rotation={[0, -0.18, -0.04]}>
+              <group position={[0.42, 1.32, 0.35]} rotation={[0, -0.14, -0.03]}>
                 <SignBoard
                   position={[0, 0, 0]}
-                  width={1.08}
-                  height={0.86}
+                  width={0.86}
+                  height={0.68}
                   title="SEIZURE ORDER"
                   subtitle="SEIZE BANK ASSETS"
-                  bgColor="#f8fafc"
-                  accentColor="#1e293b"
+                  bgColor="#7f1d1d"
+                  accentColor="#fbbf24"
                 />
               </group>
-              <ExclamationSparks3D position={[0.52, 2.02, 0.55]} frame={f} scale={0.72} />
+              <ExclamationSparks3D position={[0.42, 1.84, 0.38]} frame={f} scale={0.58} />
             </group>
           ) : null}
         </group>
@@ -339,7 +339,7 @@ export const SetBefore: React.FC<P> = ({ f }) => {
           />
           {/* Shot 02 & Shot 13: Animated 3D Exclamation Sparks & Sweat Drops on Manager */}
           {f >= F_SHOT02_MGR && f < F_SHOT03_FLORIDA ? (
-            <ExclamationSparks3D position={[0.48, 1.98, -1.15]} frame={f} scale={0.78} />
+            <ExclamationSparks3D position={[0.52, 1.66, -1.08]} frame={f} scale={0.62} />
           ) : null}
           {f >= F_SHOT13_PANIC && f < F_SHOT14_CHEQUE ? (
             <>
@@ -356,8 +356,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
                 height={0.72}
                 title="BANK OF AMERICA • PAY: WARREN"
                 subtitle="$5,772.00 PAID!"
-                bgColor="#f8fafc"
-                accentColor="#059669"
+                bgColor="#065f46"
+                accentColor="#fde047"
               />
             </group>
           ) : null}

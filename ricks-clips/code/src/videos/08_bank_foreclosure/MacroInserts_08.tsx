@@ -231,9 +231,9 @@ export const ThreeCalendarMacro: React.FC<{ localFrame: number }> = ({ localFram
   const stampIn = clamp01((localFrame - 142) / 10); // f1438 "bank ne ek paisa nahi diya"
 
   const cals = [
-    { x: -0.78, label: 'MONTH 1', scale: s1, show: localFrame >= 0, rotZ: 0.06 },
+    { x: -0.62, label: 'MONTH 1', scale: s1, show: localFrame >= 0, rotZ: 0.05 },
     { x: 0.0, label: 'MONTH 2', scale: s2, show: localFrame >= 50, rotZ: -0.02 },
-    { x: 0.78, label: 'MONTH 5', scale: s5, show: localFrame >= 90, rotZ: -0.06 },
+    { x: 0.62, label: 'MONTH 5', scale: s5, show: localFrame >= 90, rotZ: -0.05 },
   ];
 
   return (
@@ -242,19 +242,19 @@ export const ThreeCalendarMacro: React.FC<{ localFrame: number }> = ({ localFram
         c.show ? (
           <group key={idx} position={[c.x, 1.15, -0.35]} rotation={[0, 0, c.rotZ]} scale={Math.max(0.01, c.scale)}>
             <mesh castShadow>
-              <boxGeometry args={[0.64, 0.82, 0.14]} />
+              <boxGeometry args={[0.52, 0.76, 0.14]} />
               <meshStandardMaterial color="#f8fafc" roughness={0.6} />
             </mesh>
             {/* Red top spiral bar */}
             <mesh position={[0, 0.34, 0.02]}>
-              <boxGeometry args={[0.66, 0.18, 0.16]} />
+              <boxGeometry args={[0.54, 0.16, 0.16]} />
               <meshStandardMaterial color="#dc2626" roughness={0.45} />
             </mesh>
             {/* 3x3 Calendar date grid */}
-            {[-0.16, 0, 0.16].map((gx, ci) =>
+            {[-0.13, 0, 0.13].map((gx, ci) =>
               [0.08, -0.08, -0.24].map((gy, ri) => (
                 <mesh key={`${ci}-${ri}`} position={[gx, gy, 0.08]}>
-                  <boxGeometry args={[0.1, 0.1, 0.015]} />
+                  <boxGeometry args={[0.085, 0.085, 0.015]} />
                   <meshStandardMaterial color={idx === 2 && ri === 0 ? '#ef4444' : '#94a3b8'} roughness={0.5} />
                 </mesh>
               ))
