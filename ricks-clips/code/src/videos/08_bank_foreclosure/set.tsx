@@ -152,8 +152,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_SHOT05_NOTICE - 3, pos: [0.2, 1.85, 5.4], lookAt: [0, 1.32, 0.2], fov: 42, pace: 'story' },
 
       // SHOT 05: Crisp Bank of America Foreclosure Notice + Smashing Red Stamp
-      { frame: F_SHOT05_NOTICE, pos: [0.0, 1.22, 4.15], lookAt: [0, 1.15, -0.1], fov: 44, pace: 'action', cut: true },
-      { frame: F_SHOT06_LAUGH - 3, pos: [0.15, 1.18, 3.75], lookAt: [0, 1.12, -0.1], fov: 42, pace: 'action' },
+      { frame: F_SHOT05_NOTICE, pos: [0.0, 1.22, 4.78], lookAt: [0, 1.15, -0.1], fov: 44, pace: 'action', cut: true },
+      { frame: F_SHOT06_LAUGH - 3, pos: [0.12, 1.18, 4.38], lookAt: [0, 1.12, -0.1], fov: 42, pace: 'action' },
 
       // SHOT 06: Laughing Manager behind counter
       { frame: F_SHOT06_LAUGH, pos: [-0.18, 1.6, 1.45], lookAt: [0, 1.42, -1.28], fov: 40, pace: 'calm', cut: true },
@@ -168,8 +168,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_SHOT09_SEIZURE - 3, pos: [0.12, 1.2, 3.55], lookAt: [0, 1.12, -0.15], fov: 42, pace: 'action' },
 
       // SHOT 09: Smug Lawyer physically holding Crisp White SEIZURE ORDER + Yellow Sparks!
-      { frame: F_SHOT09_SEIZURE, pos: [0.05, 1.58, 3.35], lookAt: [0.08, 1.38, 0.25], fov: 42, pace: 'action', cut: true },
-      { frame: F_SHOT10_RAID - 3, pos: [-0.1, 1.52, 2.95], lookAt: [0.08, 1.38, 0.25], fov: 40, pace: 'action' },
+      { frame: F_SHOT09_SEIZURE, pos: [0.05, 1.58, 3.72], lookAt: [0.04, 1.38, 0.25], fov: 42, pace: 'action', cut: true },
+      { frame: F_SHOT10_RAID - 3, pos: [-0.08, 1.52, 3.35], lookAt: [0.04, 1.38, 0.25], fov: 40, pace: 'action' },
 
       // SHOT 10: Bank Street Raid — Police + Lawyer + Mover marching into Bank with Truck & Police Cruiser
       { frame: F_SHOT10_RAID, pos: [0.0, 3.6, 13.8], lookAt: [0, 1.55, -1.2], fov: 54, pace: 'action', cut: true },
@@ -192,8 +192,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_SHOT14B_COSTS - 3, pos: [0.0, 1.48, 3.05], lookAt: [0, 1.28, 0.55], fov: 40, pace: 'calm' },
 
       // SHOT 14b: 3D Rising Cost Tower (Fees + Truck + Police = $5,772)
-      { frame: F_SHOT14B_COSTS, pos: [0.0, 2.05, 4.35], lookAt: [0, 0.98, -0.25], fov: 44, pace: 'action', cut: true },
-      { frame: F_SHOT15_FINALE - 3, pos: [0.22, 1.9, 3.95], lookAt: [0, 0.98, -0.25], fov: 42, pace: 'action' },
+      { frame: F_SHOT14B_COSTS, pos: [0.0, 2.05, 4.95], lookAt: [0, 0.98, -0.25], fov: 44, pace: 'action', cut: true },
+      { frame: F_SHOT15_FINALE - 3, pos: [0.18, 1.9, 4.55], lookAt: [0, 0.98, -0.25], fov: 42, pace: 'action' },
 
       // SHOT 15: Sunny Florida Lawn Finale — Reclining Sunglasses Warren + Loaded Moving Truck + Punchline Stamp!
       { frame: F_SHOT15_FINALE, pos: [-0.15, 1.95, 6.2], lookAt: [0.15, 1.15, 0.2], fov: 46, pace: 'calm', cut: true },
@@ -327,10 +327,10 @@ export const SetBefore: React.FC<P> = ({ f }) => {
           {activeSet === 'courtroom_seizure' ? (
             <group>
               <LegalPaper3D
-                position={[0.42, 1.32, 0.42]}
-                rotation={[0, -0.16, -0.04]}
-                width={0.84}
-                height={1.06}
+                position={[0.31, 1.32, 0.40]}
+                rotation={[0, -0.14, -0.03]}
+                width={0.72}
+                height={0.94}
                 title1="SEIZURE"
                 title2="ORDER"
                 variant="seizure"
@@ -501,7 +501,7 @@ export const SetBefore: React.FC<P> = ({ f }) => {
             />
           ) : null}
 
-          {activeSet === 'bank_interior' && f >= F_SHOT11_LAWYER && f < F_SHOT14B_COSTS ? (
+          {activeSet === 'bank_interior' && ((f >= F_SHOT11_LAWYER && f < F_SHOT12_MOVERS) || (f >= F_SHOT14_CHEQUE && f < F_SHOT14B_COSTS)) ? (
             <DynamicActor
               position={f >= F_SHOT14_CHEQUE ? [-0.42, 0, 0.52] : [0.15, 0, 0.32]}
               rotationY={f >= F_SHOT14_CHEQUE ? 0.14 : Math.PI}

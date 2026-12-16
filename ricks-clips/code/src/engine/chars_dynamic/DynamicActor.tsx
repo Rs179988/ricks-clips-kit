@@ -58,8 +58,7 @@ function makeFaceTexture(emotion: DynamicEmotion, skin: string, mustache: boolea
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = skin;
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.clearRect(0, 0, 256, 256);
 
   // Subtle warm cheeks
   ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
@@ -417,7 +416,7 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
             {/* Front Face Canvas Plate positioned cleanly OUTSIDE 0.27 head sphere (z=0.276 — zero sphere poke-through!) */}
             <mesh position={[0, 0.22, 0.276]}>
               <circleGeometry args={[0.215, 28]} />
-              <meshBasicMaterial map={faceTex} />
+              <meshBasicMaterial map={faceTex} transparent alphaTest={0.04} depthWrite={false} />
             </mesh>
             {/* Subtle 3D cartoon nose */}
             <mesh position={[0, 0.19, 0.292]}>
