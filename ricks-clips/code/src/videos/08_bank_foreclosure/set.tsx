@@ -1,4 +1,4 @@
-// v3.0 Set for 08_bank_foreclosure: 360 WorldShell (street_office) + CounterStation + DeskStation + In-World 3D Ledger + Live-Tracking SplineCamera.
+// v3.0 Set for 08_bank_foreclosure: Enclosed 360 WorldShell + CounterStation + DeskStation + 9:16-Safe SignBoard + Tangible Proof Props + Unobstructed SplineCamera.
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import type { Tod } from '../../engine/look/look';
@@ -11,9 +11,9 @@ import {
 } from '../../engine/chars_rigged';
 import {
   WorldShell,
-  DustMotes,
   CounterStation,
   DeskStation,
+  SignBoard,
   SplineCamera,
   buildCameraIntent,
   type CameraKeyframe,
@@ -25,7 +25,7 @@ import { SHOT_START as S } from './timeline';
 
 export const AUDIO: { voice: string | null; bed: string | null } = {
   voice: '08_bank_foreclosure/voice.wav',
-  bed: null,
+  bed: '08_bank_foreclosure/bed.wav',
 };
 export const useSetData = () => null;
 
@@ -40,7 +40,7 @@ const ROOM_BOUNDS: RoomBounds = {
 
 const getLawyerPose = (frame: number) => {
   const b = seqRigged(frame, LAWYER_BEATS);
-  return { pos: b.position ?? ([0, 0, 0.32] as [number, number, number]), facingY: b.rotationY ?? Math.PI };
+  return { pos: b.position ?? ([0.15, 0, 0.35] as [number, number, number]), facingY: b.rotationY ?? Math.PI };
 };
 
 const getManagerPose = (frame: number) => {
@@ -48,65 +48,9 @@ const getManagerPose = (frame: number) => {
   return { pos: b.position ?? ([0, 0, -1.28] as [number, number, number]), facingY: b.rotationY ?? 0 };
 };
 
-/** In-world 3D architectural brass-framed Bank Ledger Screen mounted on back wall (NO void cutaway!) */
-const BankWallLedger: React.FC<{ f: number }> = ({ f }) => {
-  const phase =
-    f >= S.ending ? 'paid' : f >= S.twist_raid ? 'seize' : f >= S.xray_wait ? 'unpaid' : 'bank';
-
-  const tex = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 640;
-    c.height = 256;
-    const ctx = c.getContext('2d')!;
-    ctx.fillStyle = phase === 'paid' ? '#0d2b1d' : phase === 'seize' ? '#331116' : '#121926';
-    ctx.fillRect(0, 0, 640, 256);
-    ctx.strokeStyle = phase === 'paid' ? '#38d399' : phase === 'seize' ? '#ef4444' : '#c99b44';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(10, 10, 620, 236);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#e5e7eb';
-    ctx.font = 'bold 28px sans-serif';
-    if (phase === 'bank') {
-      ctx.fillText('FIRST FLORIDA BANK BRANCH', 320, 95);
-      ctx.fillStyle = '#c99b44';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText('FORECLOSURE DESK', 320, 165);
-    } else if (phase === 'unpaid') {
-      ctx.fillText('COURT ORDER: $2,534 FEES', 320, 82);
-      ctx.fillStyle = '#f87171';
-      ctx.font = 'bold 58px sans-serif';
-      ctx.fillText('5 MONTHS: $0 PAID', 320, 165);
-    } else if (phase === 'seize') {
-      ctx.fillText('WRIT OF EXECUTION ACTIVE', 320, 86);
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = 'bold 52px sans-serif';
-      ctx.fillText('SEIZE BANK ASSETS', 320, 168);
-    } else {
-      ctx.fillText('SETTLED IN 1 HOUR', 320, 84);
-      ctx.fillStyle = '#34d399';
-      ctx.font = 'bold 62px sans-serif';
-      ctx.fillText('$5,772 PAID', 320, 170);
-    }
-
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.needsUpdate = true;
-    return t;
-  }, [phase]);
-
-  return (
-    <group position={[0, 2.35, -3.45]}>
-      <mesh castShadow>
-        <boxGeometry args={[2.9, 1.24, 0.08]} />
-        <meshStandardMaterial color="#2a241d" roughness={0.45} metalness={0.4} />
-      </mesh>
-      <mesh position={[0, 0, 0.045]}>
-        <planeGeometry args={[2.76, 1.1]} />
-        <meshStandardMaterial map={tex} emissive="#ffffff" emissiveMap={tex} emissiveIntensity={0.35} roughness={0.35} />
-      </mesh>
-    </group>
-  );
+const getMoverPose = (frame: number) => {
+  const b = seqRigged(frame, MOVER_BEATS);
+  return { pos: b.position ?? ([-1.35, 0, 0.95] as [number, number, number]), facingY: b.rotationY ?? 0.35 };
 };
 
 type P = { d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod };
@@ -138,55 +82,72 @@ export const SetBefore: React.FC<P> = ({ f }) => {
         intent: 'CONTEXT_HIGH_WIDE',
         triggerFrame: S.setup,
         durationFrames: S.quote_mgr1 - S.setup - 4,
-        target: [-1.4, 1.32, 0.9],
+        target: [-1.45, 1.32, 0.95],
         getActorPose: getLawyerPose,
         cut: true,
       }),
+      // Lateral OTS outside Lawyer's shoulder (zero foreground head blocking Manager)
       ...buildCameraIntent({
         intent: 'DIALOGUE_2SHOT_TO_OTS',
         triggerFrame: S.quote_mgr1,
         durationFrames: S.xray_wait - S.quote_mgr1 - 4,
         target: [0, 1.36, -1.28],
         getActorPose: getManagerPose,
+        side: 'right',
         cut: true,
       }),
+      // Unobstructed lateral X-ray hold on Lawyer + in-world wall ledger (zero Manager head blocking!)
       ...buildCameraIntent({
         intent: 'INWORLD_XRAY_HOLD',
         triggerFrame: S.xray_wait,
         durationFrames: S.twist_raid - S.xray_wait - 4,
-        target: [-0.4, 1.65, -0.8],
+        target: [-0.95, 1.45, 0.85],
         getActorPose: getLawyerPose,
+        side: 'left',
         cut: true,
       }),
       ...buildCameraIntent({
         intent: 'TWIST_CU_TO_PULLBACK',
         triggerFrame: S.twist_raid,
         durationFrames: S.quote_lawyer - S.twist_raid - 4,
-        target: [0, 1.32, 0.3],
+        target: [0.15, 1.32, 0.32],
         getActorPose: getLawyerPose,
         cut: true,
       }),
+      // Lateral OTS on Lawyer slamming seizure order (outside Manager's shoulder)
       ...buildCameraIntent({
         intent: 'DIALOGUE_2SHOT_TO_OTS',
         triggerFrame: S.quote_lawyer,
         durationFrames: S.quote_mgr2 - S.quote_lawyer - 4,
-        target: [0, 1.35, 0.3],
+        target: [0.15, 1.35, 0.32],
         getActorPose: getLawyerPose,
+        side: 'left',
         cut: true,
       }),
+      // Beat 8a: Show Mover actually lifting & carrying bank box ("workers ne computer aur kursiyan uthana shuru kiya")
+      ...buildCameraIntent({
+        intent: 'HOOK_ORBIT_PULLBACK',
+        triggerFrame: S.quote_mgr2,
+        durationFrames: 2135 - S.quote_mgr2 - 3,
+        target: [-1.2, 1.25, 1.4],
+        getActorPose: getMoverPose,
+        cut: true,
+      }),
+      // Beat 8b: Unobstructed lateral CU on panicked Manager ("ruko main abhi cheque likhta hoon")
       ...buildCameraIntent({
         intent: 'DIALOGUE_2SHOT_TO_OTS',
-        triggerFrame: S.quote_mgr2,
-        durationFrames: S.ending - S.quote_mgr2 - 4,
+        triggerFrame: 2135,
+        durationFrames: S.ending - 2135 - 4,
         target: [0, 1.36, -1.28],
         getActorPose: getManagerPose,
+        side: 'right',
         cut: true,
       }),
       ...buildCameraIntent({
         intent: 'KARMIC_CALM_ENDING',
         triggerFrame: S.ending,
         durationFrames: 460,
-        target: [0, 1.34, 0.2],
+        target: [0, 1.34, 0.45],
         getActorPose: getLawyerPose,
         cut: true,
       }),
@@ -196,24 +157,56 @@ export const SetBefore: React.FC<P> = ({ f }) => {
 
   const showMover = f < S.setup || f >= S.twist_raid;
   const lawyerProp = f >= S.ending ? 'money_stack' : 'notepad';
-  const managerProp = f >= S.quote_mgr2 && f < S.ending ? 'notepad' : f >= S.quote_mgr1 && f < S.xray_wait ? 'stamp' : null;
+  const managerProp =
+    f >= S.quote_mgr2 && f < S.ending ? 'notepad' : f >= S.quote_mgr1 && f < S.xray_wait ? 'stamp' : null;
+
+  // Dynamic 9:16-safe SignBoard state
+  const signState =
+    f >= S.ending
+      ? { title: 'SETTLED IN 1 HOUR', subtitle: '$5,772 PAID', bg: '#0d2b1d', accent: '#34d399' }
+      : f >= S.twist_raid
+      ? { title: 'COURT SEIZURE ORDER', subtitle: 'SEIZE ASSETS', bg: '#331116', accent: '#fbbf24' }
+      : f >= S.xray_wait
+      ? { title: 'COURT ORDER: $2,534', subtitle: '5 MO: $0 PAID', bg: '#261419', accent: '#f87171' }
+      : { title: 'FLORIDA BANK', subtitle: 'LOAN DESK', bg: '#121926', accent: '#c99b44' };
 
   return (
     <>
-      <WorldShell preset="street_office" />
-      <DustMotes count={42} bounds={[8, 4, 8]} />
+      <WorldShell preset="street_office" wallColor="#d6dae2" floorColor="#494d57" accentColor="#6e563b" />
       <SplineCamera keyframes={camKeys} roomBounds={ROOM_BOUNDS} />
-      <BankWallLedger f={f} />
 
-      {/* Locked Bank CounterStation: Manager behind counter (-Z = -1.28), Lawyer in front (+Z = 0.25+) */}
+      {/* Universal 9:16-Safe SignBoard (clamped <= 1.68m, zero edge cropping) */}
+      <SignBoard
+        position={[0, 2.25, -3.55]}
+        width={1.68}
+        height={0.78}
+        title={signState.title}
+        subtitle={signState.subtitle}
+        bgColor={signState.bg}
+        accentColor={signState.accent}
+      />
+
+      {/* Tangible In-World Proof Card on Desk during Setup (CASH PAID -> FORECLOSURE NOTICE) */}
+      {f >= S.setup && f < S.quote_mgr1 ? (
+        <SignBoard
+          position={[-2.45, 1.26, 0.25]}
+          rotation={[0, 0.35, 0]}
+          width={0.95}
+          height={0.46}
+          title={f < S.setup + 240 ? 'WARREN HOUSE DEED' : 'BANK NOTICE'}
+          subtitle={f < S.setup + 240 ? '100% CASH • $0 LOAN' : 'FORECLOSURE!'}
+          bgColor={f < S.setup + 240 ? '#0f291e' : '#3a1116'}
+          accentColor={f < S.setup + 240 ? '#34d399' : '#f87171'}
+        />
+      ) : null}
+
+      {/* Locked Bank CounterStation & Office DeskStation */}
       <CounterStation position={[0, 0, -0.6]} rotationY={0} woodColor="#3b2b22" accentColor="#c99b44" />
-
-      {/* Locked Bank Office DeskStation on left */}
       <DeskStation position={[-2.6, 0, -0.2]} rotationY={0.35} woodColor="#5c3d24" screenGlow="#7dd3fc" />
 
       {/* Lawyer Todd Allen (Protagonist) */}
       <RiggedActor
-        position={lawyer.position ?? [0, 0, 0.32]}
+        position={lawyer.position ?? [0.15, 0, 0.35]}
         rotationY={lawyer.rotationY ?? Math.PI}
         action={lawyer.action}
         fromAction={lawyer.fromAction}
@@ -246,11 +239,11 @@ export const SetBefore: React.FC<P> = ({ f }) => {
         rightHandSlot={managerProp ? <HandProp kind={managerProp} /> : undefined}
       />
 
-      {/* Repo Mover carrying bank furniture box */}
+      {/* Repo Mover carrying bank furniture box in clean lateral lane */}
       {showMover ? (
         <RiggedActor
-          position={mover.position ?? [-1.5, 0, 0.9]}
-          rotationY={mover.rotationY ?? 0.4}
+          position={mover.position ?? [-1.35, 0, 0.95]}
+          rotationY={mover.rotationY ?? 0.35}
           action={mover.action}
           fromAction={mover.fromAction}
           blend={mover.blend}

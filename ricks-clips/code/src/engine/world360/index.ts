@@ -11,3 +11,5 @@ export type {
 } from './SplineCamera';
 export { DeskStation, CounterStation, DiningStation } from './Stations';
 export type { StationProps } from './Stations';
+export { SignBoard } from './SignBoard';
+export type { SignBoardProps } from './SignBoard';

@@ -11,19 +11,19 @@ export { TOTAL, shotAt };
 
 // Protagonist: Lawyer Todd Allen (representing Warren Nyerges)
 export const LAWYER_BEATS: RiggedBeat[] = [
-  { startFrame: 0, action: 'walk_normal', emotion: 'smug', pos: [-1.8, 0, 2.2], toPos: [0, 0, 0.32], autoFaceMove: true },
-  { startFrame: S.bridge, action: 'idle_confident', emotion: 'smug', pos: [0, 0, 0.32], facingY: Math.PI },
-  { startFrame: S.setup, action: 'idle_neutral', emotion: 'happy', pos: [-1.4, 0, 0.9], facingY: 0.35 },
-  { startFrame: S.setup + 240, action: 'react_head_shake', emotion: 'confused', pos: [-1.4, 0, 0.9], facingY: 0.35 },
-  { startFrame: S.quote_mgr1, action: 'idle_angry', emotion: 'angry', pos: [0, 0, 0.32], facingY: Math.PI },
-  { startFrame: S.xray_wait, action: 'action_think', emotion: 'deadpan', pos: [-0.8, 0, 0.85], facingY: Math.PI * 0.85 },
-  { startFrame: S.xray_wait + 270, action: 'idle_sad', emotion: 'exhausted', pos: [-0.8, 0, 0.85], facingY: Math.PI * 0.85 },
-  { startFrame: S.twist_raid, action: 'walk_normal', emotion: 'smug', pos: [-1.9, 0, 2.4], toPos: [0, 0, 0.30], autoFaceMove: true },
-  { startFrame: S.quote_lawyer, action: 'action_point', emotion: 'angry', pos: [0, 0, 0.30], facingY: Math.PI },
-  { startFrame: 1909, action: 'talk_argue', emotion: 'angry', pos: [0, 0, 0.30], facingY: Math.PI },
-  { startFrame: S.quote_mgr2, action: 'idle_confident', emotion: 'smug', pos: [0, 0, 0.30], facingY: Math.PI },
-  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [0, 0, 0.45], facingY: 0.15 },
-  { startFrame: S.ending + 240, action: 'react_clap', emotion: 'happy', pos: [0, 0, 0.45], facingY: 0.15 },
+  { startFrame: 0, action: 'walk_normal', emotion: 'smug', pos: [0.55, 0, 2.35], toPos: [0.15, 0, 0.35], autoFaceMove: true },
+  { startFrame: S.bridge, action: 'idle_confident', emotion: 'smug', pos: [0.15, 0, 0.35], facingY: Math.PI },
+  { startFrame: S.setup, action: 'idle_neutral', emotion: 'happy', pos: [-1.45, 0, 0.95], facingY: 0.35 },
+  { startFrame: S.setup + 240, action: 'react_head_shake', emotion: 'confused', pos: [-1.45, 0, 0.95], facingY: 0.35 },
+  { startFrame: S.quote_mgr1, action: 'idle_angry', emotion: 'angry', pos: [0.15, 0, 0.35], facingY: Math.PI },
+  { startFrame: S.xray_wait, action: 'action_think', emotion: 'deadpan', pos: [-0.95, 0, 0.85], facingY: 0.35 },
+  { startFrame: S.xray_wait + 270, action: 'idle_sad', emotion: 'exhausted', pos: [-0.95, 0, 0.85], facingY: 0.35 },
+  { startFrame: S.twist_raid, action: 'walk_normal', emotion: 'smug', pos: [0.65, 0, 2.55], toPos: [0.15, 0, 0.32], autoFaceMove: true },
+  { startFrame: S.quote_lawyer, action: 'action_point', emotion: 'angry', pos: [0.15, 0, 0.32], facingY: Math.PI },
+  { startFrame: 1909, action: 'talk_argue', emotion: 'angry', pos: [0.15, 0, 0.32], facingY: Math.PI },
+  { startFrame: S.quote_mgr2, action: 'idle_confident', emotion: 'smug', pos: [0.15, 0, 0.32], facingY: Math.PI },
+  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [0.0, 0, 0.48], facingY: 0.12 },
+  { startFrame: S.ending + 240, action: 'react_clap', emotion: 'happy', pos: [0.0, 0, 0.48], facingY: 0.12 },
 ];
 
 // Antagonist: Bank of America Branch Manager behind CounterStation ([0, 0, -1.28], facing +Z)
@@ -37,17 +37,18 @@ export const MANAGER_BEATS: RiggedBeat[] = [
   { startFrame: S.twist_raid, action: 'react_shock', emotion: 'shocked', pos: [0, 0, -1.28], facingY: 0 },
   { startFrame: S.quote_lawyer, action: 'react_terrified', emotion: 'scared', pos: [0, 0, -1.28], facingY: 0 },
   { startFrame: S.quote_mgr2, action: 'react_terrified', emotion: 'scared', pos: [0, 0, -1.28], facingY: 0 },
-  { startFrame: 2161, action: 'talk_yell', emotion: 'yelling', pos: [0, 0, -1.28], facingY: 0 },
+  // Panicked plea ("Ruko main abhi cheque likhta hoon") stays scared (never angry yelling)
+  { startFrame: 2161, action: 'talk_yell', emotion: 'scared', pos: [0, 0, -1.28], facingY: 0 },
   { startFrame: S.ending, action: 'react_defeated', emotion: 'exhausted', pos: [0, 0, -1.28], facingY: 0 },
 ];
 
-// Supporting: Repo Moving Worker carrying bank office furniture/boxes
+// Supporting: Repo Moving Worker in dedicated lateral lane (min |dx| >= 1.3m from Lawyer — zero totem-stacking!)
 export const MOVER_BEATS: RiggedBeat[] = [
-  { startFrame: 0, action: 'prop_carry_box', emotion: 'neutral', pos: [-2.1, 0, 0.6], toPos: [-0.9, 0, 1.8], autoFaceMove: true },
+  { startFrame: 0, action: 'prop_carry_box', emotion: 'neutral', pos: [-1.75, 0, 0.7], toPos: [-1.25, 0, 1.9], autoFaceMove: true },
   { startFrame: S.setup, action: 'idle_neutral', emotion: 'neutral', pos: [-3.8, 0, -2.5], facingY: 0.4 },
-  { startFrame: S.twist_raid, action: 'walk_normal', emotion: 'neutral', pos: [-2.5, 0, 2.6], toPos: [-1.5, 0, 0.9], autoFaceMove: true },
-  { startFrame: S.quote_mgr2, action: 'prop_carry_box', emotion: 'happy', pos: [-1.5, 0, 0.9], toPos: [-0.4, 0, 2.2], autoFaceMove: true },
-  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [-1.6, 0, 1.3], facingY: 0.4 },
+  { startFrame: S.twist_raid, action: 'walk_normal', emotion: 'neutral', pos: [-1.45, 0, 2.7], toPos: [-1.35, 0, 0.95], autoFaceMove: true },
+  { startFrame: S.quote_mgr2, action: 'prop_carry_box', emotion: 'happy', pos: [-1.35, 0, 0.95], toPos: [-1.05, 0, 2.25], autoFaceMove: true },
+  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [-1.55, 0, 1.35], facingY: 0.35 },
 ];
 
 export const RIGGED_MANIFEST: RiggedManifest = {
@@ -64,7 +65,8 @@ export const RIGGED_MANIFEST: RiggedManifest = {
     { startFrame: S.xray_wait, endFrame: S.twist_raid - 1, focusActor: 'lawyer' },
     { startFrame: S.twist_raid, endFrame: S.quote_lawyer - 1, focusActor: 'lawyer' },
     { startFrame: S.quote_lawyer, endFrame: S.quote_mgr2 - 1, focusActor: 'lawyer' },
-    { startFrame: S.quote_mgr2, endFrame: S.ending - 1, focusActor: 'manager' },
+    { startFrame: S.quote_mgr2, endFrame: 2134, focusActor: 'mover' },
+    { startFrame: 2135, endFrame: S.ending - 1, focusActor: 'manager' },
     { startFrame: S.ending, endFrame: TOTAL, focusActor: 'lawyer' },
   ],
 };

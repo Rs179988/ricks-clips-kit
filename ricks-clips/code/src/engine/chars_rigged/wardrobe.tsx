@@ -67,13 +67,9 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
       return (
         <group>
           <HairDomeCap color={color} roughness={0.75} tiltX={-0.24} theta={Math.PI * 0.60} />
-          {/* Clean swept side bangs sitting outside forehead (Z > 0.205) */}
-          <mesh position={[-0.09, 0.34, 0.14]} rotation={[0.25, 0.28, -0.32]} scale={[1.15, 0.52, 0.65]} castShadow>
+          {/* Sleek low-profile side-swept fringe hugging forehead cleanly (zero horn bumps) */}
+          <mesh position={[-0.06, 0.305, 0.165]} rotation={[0.18, 0.22, -0.18]} scale={[1.35, 0.32, 0.45]} castShadow>
             <sphereGeometry args={[0.105, 18, 14]} />
-            <meshStandardMaterial color={color} roughness={0.75} />
-          </mesh>
-          <mesh position={[0.11, 0.33, 0.13]} rotation={[0.25, -0.22, 0.35]} scale={[0.92, 0.48, 0.62]} castShadow>
-            <sphereGeometry args={[0.09, 16, 12]} />
             <meshStandardMaterial color={color} roughness={0.75} />
           </mesh>
         </group>
@@ -109,16 +105,16 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
       return (
         <group>
           <HairDomeCap color={color} roughness={0.82} tiltX={-0.22} theta={Math.PI * 0.60} />
-          {/* Sculpted crown curls resting cleanly outside the +14mm dome */}
+          {/* Compact sculpted curls hugging crown cleanly without bloating silhouette */}
           {[
-            [-0.15, 0.36, 0.11, 0.075],
-            [0.0, 0.39, 0.12, 0.08],
-            [0.15, 0.36, 0.11, 0.075],
-            [-0.21, 0.31, -0.02, 0.078],
-            [0.21, 0.31, -0.02, 0.078],
-            [-0.11, 0.41, -0.08, 0.08],
-            [0.11, 0.41, -0.08, 0.08],
-            [0.0, 0.35, -0.17, 0.08],
+            [-0.13, 0.35, 0.11, 0.056],
+            [0.0, 0.37, 0.12, 0.058],
+            [0.13, 0.35, 0.11, 0.056],
+            [-0.19, 0.30, -0.02, 0.056],
+            [0.19, 0.30, -0.02, 0.056],
+            [-0.10, 0.38, -0.08, 0.058],
+            [0.10, 0.38, -0.08, 0.058],
+            [0.0, 0.34, -0.16, 0.056],
           ].map(([x, y, z, r], i) => (
             <mesh key={i} position={[x, y, z]} castShadow>
               <sphereGeometry args={[r, 16, 14]} />
@@ -292,7 +288,7 @@ export const ChestAddon: React.FC<ChestAddonProps> = ({
   switch (kind) {
     case 'suit_tie':
       return (
-        <group position={[0, 0.04, 0.138]}>
+        <group position={[0, 0.04, 0.162]}>
           {/* Crisp white shirt V */}
           <mesh position={[0, 0.05, -0.004]} rotation={[0, 0, Math.PI]}>
             <coneGeometry args={[0.055, 0.11, 3]} />
@@ -315,7 +311,7 @@ export const ChestAddon: React.FC<ChestAddonProps> = ({
 
     case 'airline_scarf_badge':
       return (
-        <group position={[0, 0.06, 0.135]}>
+        <group position={[0, 0.06, 0.158]}>
           {/* Neck scarf knot */}
           <mesh position={[0, 0.065, 0.01]}>
             <sphereGeometry args={[0.028, 14, 12]} />

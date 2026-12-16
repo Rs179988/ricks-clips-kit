@@ -23,10 +23,11 @@ export const WorldShell: React.FC<WorldShellProps> = ({
   wallColor,
   floorColor,
   accentColor,
-  dust = true,
+  dust,
   children,
 }) => {
   const frame = useCurrentFrame();
+  const showDust = dust ?? (preset === 'outdoor_twilight');
 
   if (preset === 'indoor_lounge') {
     const wall = wallColor ?? '#1c2333';
@@ -112,7 +113,7 @@ export const WorldShell: React.FC<WorldShellProps> = ({
           );
         })}
 
-        {dust ? <DustMotes count={28} bounds={[8, 4.5, 8]} color="#ffe5b8" /> : null}
+        {showDust ? <DustMotes count={28} bounds={[8, 4.5, 8]} color="#ffe5b8" /> : null}
         {children}
       </group>
     );
@@ -228,43 +229,74 @@ export const WorldShell: React.FC<WorldShellProps> = ({
 
         {/* Warm String Fairy Lights across the yard */}
         <FairyLights y={2.85} z={-4.8} span={10.4} color={glow} />
-        {dust ? <DustMotes count={22} bounds={[9, 4, 8]} color="#ffe6ad" /> : null}
+        {showDust ? <DustMotes count={22} bounds={[9, 4, 8]} color="#ffe6ad" /> : null}
         {children}
       </group>
     );
   }
 
-  // Default: street_office
-  const wall = wallColor ?? '#cfd5df';
-  const floor = floorColor ?? '#4a4d57';
+  // Default: street_office — Full 360° enclosed architectural office/bank/civic interior (zero void sky!)
+  const wall = wallColor ?? '#d4d8e0';
+  const floor = floorColor ?? '#4c505a';
+  const trim = accentColor ?? '#8b6e4b';
   return (
     <group>
-      <color attach="background" args={['#9dbce0']} />
-      <fogExp2 attach="fog" args={['#a9c3e2', 0.018]} />
-      <ambientLight intensity={0.55} color="#dce8f8" />
-      <hemisphereLight args={['#b8d4f5', '#7a6c5d', 0.75]} />
+      <color attach="background" args={['#262b36']} />
+      <fogExp2 attach="fog" args={['#c8d0dc', 0.014]} />
+      <ambientLight intensity={0.58} color="#e6eef8" />
+      <hemisphereLight args={['#eef4fc', '#6e6459', 0.72]} />
       <directionalLight
-        position={[7, 11, 8]}
-        intensity={2.1}
-        color="#fff3df"
+        position={[5, 8, 6]}
+        intensity={1.85}
+        color="#fff4e4"
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
         shadow-bias={-0.0004}
       />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color={floor} roughness={0.86} />
+      <directionalLight position={[-5, 4, -4]} intensity={0.65} color="#b8d0f2" />
+      {/* Floor & full ceiling (16m x 16m x 5.4m) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+        <planeGeometry args={[16, 16]} />
+        <meshStandardMaterial color={floor} roughness={0.76} />
       </mesh>
-      <mesh position={[0, 3.5, -7]} receiveShadow>
-        <boxGeometry args={[24, 7, 0.4]} />
-        <meshStandardMaterial color={wall} roughness={0.8} />
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 5.4, 0]}>
+        <planeGeometry args={[16, 16]} />
+        <meshStandardMaterial color="#e5e7ec" roughness={0.9} />
       </mesh>
-      {dust ? <DustMotes count={18} bounds={[10, 4.5, 8]} color="#ffffff" /> : null}
+      {/* Recessed warm ceiling light panels */}
+      {[-2.8, 0, 2.8].map((x, i) => (
+        <mesh key={i} position={[x, 5.36, -0.8]}>
+          <boxGeometry args={[1.6, 0.05, 0.7]} />
+          <meshStandardMaterial color="#fff9ed" emissive="#ffe9c2" emissiveIntensity={1.15} />
+        </mesh>
+      ))}
+      {/* 4 full-height enclosure walls + subtle baseboard trim so no angle ever sees dark void */}
+      <mesh position={[0, 2.7, -5.2]} receiveShadow>
+        <boxGeometry args={[16, 5.4, 0.3]} />
+        <meshStandardMaterial color={wall} roughness={0.82} />
+      </mesh>
+      <mesh position={[0, 0.55, -5.02]}>
+        <boxGeometry args={[15.8, 1.1, 0.06]} />
+        <meshStandardMaterial color={trim} roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 2.7, 7.6]}>
+        <boxGeometry args={[16, 5.4, 0.3]} />
+        <meshStandardMaterial color={wall} roughness={0.84} />
+      </mesh>
+      <mesh position={[-7.2, 2.7, 1.2]} receiveShadow>
+        <boxGeometry args={[0.3, 5.4, 16]} />
+        <meshStandardMaterial color={wall} roughness={0.82} />
+      </mesh>
+      <mesh position={[7.2, 2.7, 1.2]} receiveShadow>
+        <boxGeometry args={[0.3, 5.4, 16]} />
+        <meshStandardMaterial color={wall} roughness={0.82} />
+      </mesh>
+      {showDust ? <DustMotes count={16} bounds={[8, 4.0, 8]} color="#fff2d6" /> : null}
       {children}
     </group>
   );

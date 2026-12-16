@@ -118,6 +118,8 @@ export function buildCameraIntent(params: {
   getActorPose?: (frame: number) => ActorPoseSample;
   cut?: boolean;
   leadFrames?: number;
+  /** Lateral shoulder side for OTS / XRAY intents so camera never crosses behind a foreground head */
+  side?: 'left' | 'right';
 }): CameraKeyframe[] {
   const {
     intent,
@@ -128,7 +130,9 @@ export function buildCameraIntent(params: {
     getActorPose,
     cut = false,
     leadFrames = CAMERA_LEAD_FRAMES,
+    side = 'right',
   } = params;
+  const sgn = side === 'left' ? -1 : 1;
   const f0 = Math.max(0, triggerFrame - leadFrames);
   const f1 = f0 + Math.max(12, durationFrames);
 
@@ -157,9 +161,10 @@ export function buildCameraIntent(params: {
         { frame: f1, pos: at(1.6, 2.75, 5.4), lookAt: [tx, ty + 0.2, tz - 0.2], fov: 42, pace: 'story', ...live([1.5, 2.6, 4.6], 1.2) },
       ];
     case 'DIALOGUE_2SHOT_TO_OTS':
+      // Stay cleanly on ONE lateral side outside foreground shoulder (never sweep across x=0 through a listener's head)
       return [
-        { frame: f0, pos: at(-1.15, 0.48, 3.55), lookAt: [tx, ty + 0.35, tz], fov: 36, pace: 'calm', cut, ...live([-1.15, 1.48, 3.35], 1.42) },
-        { frame: f1, pos: at(0.85, 0.45, 2.45), lookAt: [tx, ty + 0.38, tz], fov: 32, pace: 'calm', ...live([0.85, 1.45, 2.45], 1.42) },
+        { frame: f0, pos: at(sgn * 1.05, 0.48, 3.15), lookAt: [tx, ty + 0.35, tz], fov: 35, pace: 'calm', cut, ...live([sgn * 1.05, 1.48, 3.15], 1.42) },
+        { frame: f1, pos: at(sgn * 0.72, 0.46, 2.35), lookAt: [tx, ty + 0.38, tz], fov: 32, pace: 'calm', ...live([sgn * 0.72, 1.46, 2.35], 1.42) },
       ];
     case 'TWIST_CU_TO_PULLBACK':
       return [
@@ -167,9 +172,10 @@ export function buildCameraIntent(params: {
         { frame: f1, pos: at(-1.5, 2.15, 5.25), lookAt: [tx, ty + 0.15, tz], fov: 44, pace: 'action', ...live([-1.5, 2.45, 4.75], 1.25) },
       ];
     case 'INWORLD_XRAY_HOLD':
+      // Offset laterally so opposing characters never block the X-ray / ledger sightline
       return [
-        { frame: f0, pos: at(0, 0.4, 3.2), lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm', cut, ...live([0, 1.4, 3.2], 1.35) },
-        { frame: f1, pos: at(0.22, 0.42, 3.1), lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm', ...live([0.22, 1.42, 3.1], 1.35) },
+        { frame: f0, pos: at(sgn * 0.82, 0.48, 3.25), lookAt: [tx, ty + 0.28, tz], fov: 36, pace: 'calm', cut, ...live([sgn * 0.82, 1.48, 3.25], 1.38) },
+        { frame: f1, pos: at(sgn * 0.96, 0.50, 3.10), lookAt: [tx, ty + 0.28, tz], fov: 35, pace: 'calm', ...live([sgn * 0.96, 1.50, 3.10], 1.38) },
       ];
     case 'KARMIC_CALM_ENDING':
       return [

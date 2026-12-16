@@ -18,7 +18,7 @@ export interface RiggedManifest {
   cameraFocus?: RiggedCameraFocus[];
 }
 
-export type RiggedIssue = { kind: 'TREADMILL_WALK' | 'EMOTION_FLICKER' | 'CAMERA_TARGET_MISS'; key: string; f: number; msg: string };
+export type RiggedIssue = { kind: 'TREADMILL_WALK' | 'EMOTION_FLICKER' | 'CAMERA_TARGET_MISS' | 'TOTEM_STACKING'; key: string; f: number; msg: string };
 
 const LOCOMOTION_CLIPS = /^(walk_|run_)/;
 
@@ -85,6 +85,36 @@ export function riggedChecks(): RiggedIssue[] {
           f: sp.startFrame,
           msg: `Speaker "${sp.who}" (f${sp.startFrame}-f${sp.endFrame}) is not targeted by cameraFocus (got ${covering?.focusActor ?? 'none'}).`,
         });
+      }
+    }
+  }
+
+
+  // 4. TOTEM_STACKING check: simultaneous moving actors must maintain >= 0.65m lateral X separation
+  const actorEntries = Object.entries(manifest.actors || {});
+  const movingClips = /^(walk_|run_|prop_carry_box)/;
+  for (let a = 0; a < actorEntries.length; a++) {
+    for (let b = a + 1; b < actorEntries.length; b++) {
+      const [idA, beatsA] = actorEntries[a];
+      const [idB, beatsB] = actorEntries[b];
+      for (const ba of beatsA) {
+        if (!movingClips.test(ba.action) || !ba.pos || !ba.toPos) continue;
+        for (const bb of beatsB) {
+          if (!movingClips.test(bb.action) || !bb.pos || !bb.toPos) continue;
+          if (Math.abs(ba.startFrame - bb.startFrame) <= 15) {
+            const dxStart = Math.abs(ba.pos[0] - bb.pos[0]);
+            const dxEnd = Math.abs(ba.toPos[0] - bb.toPos[0]);
+            const dxMid = Math.abs((ba.pos[0] + ba.toPos[0]) * 0.5 - (bb.pos[0] + bb.toPos[0]) * 0.5);
+            if (Math.min(dxStart, dxEnd, dxMid) < 0.65) {
+              out.push({
+                kind: 'TOTEM_STACKING',
+                key: `${idA}+${idB}@f${ba.startFrame}`,
+                f: ba.startFrame,
+                msg: `${idA} & ${idB} move in same lane (min |dx|=${Math.min(dxStart, dxEnd, dxMid).toFixed(2)}m < 0.65m). Separate laterally to avoid head-stacking.`,
+              });
+            }
+          }
+        }
       }
     }
   }
