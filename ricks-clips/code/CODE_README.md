@@ -1,49 +1,35 @@
-# Reference code — Three.js 0.187 + React 19.3 + @react-three/fiber 9.8 + Remotion 4.0.550 studio
-Tested: installs (`0` peer-dep hacks), type-checks cleanly across all stories, passes `npm run gates`, and renders on local RTX GPU.
+# Studio Engine Code — v3.0 (`Three.js 0.187` + `React 19.3` + `R3F 9.8` + `Remotion 4.0.550`)
 
-## Run it
-1. Install Node.js (LTS 20+/24+) from nodejs.org.
-2. Mac: double-click `render.command` (installs once, runs the checks, asks LIGHT: Lite / Full / Both, renders to `out/`).
-   Cross-platform: `npm install` → `npm run gates` → `npm run typecheck` → `node scripts/still_cloud.mjs --video 01_example --frame 60` (cloud still QA) → `node scripts/render_rtx.mjs --video 01_example` (local RTX GPU full-res MP4).
-   Lite vs Full look: pass `--look lite` or `--look full` to `scripts/render_rtx.mjs` / `scripts/still_cloud.mjs` (or set `REMOTION_LOOK=full`).
-3. Edit live: `npm run studio`.
-Cloud agents NEVER render final MP4s (`still_cloud.mjs` only). Final 1080x1920 @ 30fps rendering happens exclusively on local RTX GPU via `scripts/render_rtx.mjs` (`--gl=angle`).
+Tested: installs cleanly (`Node >= 20`), type-checks per story, passes `npm run gates`, and renders full-res `1080x1920 @ 30fps` on local NVIDIA RTX GPU.
 
-## Make your own video
-Copy `src/videos/01_example` to `src/videos/02_my_story`, then edit:
-timeline.ts (words + shots; generated from your voice with `src/engine/tools/timeline.py`), stage.ts (who stands where),
-takes.ts (camera), set.tsx (which sets/props), look.ts (story mood), sfx.ts (sound effects). Then run render.command and pick it.
-From a voiceover: see `../references/09_VOICEOVER_CAPTIONS_SFX.md` (transcribe → Roman Hindi if Hindi → timeline → sfx) and `../references/10_STABILITY.md`.
+## Run It
+1. Install **Node.js 20+** (LTS 20/24). Run `node scripts/preflight.mjs` to verify Node, FFmpeg, Python, and `node_modules`.
+2. Standard checks:
+   ```bash
+   node scripts/preflight.mjs
+   node scripts/run_story.mjs gates --video <story>
+   node scripts/run_story.mjs typecheck --video <story>
+   node scripts/still_cloud.mjs --video <story> --frame 60     # Cloud still QA only
+   node scripts/render_rtx.mjs --video <story> --crf 17 --look lite  # Local RTX MP4 only
+   ```
+3. Live editor: `npm run studio`.
+Cloud agents NEVER render final MP4s (`still_cloud.mjs` only). Final renders run exclusively on local RTX GPU via `scripts/render_rtx.mjs` (`--gl=angle`).
 
-| path | what |
+## Make a New v3.0 Story
+Copy `src/videos/_template/` to `src/videos/<id>/` and edit: `timeline.ts` (generated from voiceover via `timeline.py`), `cast.ts`, `stage.ts`, `takes.ts`, `set.tsx`, `look.ts`, `sfx.ts`.
+From a raw voiceover in root `voice_inbox/`: see `../references/09_VOICEOVER_CAPTIONS_SFX.md` (transcribe → Roman Hindi if Hindi → timeline → SFX) and `../references/06_CHECKS.md` (gates + stability + post-render checks).
+
+| Path | What |
 |---|---|
-| src/engine/chars/charparts.ts | 20 characters (LOOKS, SHAPES), body parts, faces, 16 expressions |
-| src/engine/chars/rig.tsx | character rig: poses, walk, grips (cart handle), carrying, gaze, mouth |
-| src/engine/kits/grocery/store.tsx | grocery interior + shop front + shopping cart + extras |
-| src/engine/kits/downtown/* | 1930s street block (28 shops), cars, parking meters, street clock |
-| src/engine/look/draw.ts | procedural textures (brick, tiles, wallpaper, signs, labels, coins, clock…) |
-| src/engine/look/look.ts, premium.ts, ink.ts, env.ts | Premium light + colour (Lite), `THREE.PCFShadowMap`, `ToneMappingMode.AGX` default, `HDRLoader` helper (`env.ts`) |
-| scripts/transcribe_gemini.mjs | Stage 3 Gemini transcription (`gemini-transcribe-1`) + frame-synced `words.json` + optional `-16 LUFS` WAV prep |
-| scripts/still_cloud.mjs, render_rtx.mjs, run_story.mjs | Stage 4 Cloud still QA (`--scale 0.5 --gl=swangle`), Stage 5 local RTX full-res render (`--gl=angle`), per-story gate/tsc runner |
-| src/engine/chars_full/* | Full light: sun-following ball face shading, brush line weight, wedge brows, black glasses (swapped in when REMOTION_LOOK=full) |
-| src/engine/render/Video.tsx | Render: lights, post chain (AO > bloom > ink > lens > tone > colour > grade > grain), captions |
-| src/engine/core/* | clock (shots/words → frames), staging (paths, cars, seats, auto-gaze) |
-| src/engine/camera/* | framing solver + continuous camera "takes" |
-| src/engine/check/* | logic checker, framing checker, hard gates |
-| src/engine/tools/* | timeline.py (voice words → timeline), sheet.py (contact sheets), align.py, sbs.py |
-| src/engine/tools/transcribe.py | user voiceover → levelled voice.wav (gain only) + Whisper word timings (words.json), optional script spelling fix |
-| src/engine/tools/roman_hindi.py | Hindi words → Roman Hindi captions (draft → review → apply), timings unchanged |
-| src/engine/tools/sfx_synth.py | builds the SFX library public/sfx/*.wav (or levels your own SFX files) |
-| src/engine/tools/final_check.py | rendered video: voice sync, length, flicker, shimmer, stutter, black frames, loudness (+ optional -14 LUFS master) |
-| src/engine/audio/* | sfx_api.ts (cue type + helpers), SfxTrack.tsx (plays the story's sfx.ts at 0.20-0.30) |
-| src/engine/check/check_stability.ts, check_av.ts | stability gates (CAMJUMP POP SNAP) + caption/SFX gates, run by gates.ts |
-| src/videos/<id>/sfx.ts | the story's sound-effect cues |
-
-Light tiers: see `../references/08_PREMIUM_LIGHT.md`.
-
-## Engine v3 additions (from the Lal Bihari "Mritak" video)
-- `src/engine/kits/india/` - Azamgarh (U.P.) set: bazaar row with the tehsil office, notice board, milestone, chai stall, Lal Bihari's house, field and hut, tehsil record-room interior (desk, files, ceiling fan), award hall. `indiaData.ts` = layout + solids, `azamgarh.tsx` = `<Azamgarh/>` (static) + `<IndiaProps fx f/>` (story props driven by `stage().fx`: stamps, files, money, rulebook, nameplate, letter, form, bier, poster, ballot, banner, counter, trophy, calendars).
-- Indian cast in `chars` and `chars_full`: `lalbihari`, `chacha`, `babu`, `patni`, `gramin1`-`gramin6`; new outfits `kurta` (optional `jacket` = Nehru jacket) and `saree`.
-- `render/Video.tsx`: `export const STORE_FX = false` in a story's `look.ts` turns off the grocery-store lamp glows and light shafts; a stage extra `'sepia'` tints the frame (flashbacks).
-- Sandbox tools in `src/engine/tools/`: `asr_sherpa.py` (transcription without huggingface.co), `align_phrases.py` (phrases -> word timings), `render_frames.py` (resumable two-worker JPEG render), `sfx_dump.ts` + `mix_sfx.py` (SFX at 30 % of the voice, voice untouched), `assemble.py` (frames + audio -> MP4).
-- `src/videos/02_mritak/` - the full worked example (Hindi voiceover, 22 beats, 16 takes, 36 SFX). Its voice file is not included: put a voice at `public/viraj/voice.wav` (or change `AUDIO` in `set.tsx`) before rendering it.
+| `src/engine/chars_rigged/` | **v3.0 Active Rig:** `<RiggedActor />`, `types.ts` (`pos`/`toPos`/`facingY`/`autoFaceMove`), `wardrobe.tsx` (skull-fitted hair domes + `<CustomGlbAddon />`), 16 clean emotions (`public/emotions/*.png`) |
+| `src/engine/world360/` | **v3.0 Active World:** `<WorldShell />`, `<SplineCamera />` (live `getActorPose` tracking + `roomBounds` clamp), `<Stations />` (`DeskStation`, `CounterStation`, `DiningStation`) |
+| `src/engine/look/` | Lighting & tone mapping (`ToneMappingMode.AGX`, `THREE.PCFShadowMap`, `HDRLoader`, `LOOK_DOF`, `STORE_FX`) |
+| `src/engine/render/Video.tsx` | Remotion compositor: lights, post chain, speaker-colored captions, bed ducking |
+| `src/engine/core/` | Clock (`clock.ts`: `W()`, `SHOT_START`, `SPEAKER_SPANS`, `isSpeaking()`), staging helpers |
+| `src/engine/audio/` | `sfx_api.ts` + `SfxTrack.tsx` (`0.30–0.85` normalized `-16 LUFS` SFX + `public/sfx/meme/`) |
+| `src/engine/check/` | Hard gates (`gates.ts`, `check_logic.ts`, `check_framing.ts`, `check_stability.ts`, `check_av.ts`, `check_rigged.ts`) |
+| `scripts/preflight.mjs` | Environment & dependency guard (`Node >= 20`, `ffmpeg`, `python3`, `node_modules`) |
+| `scripts/transcribe_gemini.mjs` | Stage 3 Gemini transcription (`gemini-transcribe-1`), WAV-synced `--prep-wav`, `0.15s` `ffprobe` guard, `--story <id>` shortcut |
+| `scripts/still_cloud.mjs`, `render_rtx.mjs`, `run_story.mjs` | Cloud still QA (`--scale 0.5 --gl=swangle`), Local RTX render (`--gl=angle`), per-story gate/tsc runner |
+| `src/engine/tools/` | `timeline.py` (`WORDS_REAL` alias + `[speak:...]` guard), `roman_hindi.py`, `sfx_synth.py`, `final_check.py`, `sheet.py` |
+| `src/engine/chars/`, `src/engine/kits/` | Legacy v1 engine kept read-only for backward compatibility with episodes `01_example`–`05_bank_contract` |

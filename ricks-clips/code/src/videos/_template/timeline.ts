@@ -1,9 +1,10 @@
-// TEMPLATE timeline demonstrating SPEAKER_SPANS + Cutaway beat. Generated for real stories by engine/tools/timeline.py.
+// TEMPLATE timeline demonstrating SPEAKER_SPANS + 3-act v3.0 structure.
+// Generated for real stories by src/engine/tools/timeline.py.
 export const FPS = 30;
 export const OLD_TOTAL = 180;
 export const WORDS: [string, number, number][] = [
   ['This', 0.2, 0.5], ['file', 0.5, 0.8], ['proves', 0.8, 1.15], ['it.', 1.15, 1.55],
-  ['Clerk', 1.65, 2.0], ['snaps', 2.0, 2.25], ['back,', 2.25, 2.48],
+  ['Staff', 1.65, 2.0], ['snaps', 2.0, 2.25], ['back,', 2.25, 2.48],
   ['Prove', 2.55, 2.88], ['it', 2.88, 3.15], ['right', 3.15, 3.52], ['now!', 3.52, 3.95],
   ['Fifteen', 4.15, 4.55], ['versus', 4.55, 5.05], ['sixteen.', 5.05, 5.65],
 ];
@@ -13,10 +14,10 @@ export const CAPS: [number, number][] = [
   [11, 12], [13, 13],
 ];
 export const SPEAKER_SPANS: {who: string; role?: 'protag' | 'antag' | 'other'; label?: string; startFrame: number; endFrame: number}[] = [
-  {who: 'official', role: 'antag', label: 'OFFICIAL', startFrame: 76, endFrame: 120},
+  {who: 'staff', role: 'antag', label: 'STAFF', startFrame: 76, endFrame: 120},
 ];
-export const SHOT_START: Record<string, number> = {intro: 0, quote: 75, cutaway: 120};
-export const SHOT_REAL: Record<string, number> = {intro: 0, quote: 2.5, cutaway: 4.0};
+export const SHOT_START: Record<string, number> = {intro: 0, quote: 75, ending: 120};
+export const SHOT_REAL: Record<string, number> = {intro: 0, quote: 2.5, ending: 4.0};
 export const WORDS_REAL = WORDS;
 export const END_REAL = 6.0;
 export const VOICE_END = 6.0;

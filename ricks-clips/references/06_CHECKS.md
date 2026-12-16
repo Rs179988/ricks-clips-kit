@@ -1,25 +1,44 @@
-# Checks — run with code, every frame, before every render
-Reference implementation: `code/src/engine/check/` (check_logic.ts, check_framing.ts, gates.ts).
+# Quality Police — Stability Rules, Hard Gates & Post-Render Checks
 
-## Logic (hard gates)
-- Person walking into / through another person, a car, a wall, a shelf, a table.
-- Hand inside a shelf; hand not on the cart handle it is pushing; cart through cart.
-- People, carts, cars not standing on the floor; baskets sinking into the floor.
+Single source of truth for **animation stability**, **pre-render code gates (`src/engine/check/`)**, and **post-render verification (`final_check.py`)**.
 
-## Framing (hard gates)
-- Subject's face/head cut by the frame edge.
-- Camera inside geometry (walls, cars, carts, under the floor) or < 0.5 m from a head in view.
-- Subject hidden for ≥ 5 frames, or a foreground person covering the subject.
-## Framing (warnings)
-- Subject off-centre, too small/too big, feet cut, no headroom, face under the caption, signs unreadable.
+## 1. Three Golden Animation Stability Rules (Prevent Glitches at Build Time)
+1. **Eased Motion Inside Takes, Instant Jumps Only on Cuts:** Never jump camera position, lens, or actor coordinates inside a continuous take (`smooth` / Catmull-Rom spline with `dur >= 0.3s`). If an actor relocates instantaneously, do it on a real cut or off-screen.
+2. **Always Cross-Fade Poses (`seqRigged()`):** Never switch `action` with a bare `if`/ternary — always use `seqRigged(frame, beats)` with `blendFrames` cross-fades.
+3. **Zero Coplanar Faces & ≥ 2 mm Surface Clearance:** Props resting on desks, counters, or floors must sit `>= 2 mm` above the supporting plane, and no two surfaces may share an exact plane (prevents z-fighting `SHIMMER`). Include every dynamic state in `CanvasTexture` cache keys.
 
-## Rule
-No render while a hard gate fails. A waiver only with a written reason you (the human) accepted.
-Measured example: version 2 of our first video had 7,906 framing errors on 1,511 frames; version 3 had 0.
+## 2. Pre-Render Hard Gates (`node scripts/run_story.mjs gates --video <story>`)
+All hard gates MUST pass (**`hard=0 waived=0 warnings=0`**) before rendering. Waivers require an explicit written reason accepted by the user.
 
-## Stability, captions, sound (hard gates, added in Ricks-clips)
-- Animation: CAMJUMP (camera pops inside a take), POP (a person teleports in view), SNAP (pose switch with no cross-fade) — `check_stability.ts`, see `10_STABILITY.md`.
-- Captions: CAPWORDS (a spoken word skipped, repeated or reordered), CAPLEN (> 3 words), CAPLANG (non-Latin letters: Hindi must be Roman Hindi), CAPTIME (timing) — `check_av.ts`, see `09_VOICEOVER_CAPTIONS_SFX.md`.
-- SFX: SFXVOL (outside 0.20–0.30), SFXFILE, SFXTIME, SFXSTACK — `check_av.ts`.
-- After the render: `tools/final_check.py` — SYNC, LENGTH, FLICKER, SHIMMER, STUTTER, BLACK must all pass.
+| Check Module | Hard Gates (FAIL) | What It Catches |
+|---|---|---|
+| `check_logic.ts` | Collision / grounding failures | Actors walking through walls/furniture/people, floating feet, sinking props |
+| `check_framing.ts` | Head cut, camera inside geometry, `< 0.5m` head clip, `>= 5` hidden frames | Bad framing, occluded subjects, camera clipping walls |
+| `check_stability.ts` | `CAMJUMP`, `POP`, `SNAP` | 1–2f camera pops inside a take, actor teleporting `> 0.3m` in 1 frame, unblended pose snaps |
+| `check_av.ts` | `CAPWORDS`, `CAPLEN` (`> 3` words), `CAPLANG` (non-Latin/Devanagari), `CAPTIME`, `SFXVOL` (**outside `0.30–0.85`**), `SFXFILE`, `SFXTIME`, `SFXSTACK`, `SFXLOW` (`< -18 dBFS`) | Word drift, illegal Devanagari captions, out-of-range SFX volume, missing/clipped audio |
+| `check_rigged.ts` *(v3.0)* | `TREADMILL_WALK`, `EMOTION_FLICKER`, `CAMERA_TARGET_MISS` | Walking clip (`loco_*`) with `< 0.05m` XZ displacement, rapid `< 12f` emotion flicker, or camera target drifting `> 1.5m` from active focused actor (reads optional `RIGGED_MANIFEST` from `@story/stage`) |
 
+### Mandatory Pre-Push Commands (Inside `ricks-clips/code/`)
+```bash
+node scripts/preflight.mjs
+node scripts/run_story.mjs gates --video <story>
+node scripts/run_story.mjs typecheck --video <story>
+```
+*(In cloud sandboxes running Node 18 where `tsx` lacks `Array.prototype.toReversed`, verify TypeScript with `npx tsc --noEmit -p src/videos/<story>/tsconfig.json` and run full `gates` on Local RTX Node 20+ before rendering.)*
+
+## 3. Cloud Still QA vs Local RTX Final Render & Post-Render Check
+- **Stage 4 Cloud Still QA (Optional lightweight check):**
+  ```bash
+  node scripts/still_cloud.mjs --video <story> --frame 60 --scale 0.5 --gl=swangle
+  ```
+- **Stage 5 Local RTX Render (Windows NVIDIA GPU ONLY):**
+  ```powershell
+  node scripts/render_rtx.mjs --video <story> --comp Video --crf 17 --look lite
+  ```
+  *(Passes `--gl=angle --concurrency=1`. If multi-worker flicker ever occurs, keep `--concurrency=1`.)*
+- **Post-Render Automated Audit:**
+  ```bash
+  python3 src/engine/tools/final_check.py out/<render>.mp4 public/<story>/voice.wav [--flash 3.2,7.9] [--master out/<story>_master.mp4]
+  ```
+  Hard FAILs: **SYNC** (`> 20 ms` voice drift), **LENGTH**, **FLICKER**, **SHIMMER** (`>= 6` localized blinks), **STUTTER**, **BLACK**. Pass intentional flash timestamps via `--flash`.
+- **Whole-Video Contact Sheet:** Run `src/engine/tools/sheet.py` (~every `0.5s`) before publishing.

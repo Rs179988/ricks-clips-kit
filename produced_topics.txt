@@ -1,0 +1,12 @@
+# Produced Episodes & Topics Registry (Stage 0 Duplicate Guard)
+# Format: <folder_id> | <short topic summary>
+# Every Stage 0 topic audit MUST check this file + src/videos/ before pitching candidates.
+
+01_example | Studio sample story (grocery cart / store demo)
+02_mritak | Lal Bihari "Mritak" — declared dead on paper in Azamgarh, UP (19-year battle)
+03_bees_rupaye | 20-rupee overcharge / consumer court justice story
+03_shatabdi | Shatabdi train / railway ticket bureaucracy story
+04_ek_biscuit | One missing biscuit — consumer court compensation case (ITC Sunfeast Marie)
+05_bank_contract | Dmitry Agarkov — rewrote bank credit-card fine print and won
+06_shed_restaurant | Oobah Butler — "The Shed at Dulwich" fake #1 TripAdvisor restaurant
+07_vip_lounge | China Eastern Airlines first-class ticket rescheduled 300+ times for free VIP lounge meals

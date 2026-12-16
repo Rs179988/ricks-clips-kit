@@ -1,62 +1,36 @@
-# `ricks-clips-kit` — Hybrid Cloud ↔ Local RTX Studio Contract (`AGENTS.md`)
+# `ricks-clips-kit` — Hybrid Cloud ↔ Local RTX Studio Contract (`AGENTS.md`, v3.0)
 
-Both **Cloud Neon** and **Local Antigravity** agents MUST follow this exact **Stage 0 → Stage 5** pipeline inside `C:\ricks-clips-kit`.
+Single operational contract for every **Cloud Agent** and **Local RTX Agent** working on this repository.
 
-## Verified Studio Stack (`ricks-clips/code`)
+## 1. Branch & Environment Preflight (Mandatory First Step)
+- **Dynamic Active Branch:** Never assume or hardcode a branch name. Always inspect the active branch with `git branch --show-current` and commit/push strictly to that active branch. Never touch, merge, or force-push other branches unless explicitly instructed.
+- **Environment Check (`Node >= 20`):** Run `node scripts/preflight.mjs` inside `ricks-clips/code/` before running gates or builds.
+- **Zero Secret Leaks:** Never print, echo, log, or commit any PAT, `GEMINI_API_KEY`, `.env`, or credentialed remote URL (`git remote -v` output must never be pasted in chat/logs).
 
+## 2. Verified Studio Stack (`ricks-clips/code`)
 - **Remotion:** `4.0.550` (`remotion`, `@remotion/cli`, `@remotion/three`, `@remotion/bundler`, `@remotion/renderer`)
 - **Three.js / R3F:** `three@0.187.0`, `@types/three@0.187.0`, `@react-three/fiber@9.8.2`, `@react-three/drei@10.7.9`, `@react-three/postprocessing@3.2.2`, `postprocessing@6.39.6`
 - **React / TypeScript:** `react@19.3.1`, `react-dom@19.3.1`, `typescript@7.0.2`
-- **Gemini Audio Transcription SDK & Model:** `@google/genai@3.9.0` wired to verified live model ID **`gemini-transcribe-1`** (`scripts/transcribe_gemini.mjs`, reading `GEMINI_API_KEY` from env only).
-- **Modern Rendering Defaults:** `ToneMappingMode.AGX` (`Video.tsx`), `THREE.PCFShadowMap` (replacing removed `PCFSoftShadowMap`), and `HDRLoader` (`src/engine/look/env.ts`, replacing deprecated `RGBELoader`).
+- **Audio Transcription:** `@google/genai@3.9.0` wired to `gemini-transcribe-1` (`scripts/transcribe_gemini.mjs`, reading `GEMINI_API_KEY` from env only).
+- **Rendering Defaults:** `ToneMappingMode.AGX` (`Video.tsx`), `THREE.PCFShadowMap`, and `HDRLoader` (`src/engine/look/env.ts`).
 
----
+## 3. Mandatory 6-Stage Hybrid Workflow (`Stage 0 → Stage 5`)
 
-## Mandatory 6-Stage Hybrid Workflow (`Stage 0 → Stage 5`)
+| Stage | Owner | Single Source of Truth | Stop Gate / Output |
+|---|---|---|---|
+| **Stage 0 — Topic Audit** | Cloud Agent | `ricks-clips/references/00_topic_research_audit.md` + root `produced_topics.txt` | Pitch 3 audited candidates (`>= 42/50`) + 1 rejected cliché → **STOP** for user approval. |
+| **Stage 1 — Script + Beat Sheet** | Cloud Agent | `ricks-clips/references/02_STORY_FORMULA.md` | Output ready-to-record VO script + 3–6s Director Beat Sheet → **STOP**. Never auto-generate TTS. |
+| **Stage 2 — Manual VO Drop** | User | `voice_inbox/README.md` (`voice-cleanup/SKILL.md` only if asked) | User drops raw VO in `voice_inbox/` and pushes to active branch. Voice = untouched master clock. |
+| **Stage 3 — Transcription & Timeline** | Cloud / Local Agent | `ricks-clips/references/09_VOICEOVER_CAPTIONS_SFX.md` | Run `transcribe_gemini.mjs --story <id>` → `roman_hindi.py` (if Hindi) → `timeline.py` → `timeline.ts`. |
+| **Stage 4 — v3.0 3D Scene Build & QA** | Cloud Agent | `ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md` + `06_CHECKS.md` | Copy `src/videos/_template/`, build v3.0 scene, pass `gates` + `typecheck` + optional still QA, push to active branch → **STOP**. |
+| **Stage 5 — Local RTX MP4 Render** | Local RTX Agent | `ricks-clips/references/06_CHECKS.md` | Pull active branch, verify `preflight.mjs` + `gates`, render `1080x1920 @ 30fps` via `render_rtx.mjs --gl=angle`, run `final_check.py`. |
 
-### Stage 0 — Anti-Cliché Topic Research & Viral Audit Gate (`STOP GATE`)
-- **Owner:** Cloud Neon / Strategist (before any scripting).
-- Follow `ricks-clips/references/00_topic_research_audit.md` verbatim.
-- Enforce Hard Ban List (no milked clichés like Titanic/Bermuda/Einstein/Chernobyl/Lal Bihari duplicate; no cognitive overload — max 1–2 characters, 1 conflict).
-- Score every candidate on the 5-Axis Viral & Retention Scorecard (**pass >= 42/50**).
-- Pitch **3 audited candidates + 1 intentionally rejected cliché**, then **STOP** and wait for user approval before Stage 1.
-
-### Stage 1 — Script Only (`STOP GATE` — Cloud Neon)
-- Generate the episode script following `ricks-clips/references/02_STORY_FORMULA.md` (and `docs/Ricks_Clips_Prompt.docx` when Hinglish voiceover is requested).
-- Save/present the ready-to-record script and **STOP**.
-- **STRICT RULE:** NEVER fabricate, synthesize, or auto-generate voiceover audio (`kokoro`, TTS, etc.) for production episodes unless explicitly instructed otherwise.
-
-### Stage 2 — Manual Voiceover + Optional Cleanup (`User → GitHub`)
-- Wait for the user to manually record/provide the voiceover and push it (or upload it).
-- **Master Audio Rule:** Never trim pauses, speed-shift, or denoise a provided voiceover unless the user explicitly asks to run [`voice-cleanup/SKILL.md`](voice-cleanup/SKILL.md).
-
-### Stage 3 — Gemini Transcription & Exact Timestamp Alignment (`Cloud Neon / Local`)
-- Run `npm run transcribe` (`ricks-clips/code/scripts/transcribe_gemini.mjs`) powered by live verified model **`gemini-transcribe-1`** (`GEMINI_API_KEY` from environment):
+## 4. Non-Negotiable Operational Rules
+- **Cloud NEVER renders full-res MP4s:** Cloud agents run code, `gates`, `typecheck`, and lightweight still QA (`scripts/still_cloud.mjs --scale 0.5 --gl=swangle`) only. Final MP4 rendering runs exclusively on Local RTX GPU (`scripts/render_rtx.mjs --video <story> --comp Video --crf 17 --look lite`).
+- **Per-Story Commands (`ricks-clips/code/`):**
   ```bash
-  cd ricks-clips/code
-  node scripts/transcribe_gemini.mjs --input <audio_path> --prep-wav public/<story>/voice.wav --out src/videos/<story>/source/words.json [--script src/videos/<story>/source/script.txt] [--lang en-US|hi-IN]
-  ```
-- For Hindi audio (`needsRoman: true`), run `python3 src/engine/tools/roman_hindi.py draft|apply`, then `python3 src/engine/tools/timeline.py` to generate `timeline.ts` synced 1:1 to Remotion frames (`30 fps`).
-
-### Stage 4 — Scene Build, Gates & Lightweight Still QA (`STOP GATE` — Cloud Neon)
-- Follow [`ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md`](ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md) — build scenes under `ricks-clips/code/src/videos/<story>/` from `_template/`:
-  - **Custom Cast (`cast.ts`):** Register story-specific 3D matte-vinyl characters via `registerStoryCast(...)` (never copy `02_mritak`'s cast; zero white balls, zero stick limbs, zero ink outlines).
-  - **Fresh Diorama Per Story (`set.tsx`):** Build a script-matched `6m × 6m` modular tabletop diorama using `<DioramaPlinth />`, custom props, and `<EvidenceSlam3D />` (`NOIR = true`, `STORE_FX = false` in `look.ts`). Blindly importing `<Azamgarh />` or generic courtrooms is **BANNED**.
-  - **SFX (`sfx.ts`):** Normalized `-16 LUFS` library (`0.30–0.85` allowed: Foley `0.35–0.55`, impacts/meme stings `0.60–0.85`), custom memes in `public/sfx/meme/` (`'meme/<name>'`).
-- Run mandatory checks inside `ricks-clips/code/`:
-  ```bash
+  node scripts/preflight.mjs
   node scripts/run_story.mjs gates --video <story>      # MUST pass: hard=0 waived=0 warnings=0
   node scripts/run_story.mjs typecheck --video <story>  # MUST exit 0
-  node scripts/still_cloud.mjs --video <story> --frame 60
   ```
-- **STRICT RULE:** Cloud Neon MUST NEVER render final full-res `.mp4` videos. Commit & push scenes/assets/timelines to `origin/main` and **STOP**.
-
-### Stage 5 — Final Full-Res MP4 Render (`Local Antigravity RTX GPU ONLY`)
-- Pull latest `origin/main` locally on Windows, ensure `npm install`, verify gates, and render `1080x1920 @ 30fps` on local NVIDIA RTX hardware (`--gl=angle`):
-  ```powershell
-  cd C:\ricks-clips-kit\ricks-clips\code
-  git pull origin main
-  npm.cmd install
-  node scripts/render_rtx.mjs --video <story> --comp Video --crf 17 --look lite
-  ```
-- Never commit rendered `.mp4` or `.png` artifacts inside `ricks-clips/code/` (`.gitignore` excludes `out/`, `*.mp4`, `*.png`, `*.tmp`, `.env`).
+- **Repo Hygiene:** Never commit rendered `.mp4`, temp `.png`, `.env`, or secrets (`.gitignore` excludes `out/`, `*.mp4`, `*.png`, `*.tmp`, `.env`; only whitelisted `public/emotions/*.png` are tracked). Update `produced_topics.txt` whenever a new episode folder is added.
