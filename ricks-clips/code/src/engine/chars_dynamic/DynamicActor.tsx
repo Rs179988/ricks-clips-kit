@@ -499,20 +499,32 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
               </group>
             ) : null}
 
-            {/* Glasses / Cool Black Sunglasses */}
+            {/* Glasses (Crisp solid 4-bar frames — zero diagonal wireframe X!) & Cool Black Sunglasses */}
             {glasses === 'black_frames' ? (
               <group position={[0, 0.245, 0.295]}>
-                <mesh position={[-0.08, 0, 0]}>
-                  <boxGeometry args={[0.11, 0.075, 0.015]} />
-                  <meshStandardMaterial color="#18181b" wireframe />
-                </mesh>
-                <mesh position={[0.08, 0, 0]}>
-                  <boxGeometry args={[0.11, 0.075, 0.015]} />
-                  <meshStandardMaterial color="#18181b" wireframe />
-                </mesh>
-                <mesh position={[0, 0.01, 0]}>
-                  <boxGeometry args={[0.05, 0.016, 0.015]} />
-                  <meshStandardMaterial color="#18181b" />
+                {[-0.082, 0.082].map((lx, i) => (
+                  <group key={i} position={[lx, 0, 0]}>
+                    <mesh position={[0, 0.036, 0]}>
+                      <boxGeometry args={[0.115, 0.014, 0.015]} />
+                      <meshStandardMaterial color="#18181b" roughness={0.3} />
+                    </mesh>
+                    <mesh position={[0, -0.036, 0]}>
+                      <boxGeometry args={[0.115, 0.014, 0.015]} />
+                      <meshStandardMaterial color="#18181b" roughness={0.3} />
+                    </mesh>
+                    <mesh position={[-0.052, 0, 0]}>
+                      <boxGeometry args={[0.014, 0.082, 0.015]} />
+                      <meshStandardMaterial color="#18181b" roughness={0.3} />
+                    </mesh>
+                    <mesh position={[0.052, 0, 0]}>
+                      <boxGeometry args={[0.014, 0.082, 0.015]} />
+                      <meshStandardMaterial color="#18181b" roughness={0.3} />
+                    </mesh>
+                  </group>
+                ))}
+                <mesh position={[0, 0.008, 0]}>
+                  <boxGeometry args={[0.055, 0.014, 0.015]} />
+                  <meshStandardMaterial color="#18181b" roughness={0.3} />
                 </mesh>
               </group>
             ) : null}

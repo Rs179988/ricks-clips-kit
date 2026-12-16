@@ -242,7 +242,7 @@ export const SetBefore: React.FC<P> = ({ f }) => {
 
       {activeSet === 'florida_home' || activeSet === 'florida_finale' ? (
         <group>
-          <FloridaHomeSet showForeclosure={false} />
+          <FloridaHomeSet showForeclosure={false} hideTopSign />
           {/* Shot 04: Crisp White/Red Tilted "PAID IN CASH ✓" Stamp Badge! */}
           {activeSet === 'florida_home' && f >= F_SHOT04_HOUSE + 16 ? (
             <StampBadge3D
@@ -308,6 +308,7 @@ export const SetBefore: React.FC<P> = ({ f }) => {
             subtitle={activeSet === 'courtroom_seizure' ? 'WRIT OF EXECUTION' : 'PAY WARREN $2,534'}
             bgColor={activeSet === 'courtroom_seizure' ? '#450a0a' : '#0f291e'}
             accentColor={activeSet === 'courtroom_seizure' ? '#fbbf24' : '#34d399'}
+            hideWallSign
           />
           {/* Shot 07: Crisp Cream LegalPaper3D "COURT ORDER / Pay Legal Fees / $2,534" with Scales Icon! */}
           {activeSet === 'courtroom' && f >= F_SHOT07_COURT + 22 ? (

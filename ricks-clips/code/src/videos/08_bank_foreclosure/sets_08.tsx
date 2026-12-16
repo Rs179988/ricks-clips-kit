@@ -340,16 +340,17 @@ export const FloridaHomeSet: React.FC<{
         </group>
       ))}
 
-      {/* Clean Lawn Status Board (mounted high & clear above roof/porch — never overlaps Warren's head!) */}
-      <SignBoard
-        position={[0, 3.15, -2.4]}
-        width={1.68}
-        height={0.72}
-        title={showForeclosure ? 'FORECLOSURE NOTICE' : 'FLORIDA • 2011'}
-        subtitle={showForeclosure ? 'BANK SEIZURE!' : '100% CASH • $0 LOAN'}
-        bgColor={showForeclosure ? '#450a0a' : '#0f291e'}
-        accentColor={showForeclosure ? '#f87171' : '#34d399'}
-      />
+      {!hideTopSign ? (
+        <SignBoard
+          position={[0, 3.15, -2.4]}
+          width={1.68}
+          height={0.72}
+          title={showForeclosure ? 'FORECLOSURE NOTICE' : 'FLORIDA • 2011'}
+          subtitle={showForeclosure ? 'BANK SEIZURE!' : '100% CASH • $0 LOAN'}
+          bgColor={showForeclosure ? '#450a0a' : '#0f291e'}
+          accentColor={showForeclosure ? '#f87171' : '#34d399'}
+        />
+      ) : null}
     </group>
   );
 };
@@ -497,15 +498,17 @@ export const CourtroomSet: React.FC<{
       </group>
     </group>
 
-    <SignBoard
-      position={[0, 2.55, -3.55]}
-      width={1.68}
-      height={0.8}
-      title={title}
-      subtitle={subtitle}
-      bgColor={bgColor}
-      accentColor={accentColor}
-    />
+    {!hideWallSign ? (
+      <SignBoard
+        position={[0, 2.55, -3.55]}
+        width={1.68}
+        height={0.8}
+        title={title}
+        subtitle={subtitle}
+        bgColor={bgColor}
+        accentColor={accentColor}
+      />
+    ) : null}
 
     {showCalendarMonth ? (
       <SignBoard
