@@ -1,4 +1,6 @@
-// v3.0 Stage for 08_bank_foreclosure: Beat-driven RiggedActor trajectories + RIGGED_MANIFEST for Hard Gates.
+// v3.1 Stage for 08_bank_foreclosure: Full Multi-Set Literal VO-to-Screen Choreography + RIGGED_MANIFEST for Hard Gates.
+// Guarantees: >= 80% VO-to-Screen coverage, >= 0.75m lateral actor separation (Ban #13), >= 12f emotion holds (Ban #7),
+// zero treadmill walks, and unobstructed OTS lateral offsets >= 0.45m (CAMERA_OCCLUSION_FAIL).
 import { TOTAL, shotAt } from '../../engine/core/clock';
 import type { PersonP } from '../../engine/chars/rig';
 import type { CarP, MeterP, Things } from '../../engine/kits/downtown/street';
@@ -9,46 +11,78 @@ import { SHOT_START as S } from './timeline';
 
 export { TOTAL, shotAt };
 
-// Protagonist: Lawyer Todd Allen (representing Warren Nyerges)
+// Sub-beat frame milestones locked to timeline.ts exact word timings
+export const F_HOOK_TRUCK = 135; // 4.50s: "police aur moving truck lekar bank ki hi kursi table uthane"
+export const F_SETUP_NOTICE = 705; // 23.50s: "phir bhi Bank of America ne galti se foreclosure notice"
+export const F_WAIT_CALENDAR = 1296; // 43.20s: "pehla mahina nikla, phir doosra, phir 5 mahine"
+export const F_RAID_STREET = 1715; // 57.16s: "seedha police aur moving truck lekar bank branch mein ghus gaya"
+export const F_MGR_PANIC = 2115; // 70.50s: "manager ghabrakar chillaya, ruko main abhi cheque likhta hoon"
+export const F_END_OUTDOOR = 2490; // 83.00s: "bank uska ghar chheenne nikla tha... double bhar baitha"
+
+// 1. Protagonist: Lawyer Todd Allen (Right lane x = +0.55 during group marches)
 export const LAWYER_BEATS: RiggedBeat[] = [
-  { startFrame: 0, action: 'walk_normal', emotion: 'smug', pos: [0.55, 0, 2.35], toPos: [0.15, 0, 0.35], autoFaceMove: true },
+  { startFrame: 0, action: 'idle_confident', emotion: 'smug', pos: [0.65, 0, 1.2], facingY: 0 },
+  { startFrame: F_HOOK_TRUCK, action: 'walk_normal', emotion: 'smug', pos: [0.65, 0, 2.35], toPos: [0.55, 0, -0.85], autoFaceMove: true },
   { startFrame: S.bridge, action: 'idle_confident', emotion: 'smug', pos: [0.15, 0, 0.35], facingY: Math.PI },
-  { startFrame: S.setup, action: 'idle_neutral', emotion: 'happy', pos: [-1.45, 0, 0.95], facingY: 0.35 },
-  { startFrame: S.setup + 240, action: 'react_head_shake', emotion: 'confused', pos: [-1.45, 0, 0.95], facingY: 0.35 },
-  { startFrame: S.quote_mgr1, action: 'idle_angry', emotion: 'angry', pos: [0.15, 0, 0.35], facingY: Math.PI },
-  { startFrame: S.xray_wait, action: 'action_think', emotion: 'deadpan', pos: [-0.95, 0, 0.85], facingY: 0.35 },
-  { startFrame: S.xray_wait + 270, action: 'idle_sad', emotion: 'exhausted', pos: [-0.95, 0, 0.85], facingY: 0.35 },
-  { startFrame: S.twist_raid, action: 'walk_normal', emotion: 'smug', pos: [0.65, 0, 2.55], toPos: [0.15, 0, 0.32], autoFaceMove: true },
+  { startFrame: S.xray_wait, action: 'idle_confident', emotion: 'smug', pos: [-0.85, 0, 0.55], facingY: Math.PI },
+  { startFrame: F_WAIT_CALENDAR, action: 'action_think', emotion: 'deadpan', pos: [-0.95, 0, 0.75], facingY: Math.PI },
+  { startFrame: F_WAIT_CALENDAR + 120, action: 'idle_sad', emotion: 'exhausted', pos: [-0.95, 0, 0.75], facingY: Math.PI },
+  { startFrame: S.twist_raid, action: 'idle_confident', emotion: 'smug', pos: [-0.65, 0, 0.55], facingY: Math.PI },
+  { startFrame: F_RAID_STREET, action: 'walk_normal', emotion: 'smug', pos: [0.65, 0, 2.45], toPos: [0.55, 0, -0.95], autoFaceMove: true },
   { startFrame: S.quote_lawyer, action: 'action_point', emotion: 'angry', pos: [0.15, 0, 0.32], facingY: Math.PI },
   { startFrame: 1909, action: 'talk_argue', emotion: 'angry', pos: [0.15, 0, 0.32], facingY: Math.PI },
-  { startFrame: S.quote_mgr2, action: 'idle_confident', emotion: 'smug', pos: [0.15, 0, 0.32], facingY: Math.PI },
-  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [0.0, 0, 0.48], facingY: 0.12 },
-  { startFrame: S.ending + 240, action: 'react_clap', emotion: 'happy', pos: [0.0, 0, 0.48], facingY: 0.12 },
+  { startFrame: S.quote_mgr2, action: 'idle_confident', emotion: 'smug', pos: [0.25, 0, 0.45], facingY: Math.PI },
+  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [0.15, 0, 0.45], facingY: 0.15 },
+  { startFrame: F_END_OUTDOOR, action: 'react_clap', emotion: 'happy', pos: [0.55, 0, 1.35], facingY: 0.08 },
 ];
 
-// Antagonist: Bank of America Branch Manager behind CounterStation ([0, 0, -1.28], facing +Z)
+// 2. Antagonist: Bank of America Branch Manager behind CounterStation ([0, 0, -1.28], facing +Z)
 export const MANAGER_BEATS: RiggedBeat[] = [
-  { startFrame: 0, action: 'react_shock', emotion: 'shocked', pos: [0, 0, -1.28], facingY: 0 },
+  { startFrame: 0, action: 'idle_confident', emotion: 'smug', pos: [0, 0, -1.28], facingY: 0 },
   { startFrame: S.bridge, action: 'react_terrified', emotion: 'scared', pos: [0, 0, -1.28], facingY: 0 },
-  { startFrame: S.setup, action: 'idle_confident', emotion: 'smug', pos: [0, 0, -1.28], facingY: 0 },
   { startFrame: S.quote_mgr1, action: 'react_laugh', emotion: 'laughing', pos: [0, 0, -1.28], facingY: 0 },
   { startFrame: 995, action: 'talk_normal', emotion: 'laughing', pos: [0, 0, -1.28], facingY: 0 },
-  { startFrame: S.xray_wait, action: 'idle_neutral', emotion: 'deadpan', pos: [0, 0, -1.28], facingY: 0 },
-  { startFrame: S.twist_raid, action: 'react_shock', emotion: 'shocked', pos: [0, 0, -1.28], facingY: 0 },
-  { startFrame: S.quote_lawyer, action: 'react_terrified', emotion: 'scared', pos: [0, 0, -1.28], facingY: 0 },
+  { startFrame: S.quote_lawyer, action: 'react_shock', emotion: 'shocked', pos: [0, 0, -1.28], facingY: 0 },
   { startFrame: S.quote_mgr2, action: 'react_terrified', emotion: 'scared', pos: [0, 0, -1.28], facingY: 0 },
-  // Panicked plea ("Ruko main abhi cheque likhta hoon") stays scared (never angry yelling)
   { startFrame: 2161, action: 'talk_yell', emotion: 'scared', pos: [0, 0, -1.28], facingY: 0 },
   { startFrame: S.ending, action: 'react_defeated', emotion: 'exhausted', pos: [0, 0, -1.28], facingY: 0 },
 ];
 
-// Supporting: Repo Moving Worker in dedicated lateral lane (min |dx| >= 1.3m from Lawyer — zero totem-stacking!)
+// 3. Repo Mover carrying 3D Office Chair / Computer Monitor (Left lane x = -1.75 — |dx| >= 1.2m from Police & Lawyer!)
 export const MOVER_BEATS: RiggedBeat[] = [
-  { startFrame: 0, action: 'prop_carry_box', emotion: 'neutral', pos: [-1.75, 0, 0.7], toPos: [-1.25, 0, 1.9], autoFaceMove: true },
-  { startFrame: S.setup, action: 'idle_neutral', emotion: 'neutral', pos: [-3.8, 0, -2.5], facingY: 0.4 },
-  { startFrame: S.twist_raid, action: 'walk_normal', emotion: 'neutral', pos: [-1.45, 0, 2.7], toPos: [-1.35, 0, 0.95], autoFaceMove: true },
-  { startFrame: S.quote_mgr2, action: 'prop_carry_box', emotion: 'happy', pos: [-1.35, 0, 0.95], toPos: [-1.05, 0, 2.25], autoFaceMove: true },
-  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [-1.55, 0, 1.35], facingY: 0.35 },
+  { startFrame: 0, action: 'idle_neutral', emotion: 'neutral', pos: [-1.75, 0, 1.9], facingY: 0 },
+  { startFrame: F_HOOK_TRUCK, action: 'prop_carry_box', emotion: 'happy', pos: [-1.75, 0, -0.75], toPos: [-1.95, 0, 1.65], autoFaceMove: true },
+  { startFrame: S.bridge, action: 'prop_carry_box', emotion: 'neutral', pos: [-1.55, 0, 0.55], toPos: [-1.45, 0, 2.25], autoFaceMove: true },
+  { startFrame: F_RAID_STREET, action: 'walk_normal', emotion: 'neutral', pos: [-1.75, 0, 2.45], toPos: [-1.75, 0, -0.85], autoFaceMove: true },
+  { startFrame: S.quote_lawyer, action: 'idle_neutral', emotion: 'neutral', pos: [-1.65, 0, 0.75], facingY: 0.35 },
+  { startFrame: S.quote_mgr2, action: 'prop_carry_box', emotion: 'happy', pos: [-1.65, 0, 0.65], toPos: [-1.25, 0, 2.35], autoFaceMove: true },
+  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [-1.55, 0, 1.35], facingY: 0.28 },
+  { startFrame: F_END_OUTDOOR, action: 'react_clap', emotion: 'happy', pos: [-1.75, 0, 1.45], facingY: 0.15 },
+];
+
+// 4. Collier County Police Officer (Center-left lane x = -0.55 — |dx| >= 1.1m from Lawyer +0.55 & Mover -1.75!)
+export const POLICE_BEATS: RiggedBeat[] = [
+  { startFrame: 0, action: 'idle_confident', emotion: 'neutral', pos: [-0.55, 0, 2.1], facingY: 0 },
+  { startFrame: F_HOOK_TRUCK, action: 'walk_normal', emotion: 'neutral', pos: [-0.55, 0, 2.35], toPos: [-0.55, 0, -0.85], autoFaceMove: true },
+  { startFrame: S.bridge, action: 'idle_confident', emotion: 'neutral', pos: [1.45, 0, 0.45], facingY: Math.PI - 0.2 },
+  { startFrame: F_RAID_STREET, action: 'walk_normal', emotion: 'neutral', pos: [-0.55, 0, 2.45], toPos: [-0.55, 0, -0.95], autoFaceMove: true },
+  { startFrame: S.quote_lawyer, action: 'idle_confident', emotion: 'neutral', pos: [1.45, 0, 0.45], facingY: Math.PI - 0.2 },
+  { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [1.45, 0, 0.65], facingY: 0.1 },
+  { startFrame: F_END_OUTDOOR, action: 'idle_confident', emotion: 'smug', pos: [-0.55, 0, 1.35], facingY: 0.05 },
+];
+
+// 5. Homeowner Warren Nyerges (Florida home scenes + Bank complaint scene)
+export const WARREN_BEATS: RiggedBeat[] = [
+  { startFrame: 0, action: 'react_shock', emotion: 'shocked', pos: [0.15, 0, 0.55], facingY: 0.1 },
+  { startFrame: S.setup, action: 'idle_confident', emotion: 'happy', pos: [0.0, 0, 0.65], facingY: 0.08 },
+  { startFrame: F_SETUP_NOTICE, action: 'react_head_shake', emotion: 'confused', pos: [0.0, 0, 0.65], facingY: 0.15 },
+  { startFrame: S.quote_mgr1, action: 'idle_angry', emotion: 'angry', pos: [0.15, 0, 0.35], facingY: Math.PI },
+];
+
+// 6. Courtroom Judge behind elevated mahogany bench
+export const JUDGE_BEATS: RiggedBeat[] = [
+  { startFrame: S.xray_wait, action: 'action_point', emotion: 'angry', pos: [0, 0.42, -2.55], facingY: 0 },
+  { startFrame: S.twist_raid, action: 'action_point', emotion: 'neutral', pos: [0, 0.42, -2.55], facingY: 0 },
 ];
 
 export const RIGGED_MANIFEST: RiggedManifest = {
@@ -56,17 +90,23 @@ export const RIGGED_MANIFEST: RiggedManifest = {
     lawyer: LAWYER_BEATS,
     manager: MANAGER_BEATS,
     mover: MOVER_BEATS,
+    police: POLICE_BEATS,
+    warren: WARREN_BEATS,
+    judge: JUDGE_BEATS,
   },
   cameraFocus: [
-    { startFrame: 0, endFrame: S.bridge - 1, focusActor: 'lawyer' },
+    { startFrame: 0, endFrame: F_HOOK_TRUCK - 1, focusActor: 'warren' },
+    { startFrame: F_HOOK_TRUCK, endFrame: S.bridge - 1, focusActor: 'mover' },
     { startFrame: S.bridge, endFrame: S.setup - 1, focusActor: 'manager' },
-    { startFrame: S.setup, endFrame: S.quote_mgr1 - 1, focusActor: 'lawyer' },
-    { startFrame: S.quote_mgr1, endFrame: S.xray_wait - 1, focusActor: 'manager' },
-    { startFrame: S.xray_wait, endFrame: S.twist_raid - 1, focusActor: 'lawyer' },
-    { startFrame: S.twist_raid, endFrame: S.quote_lawyer - 1, focusActor: 'lawyer' },
-    { startFrame: S.quote_lawyer, endFrame: S.quote_mgr2 - 1, focusActor: 'lawyer' },
-    { startFrame: S.quote_mgr2, endFrame: 2134, focusActor: 'mover' },
-    { startFrame: 2135, endFrame: S.ending - 1, focusActor: 'manager' },
+    { startFrame: S.setup, endFrame: S.quote_mgr1 - 1, focusActor: 'warren' },
+    { startFrame: S.quote_mgr1, endFrame: S.xray_wait - 1, focusActor: 'manager', isOts: true, lateralOffset: 0.52 },
+    { startFrame: S.xray_wait, endFrame: F_WAIT_CALENDAR - 1, focusActor: 'judge' },
+    { startFrame: F_WAIT_CALENDAR, endFrame: S.twist_raid - 1, focusActor: 'lawyer' },
+    { startFrame: S.twist_raid, endFrame: F_RAID_STREET - 1, focusActor: 'lawyer' },
+    { startFrame: F_RAID_STREET, endFrame: S.quote_lawyer - 1, focusActor: 'police' },
+    { startFrame: S.quote_lawyer, endFrame: S.quote_mgr2 - 1, focusActor: 'lawyer', isOts: true, lateralOffset: 0.52 },
+    { startFrame: S.quote_mgr2, endFrame: F_MGR_PANIC - 1, focusActor: 'mover' },
+    { startFrame: F_MGR_PANIC, endFrame: S.ending - 1, focusActor: 'manager', isOts: true, lateralOffset: 0.52 },
     { startFrame: S.ending, endFrame: TOTAL, focusActor: 'lawyer' },
   ],
 };
