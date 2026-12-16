@@ -153,8 +153,8 @@ export const CityHallStageSet: React.FC<{ showZeroStamp?: boolean }> = ({ showZe
           title1="ATTENDANCE"
           title2="6 YEARS: 0%"
           highlight="0 DAYS"
-          variant="foreclosure"
-          scale={0.68}
+          variant="court"
+          scale={0.58}
         />
         <StampBadge3D
           position={[0.58, 2.08, 0.15]}
