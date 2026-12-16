@@ -180,29 +180,29 @@ export const MacroDeskSet: React.FC = () => (
       <meshStandardMaterial color="#78350f" roughness={0.7} />
     </mesh>
     <StampBadge3D
-      position={[-0.95, 1.18, -0.35]}
+      position={[-0.55, 1.25, -0.35]}
       rotation={[-0.1, 0.12, -0.08]}
       line1="NO FAKE ID"
       line2="NO HACK"
       borderColor="#64748b"
       textColor="#334155"
-      scale={0.75}
+      scale={0.62}
     />
     <LegalPaper3D
-      position={[0.72, 1.38, -0.25]}
+      position={[0.42, 1.38, -0.25]}
       rotation={[-0.08, -0.14, 0.04]}
       title1="OFFICIAL FILE"
       title2="SUPERVISOR"
       highlight="CONFUSION"
       variant="court"
-      scale={0.95}
+      scale={0.72}
     />
     <StampBadge3D
-      position={[0.72, 0.96, 0.08]}
+      position={[0.42, 0.96, 0.08]}
       rotation={[-0.25, -0.1, 0.06]}
       line1="FILE"
       line2="CONFUSION"
-      scale={0.54}
+      scale={0.52}
     />
   </group>
 );
