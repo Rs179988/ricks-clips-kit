@@ -121,9 +121,25 @@ export type Stage = {
   extra: string[];
   cars: CarP[];
   meters: MeterP[];
-  props: Things;
+  things: Things;
+  clock: number;
+  nStoryCars: number;
+  shotName: string;
+  shotLf: number;
 };
 
-export function stage(_f: number): Stage {
-  return { people: [], carts: [], extra: [], cars: [], meters: [], props: {} };
+export function stage(f: number): Stage {
+  const s = shotAt(f);
+  return {
+    people: [],
+    carts: [],
+    extra: [],
+    cars: [],
+    meters: [],
+    things: {},
+    clock: 11 + f / 30 / 120,
+    nStoryCars: 0,
+    shotName: s.name,
+    shotLf: s.lf,
+  };
 }

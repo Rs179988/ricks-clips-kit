@@ -2,7 +2,7 @@
 // 100% Real Three.js 3D Worlds, Animated RiggedActors, Bone-Socketed Props & 3D Macro Cutaways (ZERO static PNGs!).
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import type { Tod } from '../../engine/core/look';
+import type { Tod } from '../../engine/look/look';
 import {
   RiggedActor,
   seqRigged,
