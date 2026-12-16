@@ -124,6 +124,6 @@ export type Stage = {
   props: Things;
 };
 
-export function stageAt(_f: number): Stage {
+export function stage(_f: number): Stage {
   return { people: [], carts: [], extra: [], cars: [], meters: [], props: {} };
 }
