@@ -1,0 +1,37 @@
+// v3.0 SFX for 08_bank_foreclosure: 1 cue per VISIBLE event, volume 0.30-0.85 (Foley 0.35-0.55, impacts/memes 0.60-0.85).
+import { type Sfx, cue, cameraSfx, WHOOSH_LEAD } from '../../engine/audio/sfx_api';
+import { SHOT_REAL as R } from './timeline';
+
+export const SFX: Sfx[] = [
+  ...cameraSfx(),
+  cue(0.45, 'whoosh', 'Opening crane orbit onto lawyer walking into bank', 0.45),
+  cue(4.52, 'car_horn', 'Moving truck & police arrival cue on "police aur moving truck"', 0.55),
+  cue(7.28, 'thud', 'Mover lifts bank box off desk on "kursi table"', 0.52),
+  cue(R.bridge - WHOOSH_LEAD, 'whoosh_soft', 'Cut to panicked manager behind counter', 0.42),
+  cue(11.56, 'dramatic_hit', 'Manager freezes in shock on "manager chaahkar bhi"', 0.68),
+  cue(R.setup - WHOOSH_LEAD, 'whoosh_soft', 'Transition to 2011 Florida setup beat', 0.40),
+  cue(19.72, 'cash', 'Warren buys house 100% cash on "cash"', 0.54),
+  cue(24.24, 'paper_snap', 'Bank of America foreclosure notice appears', 0.48),
+  cue(27.00, 'stamp_slam', 'Foreclosure notice stamps onto desk on "foreclosure"', 0.70),
+  cue(R.quote_mgr1 - WHOOSH_LEAD, 'whoosh', 'Cut to manager dismissing Warren at counter', 0.44),
+  cue(33.16, 'buzz_wrong', 'Manager laughs off complaint on "Sir system mein galti"', 0.55),
+  cue(R.xray_wait - WHOOSH_LEAD, 'whoosh_soft', 'Transition to in-world 3D court order ledger', 0.42),
+  cue(39.64, 'stamp', 'Court stamps $2,534 legal fee order', 0.58),
+  cue(43.20, 'tick', 'In-world month counter ticks Month 1', 0.42),
+  cue(44.96, 'tick', 'In-world month counter ticks Month 2', 0.44),
+  cue(46.36, 'tick', 'In-world month counter hits 5 months', 0.46),
+  cue(49.08, 'chime_down', 'Wall ledger flashes $0 PAID on "ek paisa nahi"', 0.58),
+  cue(R.twist_raid - WHOOSH_LEAD, 'riser', 'Tension riser entering "asli khel yahan shuru hua"', 0.50),
+  cue(54.72, 'paper_snap', 'Lawyer pulls special court seizure order', 0.48),
+  cue(57.64, 'vine_boom', 'Lawyer + mover march into bank branch on "police aur moving truck"', 0.74),
+  cue(R.quote_lawyer - WHOOSH_LEAD, 'whoosh', 'Cut to OTS on lawyer at counter', 0.45),
+  cue(62.48, 'stamp_slam', 'Lawyer slams seizure order onto counter on "patak kar"', 0.76),
+  cue(R.quote_mgr2 - WHOOSH_LEAD, 'whoosh', 'Cut to mover unplugging & lifting bank gear', 0.45),
+  cue(67.72, 'thud', 'Worker lifts computer & chair box on "computer aur kursiyan"', 0.54),
+  cue(71.32, 'record_scratch', 'Manager panics & yells stop on "chillaya"', 0.72),
+  cue(R.ending - WHOOSH_LEAD, 'whoosh_soft', 'Calm crane pullback into karmic ending', 0.42),
+  cue(76.44, 'cash_register', 'Wall ledger flips emerald $5,772 PAID on "$5772"', 0.74),
+  cue(80.56, 'coins', 'Breakdown of fees, truck & police costs tallied', 0.52),
+  cue(85.04, 'pop_soft', 'Lawyer holds final cheque beside defeated manager', 0.44),
+  cue(88.92, 'ding', 'Karmic payoff punchline on "double bhar baitha"', 0.65),
+];

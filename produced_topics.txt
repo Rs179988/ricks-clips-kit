@@ -10,3 +10,4 @@
 05_bank_contract | Dmitry Agarkov — rewrote bank credit-card fine print and won
 06_shed_restaurant | Oobah Butler — "The Shed at Dulwich" fake #1 TripAdvisor restaurant
 07_vip_lounge | China Eastern Airlines first-class ticket rescheduled 300+ times for free VIP lounge meals
+08_bank_foreclosure | Warren Nyerges vs. Bank of America (2011) — bank wrongly foreclosed on paid-off home; lawyer arrived with sheriff & moving truck to seize bank furniture for $5,772 check

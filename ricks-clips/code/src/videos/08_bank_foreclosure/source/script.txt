@@ -1,0 +1,9 @@
+[hook] bank ne uske bina loan wale ghar par kabza karne ki koshish ki toh woh police aur moving truck lekar bank ki hi kursi table uthane pahunch gaya
+[bridge] aur sabse ajeeb baat bank ka manager chaahkar bhi use rok nahi paaya.
+[setup] yeh kahaani hai 2011 ke Florida ki. Warren ne apna ghar poora cash dekar khareeda tha, ek rupaye ka bhi loan nahi tha. phir bhi bank of America ne galti se uske ghar par foreclosure notice bhej diya.
+[quote_mgr1] jab Warren ne shikaayat ki toh bank manager hanskar bola, [speak:manager:antag:MANAGER] Sir system mein galti ho gayi. [/speak]
+[xray_wait] court ne case khatam kiya aur bank ko order diya ki Warren ki $2534 ki legal fees bharo. pehla mahina nikla, phir doosra, phir 5 mahine beet gaye. bank ne ek paisa nahi diya.
+[twist_raid] asli khel yahan shuru hua. Warren ke lawyer ne court se ek special seizure order nikalwaya aur seedha police aur moving truck lekar bank branch mein ghus gaya.
+[quote_lawyer] counter par order patak kar bola, [speak:lawyer:protag:LAWYER] paise do warna desk utha rahe hain. [/speak]
+[quote_mgr2] workers ne jaise hi computer aur kursiyan uthana shuru kiya, manager ghabrakar chillaya, [speak:manager:antag:MANAGER] ruko main abhi cheque likhta hoon. [/speak]
+[ending] ek ghante ke andar bank ne $5772 ka cheque de diya. fees, truck aur police sabka kharcha milakar. bank uska ghar chheenne nikla tha aur apna hi furniture bachate-bachate double bhar baitha.
