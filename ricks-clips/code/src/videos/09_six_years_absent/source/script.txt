@@ -1,0 +1,8 @@
+[hook] yeh aadmi 6 saal tak ek din bhi office nahi gaya, poori salary leta raha aur pakda tab gaya jab sarkaar ne isko best employee ka award dene bulaaya.
+[setup] na koi fake ID, na koi hack, bas ek chhoti si file confusion.
+[plant] Spain ke ek shahar mein Joaquin ko water plant ka supervisor banaaya gaya lekin jab woh pehle din pahuncha toh uski kursi par koi kaam hi nahi tha.
+[crack] water board ko laga ki City Hall usko kaam de raha hai aur City Hall ko laga ki water board usse kaam le raha hai. bas yaheen system ki crack khul gayi.
+[home] pahla mahina nikla, phir doosra, phir poora saal Joaquin ghar baithkar har mahine poori salary kareeb 30 lakh saalaana bina ek file touch kie leta raha. [speak:joaquin:protag:JOAQUIN]jab koi kaam hi nahi de raha toh main kyun boloon?[/speak]
+[stage] asli khel tab shuru hua jab uske 20 saal poore hone par Mayor ne khud stage par uska naam pukaara. Mayor ne muskuraakar kaha, [speak:mayor:antag:MAYOR]aaj hum apne sabse loyal officer ko sammaanit kar rahe hain.[/speak]
+[reveal] par jab Mayor ne aage badhkar uska record khola, kursi khaali, attendance zero aur pichhle 6 saal se banda office aaya hi nahi.
+[ending] court ne fine lagaaya par tab tak Joaquin 6 saal ki poori salary aur aaraam donon ghar le ja chuka tha.
