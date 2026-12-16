@@ -152,8 +152,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_SHOT05_NOTICE - 3, pos: [0.2, 1.85, 5.4], lookAt: [0, 1.32, 0.2], fov: 42, pace: 'story' },
 
       // SHOT 05: Crisp Bank of America Foreclosure Notice + Smashing Red Stamp
-      { frame: F_SHOT05_NOTICE, pos: [0.0, 1.25, 3.65], lookAt: [0, 1.15, -0.1], fov: 42, pace: 'action', cut: true },
-      { frame: F_SHOT06_LAUGH - 3, pos: [0.18, 1.18, 3.2], lookAt: [0, 1.12, -0.1], fov: 40, pace: 'action' },
+      { frame: F_SHOT05_NOTICE, pos: [0.0, 1.22, 4.15], lookAt: [0, 1.15, -0.1], fov: 44, pace: 'action', cut: true },
+      { frame: F_SHOT06_LAUGH - 3, pos: [0.15, 1.18, 3.75], lookAt: [0, 1.12, -0.1], fov: 42, pace: 'action' },
 
       // SHOT 06: Laughing Manager behind counter
       { frame: F_SHOT06_LAUGH, pos: [-0.18, 1.6, 1.45], lookAt: [0, 1.42, -1.28], fov: 40, pace: 'calm', cut: true },
@@ -176,16 +176,16 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_SHOT11_LAWYER - 3, pos: [0.0, 3.0, 11.4], lookAt: [0, 1.45, -1.0], fov: 50, pace: 'action' },
 
       // SHOT 11: Counter Confrontation — Angry Lawyer slamming SEIZURE ORDER onto counter!
-      { frame: F_SHOT11_LAWYER, pos: [0.88, 1.58, -0.95], lookAt: [0.12, 1.32, 0.32], fov: 38, pace: 'action', cut: true },
-      { frame: F_SHOT12_MOVERS - 3, pos: [0.68, 1.52, -0.78], lookAt: [0.12, 1.32, 0.32], fov: 36, pace: 'action' },
+      { frame: F_SHOT11_LAWYER, pos: [1.15, 1.62, -1.55], lookAt: [0.12, 1.35, 0.32], fov: 42, pace: 'action', cut: true },
+      { frame: F_SHOT12_MOVERS - 3, pos: [0.95, 1.58, -1.35], lookAt: [0.12, 1.35, 0.32], fov: 40, pace: 'action' },
 
       // SHOT 12: Blue Movers lifting Bank Computer & Office Chair (faces 100% clear!)
       { frame: F_SHOT12_MOVERS, pos: [-0.35, 1.7, 3.95], lookAt: [-1.35, 1.2, 1.35], fov: 44, pace: 'action', cut: true },
       { frame: F_SHOT13_PANIC - 3, pos: [-0.65, 1.62, 4.25], lookAt: [-1.2, 1.2, 1.85], fov: 42, pace: 'action' },
 
       // SHOT 13: Terrified Sweating Manager Hands-Up Panic CU!
-      { frame: F_SHOT13_PANIC, pos: [-0.15, 1.58, 1.15], lookAt: [0, 1.4, -1.28], fov: 40, pace: 'action', cut: true },
-      { frame: F_SHOT14_CHEQUE - 3, pos: [0.12, 1.54, 0.85], lookAt: [0, 1.4, -1.28], fov: 36, pace: 'calm' },
+      { frame: F_SHOT13_PANIC, pos: [-0.15, 1.62, 1.95], lookAt: [0, 1.4, -1.28], fov: 42, pace: 'action', cut: true },
+      { frame: F_SHOT14_CHEQUE - 3, pos: [0.12, 1.58, 1.65], lookAt: [0, 1.4, -1.28], fov: 40, pace: 'calm' },
 
       // SHOT 14a: Happy Lawyer + Happy Warren holding Real Bank of America $5,772 Cheque!
       { frame: F_SHOT14_CHEQUE, pos: [0.0, 1.52, 3.35], lookAt: [0, 1.28, 0.55], fov: 42, pace: 'calm', cut: true },

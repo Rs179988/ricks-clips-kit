@@ -414,10 +414,15 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
               <sphereGeometry args={[0.27, 24, 24]} />
               <meshStandardMaterial color={palette.skin} roughness={0.62} />
             </mesh>
-            {/* Front Face Canvas Disc (Crisp zero-distortion facial expressions!) */}
-            <mesh position={[0, 0.22, 0.252]}>
-              <circleGeometry args={[0.225, 24]} />
+            {/* Front Face Canvas Plate positioned cleanly OUTSIDE 0.27 head sphere (z=0.276 — zero sphere poke-through!) */}
+            <mesh position={[0, 0.22, 0.276]}>
+              <circleGeometry args={[0.215, 28]} />
               <meshBasicMaterial map={faceTex} />
+            </mesh>
+            {/* Subtle 3D cartoon nose */}
+            <mesh position={[0, 0.19, 0.292]}>
+              <sphereGeometry args={[0.032, 12, 12]} />
+              <meshStandardMaterial color={palette.skin} roughness={0.6} />
             </mesh>
             {/* Ears */}
             <mesh position={[-0.27, 0.21, 0]}>
@@ -496,7 +501,7 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
 
             {/* Glasses / Cool Black Sunglasses */}
             {glasses === 'black_frames' ? (
-              <group position={[0, 0.24, 0.265]}>
+              <group position={[0, 0.245, 0.295]}>
                 <mesh position={[-0.08, 0, 0]}>
                   <boxGeometry args={[0.11, 0.075, 0.015]} />
                   <meshStandardMaterial color="#18181b" wireframe />
@@ -513,7 +518,7 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
             ) : null}
 
             {glasses === 'sunglasses' ? (
-              <group position={[0, 0.24, 0.27]}>
+              <group position={[0, 0.245, 0.298]}>
                 <mesh position={[-0.085, 0, 0]}>
                   <boxGeometry args={[0.13, 0.08, 0.025]} />
                   <meshStandardMaterial color="#09090b" roughness={0.12} metalness={0.65} />
