@@ -1,6 +1,6 @@
-// Continuous 3D Catmull-Rom Spline Camera Controller (v2.1 — calibrated via 5-video reverse-video audit).
-// Implements 3-Speed Camera Grammar ('action' | 'story' | 'calm') and 7 Word-Trigger Camera Intents
-// locked to timeline word frames (with 3-frame anticipation lead).
+// Continuous 3D Catmull-Rom Spline Camera Controller (v3.0).
+// Supports 3-Speed Camera Grammar ('action' | 'story' | 'calm'), 7 Word-Trigger Camera Intents,
+// live actor-tracking (getActorPose) so moving/turning actors are never missed, and roomBounds clamping.
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
@@ -20,6 +20,20 @@ export type CameraIntentId =
 /** Default anticipation lead before spoken trigger word (3 frames @ 30fps = 0.10s) */
 export const CAMERA_LEAD_FRAMES = 3;
 
+export interface RoomBounds {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minZ: number;
+  maxZ: number;
+}
+
+export interface ActorPoseSample {
+  pos: [number, number, number];
+  facingY?: number;
+}
+
 export interface CameraKeyframe {
   frame: number;
   pos: [number, number, number];
@@ -31,18 +45,26 @@ export interface CameraKeyframe {
   cut?: boolean;
   /** Controls handheld micro-drift and easing feel (default 'story') */
   pace?: CameraPace;
+  /** Optional live actor tracker: when set, camera continuously tracks the moving actor's live head */
+  followActor?: (frame: number) => ActorPoseSample;
+  /** Optional local camera offset relative to followActor's live pos & facingY */
+  followOffset?: [number, number, number];
+  /** Vertical lookAt height offset above actor floor Y (default 1.35m = face/chest level) */
+  followLookY?: number;
 }
 
 export interface SplineCameraProps {
   keyframes: CameraKeyframe[];
   /** Override base handheld micro-drift amplitude in meters (defaults by pace) */
   drift?: number;
+  /** Optional indoor room bounds clamp so wide/pullback shots never clip outside walls or ceilings */
+  roomBounds?: RoomBounds;
 }
 
 const PACE_DRIFT: Record<CameraPace, number> = {
   action: 0.028,
   story: 0.018,
-  calm: 0.007, // 3x calmer for dialogue reactions, X-ray holds, and punchline endings
+  calm: 0.007,
 };
 
 const smoothstep = (t: number) => {
@@ -55,10 +77,6 @@ const easeOutCubic = (t: number) => {
   return 1 - Math.pow(1 - c, 3);
 };
 
-/**
- * Catmull-Rom 1D interpolation between p1 and p2 using neighbor control points p0 and p3.
- * Gives organic curved 3D camera flights instead of robotic straight-line lerps.
- */
 const catmullRom = (p0: number, p1: number, p2: number, p3: number, t: number): number => {
   const t2 = t * t;
   const t3 = t2 * t;
@@ -71,15 +89,23 @@ const catmullRom = (p0: number, p1: number, p2: number, p3: number, t: number): 
   );
 };
 
-/**
- * Helper to generate word-locked keyframe pairs for any of the 7 audited Camera Intents.
- * Pass `triggerFrame = W('keyword')` — automatically applies CAMERA_LEAD_FRAMES (3f) anticipation.
- */
+const rotateLocal = (
+  origin: [number, number, number],
+  offset: [number, number, number],
+  facingY: number
+): [number, number, number] => {
+  const c = Math.cos(facingY);
+  const s = Math.sin(facingY);
+  return [
+    origin[0] + offset[0] * c + offset[2] * s,
+    origin[1] + offset[1],
+    origin[2] - offset[0] * s + offset[2] * c,
+  ];
+};
+
 /**
  * Helper to generate word-locked, actor-facing-aware keyframes for any of the 7 audited Camera Intents.
- * Pass `triggerFrame = W('keyword')` and `facingY = actor.rotationY` (default 0 = facing +Z).
- * Always places camera in the front 120-degree hemisphere with safe >= 2.2m clearance so it never
- * clips through heads, walls, or signboards.
+ * Pass `triggerFrame = W('keyword')` and either static `target` + `facingY` OR live `getActorPose(frame)`.
  */
 export function buildCameraIntent(params: {
   intent: CameraIntentId;
@@ -88,6 +114,8 @@ export function buildCameraIntent(params: {
   target: [number, number, number];
   /** Actor facing yaw in radians (default 0 => facing +Z) */
   facingY?: number;
+  /** Optional live actor pose sampler so moving characters are tracked every frame */
+  getActorPose?: (frame: number) => ActorPoseSample;
   cut?: boolean;
   leadFrames?: number;
 }): CameraKeyframe[] {
@@ -97,59 +125,61 @@ export function buildCameraIntent(params: {
     durationFrames,
     target: [tx, ty, tz],
     facingY = 0,
+    getActorPose,
     cut = false,
     leadFrames = CAMERA_LEAD_FRAMES,
   } = params;
   const f0 = Math.max(0, triggerFrame - leadFrames);
   const f1 = f0 + Math.max(12, durationFrames);
 
-  // Rotate local offset [lx, ly, lz] by actor facingY so +Z is always in front of the character's face
-  const at = (lx: number, ly: number, lz: number): [number, number, number] => {
-    const c = Math.cos(facingY);
-    const s = Math.sin(facingY);
-    return [tx + lx * c + lz * s, ty + ly, tz - lx * s + lz * c];
-  };
+  const at = (lx: number, ly: number, lz: number): [number, number, number] =>
+    rotateLocal([tx, ty, tz], [lx, ly, lz], facingY);
+
+  const live = (offset: [number, number, number], lookY = 1.35) =>
+    getActorPose
+      ? { followActor: getActorPose, followOffset: offset, followLookY: lookY }
+      : {};
 
   switch (intent) {
     case 'HOOK_ORBIT_PULLBACK':
       return [
-        { frame: f0, pos: at(-1.3, 0.55, 2.75), lookAt: [tx, ty + 0.25, tz], fov: 36, pace: 'action', cut },
-        { frame: f1, pos: at(1.5, 2.05, 5.1), lookAt: [tx, ty + 0.15, tz], fov: 42, pace: 'story' },
+        { frame: f0, pos: at(-1.3, 0.55, 2.75), lookAt: [tx, ty + 0.25, tz], fov: 36, pace: 'action', cut, ...live([-1.3, 1.55, 2.75]) },
+        { frame: f1, pos: at(1.5, 2.05, 5.1), lookAt: [tx, ty + 0.15, tz], fov: 42, pace: 'story', ...live([1.5, 2.55, 4.6]) },
       ];
     case 'PROP_MACRO_CU':
       return [
-        { frame: f0, pos: at(0.65, 0.25, 2.25), lookAt: [tx, ty + 0.05, tz], fov: 30, pace: 'calm', cut },
-        { frame: f1, pos: at(0.45, 0.22, 2.05), lookAt: [tx, ty + 0.05, tz], fov: 28, pace: 'calm' },
+        { frame: f0, pos: at(0.65, 0.25, 2.25), lookAt: [tx, ty + 0.05, tz], fov: 30, pace: 'calm', cut, ...live([0.65, 1.25, 2.25], 1.15) },
+        { frame: f1, pos: at(0.45, 0.22, 2.05), lookAt: [tx, ty + 0.05, tz], fov: 28, pace: 'calm', ...live([0.45, 1.22, 2.05], 1.15) },
       ];
     case 'CONTEXT_HIGH_WIDE':
       return [
-        { frame: f0, pos: at(-2.3, 3.4, 6.2), lookAt: [tx, ty + 0.2, tz - 0.4], fov: 44, pace: 'story', cut },
-        { frame: f1, pos: at(1.6, 2.75, 5.4), lookAt: [tx, ty + 0.2, tz - 0.2], fov: 42, pace: 'story' },
+        { frame: f0, pos: at(-2.3, 3.4, 6.2), lookAt: [tx, ty + 0.2, tz - 0.4], fov: 44, pace: 'story', cut, ...live([-2.1, 3.2, 5.2], 1.2) },
+        { frame: f1, pos: at(1.6, 2.75, 5.4), lookAt: [tx, ty + 0.2, tz - 0.2], fov: 42, pace: 'story', ...live([1.5, 2.6, 4.6], 1.2) },
       ];
     case 'DIALOGUE_2SHOT_TO_OTS':
       return [
-        { frame: f0, pos: at(-1.15, 0.48, 3.55), lookAt: [tx, ty + 0.35, tz], fov: 36, pace: 'calm', cut },
-        { frame: f1, pos: at(0.85, 0.45, 2.45), lookAt: [tx, ty + 0.38, tz], fov: 32, pace: 'calm' },
+        { frame: f0, pos: at(-1.15, 0.48, 3.55), lookAt: [tx, ty + 0.35, tz], fov: 36, pace: 'calm', cut, ...live([-1.15, 1.48, 3.35], 1.42) },
+        { frame: f1, pos: at(0.85, 0.45, 2.45), lookAt: [tx, ty + 0.38, tz], fov: 32, pace: 'calm', ...live([0.85, 1.45, 2.45], 1.42) },
       ];
     case 'TWIST_CU_TO_PULLBACK':
       return [
-        { frame: f0, pos: at(0.55, 0.35, 2.35), lookAt: [tx, ty + 0.28, tz], fov: 31, pace: 'action', cut },
-        { frame: f1, pos: at(-1.5, 2.15, 5.25), lookAt: [tx, ty + 0.15, tz], fov: 44, pace: 'action' },
+        { frame: f0, pos: at(0.55, 0.35, 2.35), lookAt: [tx, ty + 0.28, tz], fov: 31, pace: 'action', cut, ...live([0.55, 1.42, 2.35], 1.42) },
+        { frame: f1, pos: at(-1.5, 2.15, 5.25), lookAt: [tx, ty + 0.15, tz], fov: 44, pace: 'action', ...live([-1.5, 2.45, 4.75], 1.25) },
       ];
     case 'INWORLD_XRAY_HOLD':
       return [
-        { frame: f0, pos: at(0, 0.4, 3.2), lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm', cut },
-        { frame: f1, pos: at(0.22, 0.42, 3.1), lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm' },
+        { frame: f0, pos: at(0, 0.4, 3.2), lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm', cut, ...live([0, 1.4, 3.2], 1.35) },
+        { frame: f1, pos: at(0.22, 0.42, 3.1), lookAt: [tx, ty + 0.25, tz], fov: 34, pace: 'calm', ...live([0.22, 1.42, 3.1], 1.35) },
       ];
     case 'KARMIC_CALM_ENDING':
       return [
-        { frame: f0, pos: at(-0.65, 0.5, 3.0), lookAt: [tx, ty + 0.35, tz], fov: 35, pace: 'calm', cut },
-        { frame: f1, pos: at(0.45, 1.85, 5.45), lookAt: [tx, ty + 0.25, tz], fov: 40, pace: 'calm' },
+        { frame: f0, pos: at(-0.65, 0.5, 3.0), lookAt: [tx, ty + 0.35, tz], fov: 35, pace: 'calm', cut, ...live([-0.65, 1.48, 3.0], 1.42) },
+        { frame: f1, pos: at(0.45, 1.85, 5.45), lookAt: [tx, ty + 0.25, tz], fov: 40, pace: 'calm', ...live([0.45, 2.25, 4.9], 1.3) },
       ];
   }
 }
 
-export const SplineCamera: React.FC<SplineCameraProps> = ({ keyframes, drift }) => {
+export const SplineCamera: React.FC<SplineCameraProps> = ({ keyframes, drift, roomBounds }) => {
   const frame = useCurrentFrame();
   const { camera } = useThree();
 
@@ -171,11 +201,33 @@ export const SplineCamera: React.FC<SplineCameraProps> = ({ keyframes, drift }) 
   let fov = a.fov ?? 38;
   let roll = a.roll ?? 0;
 
-  if (b !== a && !b.cut && b.frame > a.frame) {
+  if (a.followActor) {
+    // Live actor tracking mode: smoothly interpolate local offset while following live actor pos & facingY
+    const rawT = b !== a && !b.cut && b.frame > a.frame ? (frame - a.frame) / (b.frame - a.frame) : 0;
+    const t = pace === 'action' ? easeOutCubic(rawT) : smoothstep(rawT);
+    const pose = a.followActor(frame);
+    const fy = pose.facingY ?? 0;
+    const offA = a.followOffset ?? [0, 1.5, 3.0];
+    const offB = b.followOffset ?? offA;
+    const interpOff: [number, number, number] = [
+      THREE.MathUtils.lerp(offA[0], offB[0], t),
+      THREE.MathUtils.lerp(offA[1], offB[1], t),
+      THREE.MathUtils.lerp(offA[2], offB[2], t),
+    ];
+    const worldCam = rotateLocal(pose.pos, interpOff, fy);
+    px = worldCam[0];
+    py = worldCam[1];
+    pz = worldCam[2];
+    const lookY = THREE.MathUtils.lerp(a.followLookY ?? 1.35, b.followLookY ?? a.followLookY ?? 1.35, t);
+    lx = pose.pos[0];
+    ly = pose.pos[1] + lookY;
+    lz = pose.pos[2];
+    fov = THREE.MathUtils.lerp(a.fov ?? 38, b.fov ?? a.fov ?? 38, t);
+    roll = THREE.MathUtils.lerp(a.roll ?? 0, b.roll ?? a.roll ?? 0, t);
+  } else if (b !== a && !b.cut && b.frame > a.frame) {
     const rawT = (frame - a.frame) / (b.frame - a.frame);
     const t = pace === 'action' ? easeOutCubic(rawT) : smoothstep(rawT);
 
-    // Control points respect hard-cut boundaries so splines never bleed across cuts
     const prev = i > 0 && !a.cut ? sorted[i - 1] : a;
     const next = i + 2 < sorted.length && !sorted[i + 2].cut ? sorted[i + 2] : b;
 
@@ -195,7 +247,17 @@ export const SplineCamera: React.FC<SplineCameraProps> = ({ keyframes, drift }) 
   const dx = Math.sin(frame * 0.043) * amp;
   const dy = Math.cos(frame * 0.031) * amp * 0.7;
 
-  camera.position.set(px + dx, py + dy, pz);
+  let fx = px + dx;
+  let fy = py + dy;
+  let fz = pz;
+
+  if (roomBounds) {
+    fx = Math.min(roomBounds.maxX, Math.max(roomBounds.minX, fx));
+    fy = Math.min(roomBounds.maxY, Math.max(roomBounds.minY, fy));
+    fz = Math.min(roomBounds.maxZ, Math.max(roomBounds.minZ, fz));
+  }
+
+  camera.position.set(fx, fy, fz);
   camera.lookAt(lx, ly, lz);
   if (roll !== 0) camera.rotateZ(roll);
   if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {

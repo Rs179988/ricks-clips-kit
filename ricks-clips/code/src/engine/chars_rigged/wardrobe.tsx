@@ -1,6 +1,11 @@
-// Modular cute 3D bone-attached wardrobe, hair, headgear, and hand props for <RiggedActor />.
-// Designed to be mixed and matched dynamically per story — never locked to fixed characters.
-import React from 'react';
+// Modular 3D bone-attached wardrobe, skull-fitted hair, headgear, hand props, and custom GLB add-ons.
+// Skull bounds measured directly from public/rig/hero_rigged.glb (relative to mixamorigHead):
+//   center = [0, 0.205, 0], radii = [0.252 (X), 0.2025 (Y), 0.205 (Z)], crown top = Y 0.408.
+// Every hair cap uses a +14mm outer shell [0.266, 0.217, 0.219] so 0% skull pokes through at any 360° angle.
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { useGLTF } from '@react-three/drei';
+import { staticFile } from 'remotion';
 
 export type HeadAddonKind =
   | 'hair_parted'
@@ -36,6 +41,21 @@ export interface HeadAddonProps {
   accent?: string;
 }
 
+/** Shared fitted skull-hugging hair dome (+14mm clearance over hero_rigged.glb head ellipsoid). */
+const HairDomeCap: React.FC<{ color: string; roughness?: number; tiltX?: number; theta?: number }> = ({
+  color,
+  roughness = 0.76,
+  tiltX = -0.22,
+  theta = Math.PI * 0.60,
+}) => (
+  <group position={[0, 0.205, 0]} rotation={[tiltX, 0, 0]}>
+    <mesh scale={[0.266, 0.217, 0.219]} castShadow receiveShadow>
+      <sphereGeometry args={[1, 28, 18, 0, Math.PI * 2, 0, theta]} />
+      <meshStandardMaterial color={color} roughness={roughness} side={THREE.DoubleSide} />
+    </mesh>
+  </group>
+);
+
 /** Mount inside <RiggedActor headSlot={...} /> — local coordinates relative to mixamorigHead. */
 export const HeadAddon: React.FC<HeadAddonProps> = ({
   kind,
@@ -45,19 +65,15 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
   switch (kind) {
     case 'hair_parted':
       return (
-        <group position={[0, 0.14, 0]}>
-          {/* Main dome cap */}
-          <mesh position={[0, 0.09, -0.02]} scale={[1.05, 0.72, 1.05]} castShadow>
-            <sphereGeometry args={[0.215, 24, 18]} />
+        <group>
+          <HairDomeCap color={color} roughness={0.75} tiltX={-0.24} theta={Math.PI * 0.60} />
+          {/* Clean swept side bangs sitting outside forehead (Z > 0.205) */}
+          <mesh position={[-0.09, 0.34, 0.14]} rotation={[0.25, 0.28, -0.32]} scale={[1.15, 0.52, 0.65]} castShadow>
+            <sphereGeometry args={[0.105, 18, 14]} />
             <meshStandardMaterial color={color} roughness={0.75} />
           </mesh>
-          {/* Cute swept side bang */}
-          <mesh position={[-0.08, 0.15, 0.12]} rotation={[0.2, 0.25, -0.3]} scale={[1.1, 0.55, 0.65]} castShadow>
-            <sphereGeometry args={[0.10, 18, 14]} />
-            <meshStandardMaterial color={color} roughness={0.75} />
-          </mesh>
-          <mesh position={[0.10, 0.14, 0.11]} rotation={[0.2, -0.2, 0.35]} scale={[0.9, 0.5, 0.6]} castShadow>
-            <sphereGeometry args={[0.085, 16, 12]} />
+          <mesh position={[0.11, 0.33, 0.13]} rotation={[0.25, -0.22, 0.35]} scale={[0.92, 0.48, 0.62]} castShadow>
+            <sphereGeometry args={[0.09, 16, 12]} />
             <meshStandardMaterial color={color} roughness={0.75} />
           </mesh>
         </group>
@@ -65,29 +81,25 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'hair_bun':
       return (
-        <group position={[0, 0.14, 0]}>
-          {/* Smooth female hair cap */}
-          <mesh position={[0, 0.08, -0.02]} scale={[1.06, 0.82, 1.06]} castShadow>
-            <sphereGeometry args={[0.215, 24, 18]} />
-            <meshStandardMaterial color={color} roughness={0.7} />
-          </mesh>
-          {/* Side bangs */}
-          <mesh position={[-0.12, 0.11, 0.13]} rotation={[0.15, 0.35, -0.45]} scale={[0.85, 0.45, 0.5]} castShadow>
+        <group>
+          <HairDomeCap color={color} roughness={0.70} tiltX={-0.20} theta={Math.PI * 0.64} />
+          {/* Side curtain bangs framing temples */}
+          <mesh position={[-0.16, 0.30, 0.14]} rotation={[0.18, 0.40, -0.45]} scale={[0.85, 0.48, 0.52]} castShadow>
             <sphereGeometry args={[0.10, 16, 12]} />
-            <meshStandardMaterial color={color} roughness={0.7} />
+            <meshStandardMaterial color={color} roughness={0.70} />
           </mesh>
-          <mesh position={[0.12, 0.11, 0.13]} rotation={[0.15, -0.35, 0.45]} scale={[0.85, 0.45, 0.5]} castShadow>
+          <mesh position={[0.16, 0.30, 0.14]} rotation={[0.18, -0.40, 0.45]} scale={[0.85, 0.48, 0.52]} castShadow>
             <sphereGeometry args={[0.10, 16, 12]} />
-            <meshStandardMaterial color={color} roughness={0.7} />
+            <meshStandardMaterial color={color} roughness={0.70} />
           </mesh>
-          {/* Top-back bun */}
-          <mesh position={[0, 0.24, -0.08]} scale={[1.0, 0.85, 1.0]} castShadow>
-            <sphereGeometry args={[0.095, 20, 16]} />
+          {/* Elevated top-back bun clearly outside crown (Y = 0.44) */}
+          <mesh position={[0, 0.43, -0.11]} scale={[1.0, 0.88, 1.0]} castShadow>
+            <sphereGeometry args={[0.105, 20, 16]} />
             <meshStandardMaterial color={color} roughness={0.68} />
           </mesh>
           {/* Gold hair clip */}
-          <mesh position={[0.14, 0.16, 0.10]} rotation={[0, 0.6, -0.35]}>
-            <boxGeometry args={[0.055, 0.014, 0.014]} />
+          <mesh position={[0.19, 0.31, 0.13]} rotation={[0, 0.65, -0.35]}>
+            <boxGeometry args={[0.06, 0.015, 0.015]} />
             <meshStandardMaterial color={accent} roughness={0.3} metalness={0.75} />
           </mesh>
         </group>
@@ -95,25 +107,21 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'hair_curly':
       return (
-        <group position={[0, 0.125, -0.015]}>
-          {/* Fitted base hair cap so curls sit naturally on the skull */}
-          <mesh position={[0, 0.065, -0.01]} scale={[1.04, 0.72, 1.04]} castShadow>
-            <sphereGeometry args={[0.205, 20, 16]} />
-            <meshStandardMaterial color={color} roughness={0.82} />
-          </mesh>
-          {/* Compact sculpted curls tucked around the crown */}
+        <group>
+          <HairDomeCap color={color} roughness={0.82} tiltX={-0.22} theta={Math.PI * 0.60} />
+          {/* Sculpted crown curls resting cleanly outside the +14mm dome */}
           {[
-            [-0.12, 0.12, 0.09, 0.068],
-            [0.0, 0.15, 0.11, 0.072],
-            [0.12, 0.12, 0.09, 0.068],
-            [-0.15, 0.09, -0.03, 0.068],
-            [0.15, 0.09, -0.03, 0.068],
-            [-0.08, 0.155, -0.07, 0.072],
-            [0.08, 0.155, -0.07, 0.072],
-            [0.0, 0.12, -0.14, 0.07],
+            [-0.15, 0.36, 0.11, 0.075],
+            [0.0, 0.39, 0.12, 0.08],
+            [0.15, 0.36, 0.11, 0.075],
+            [-0.21, 0.31, -0.02, 0.078],
+            [0.21, 0.31, -0.02, 0.078],
+            [-0.11, 0.41, -0.08, 0.08],
+            [0.11, 0.41, -0.08, 0.08],
+            [0.0, 0.35, -0.17, 0.08],
           ].map(([x, y, z, r], i) => (
             <mesh key={i} position={[x, y, z]} castShadow>
-              <sphereGeometry args={[r, 14, 12]} />
+              <sphereGeometry args={[r, 16, 14]} />
               <meshStandardMaterial color={color} roughness={0.84} />
             </mesh>
           ))}
@@ -122,19 +130,16 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'hair_spiky':
       return (
-        <group position={[0, 0.14, 0]}>
-          <mesh position={[0, 0.10, -0.02]} scale={[1.04, 0.68, 1.04]} castShadow>
-            <sphereGeometry args={[0.21, 22, 16]} />
-            <meshStandardMaterial color={color} roughness={0.78} />
-          </mesh>
+        <group>
+          <HairDomeCap color={color} roughness={0.78} tiltX={-0.22} theta={Math.PI * 0.58} />
           {[
-            [0, 0.28, 0.04, 0.2, 0, 0],
-            [-0.09, 0.25, 0.06, 0.25, 0, 0.35],
-            [0.09, 0.25, 0.06, 0.25, 0, -0.35],
-            [0, 0.25, -0.07, -0.25, 0, 0],
+            [0, 0.46, 0.04, 0.2, 0, 0],
+            [-0.12, 0.43, 0.06, 0.22, 0, 0.38],
+            [0.12, 0.43, 0.06, 0.22, 0, -0.38],
+            [0, 0.43, -0.09, -0.25, 0, 0],
           ].map(([x, y, z, rx, ry, rz], i) => (
             <mesh key={i} position={[x, y, z]} rotation={[rx, ry, rz]} castShadow>
-              <coneGeometry args={[0.065, 0.15, 12]} />
+              <coneGeometry args={[0.075, 0.16, 14]} />
               <meshStandardMaterial color={color} roughness={0.78} />
             </mesh>
           ))}
@@ -143,17 +148,17 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'hat_chef':
       return (
-        <group position={[0, 0.31, 0]}>
+        <group position={[0, 0.39, 0]}>
           <mesh castShadow>
-            <cylinderGeometry args={[0.175, 0.165, 0.10, 24]} />
+            <cylinderGeometry args={[0.21, 0.20, 0.12, 24]} />
             <meshStandardMaterial color="#f5f3ee" roughness={0.85} />
           </mesh>
           {[
-            [0, 0.11, 0, 0.135],
-            [-0.10, 0.09, 0.04, 0.105],
-            [0.10, 0.09, 0.04, 0.105],
-            [-0.08, 0.09, -0.06, 0.10],
-            [0.08, 0.09, -0.06, 0.10],
+            [0, 0.13, 0, 0.155],
+            [-0.11, 0.11, 0.04, 0.12],
+            [0.11, 0.11, 0.04, 0.12],
+            [-0.09, 0.11, -0.07, 0.115],
+            [0.09, 0.11, -0.07, 0.115],
           ].map(([x, y, z, r], i) => (
             <mesh key={i} position={[x, y, z]} castShadow>
               <sphereGeometry args={[r, 18, 14]} />
@@ -165,20 +170,17 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'hat_bowler':
       return (
-        <group position={[0, 0.30, 0]}>
-          {/* Brim */}
-          <mesh scale={[1.1, 0.18, 1.18]} castShadow>
-            <cylinderGeometry args={[0.25, 0.26, 0.12, 28]} />
+        <group position={[0, 0.37, 0]}>
+          <mesh scale={[1.15, 0.18, 1.08]} castShadow>
+            <cylinderGeometry args={[0.28, 0.29, 0.12, 28]} />
             <meshStandardMaterial color={color} roughness={0.82} />
           </mesh>
-          {/* Crown */}
-          <mesh position={[0, 0.09, 0]} scale={[1.0, 0.9, 1.0]} castShadow>
-            <sphereGeometry args={[0.185, 24, 18]} />
+          <mesh position={[0, 0.09, 0]} scale={[1.12, 0.9, 0.96]} castShadow>
+            <sphereGeometry args={[0.22, 24, 18]} />
             <meshStandardMaterial color={color} roughness={0.82} />
           </mesh>
-          {/* Ribbon */}
-          <mesh position={[0, 0.025, 0]}>
-            <cylinderGeometry args={[0.186, 0.188, 0.032, 24]} />
+          <mesh position={[0, 0.025, 0]} scale={[1.12, 1.0, 0.96]}>
+            <cylinderGeometry args={[0.222, 0.224, 0.034, 24]} />
             <meshStandardMaterial color={accent} roughness={0.55} />
           </mesh>
         </group>
@@ -186,14 +188,10 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'hat_cap':
       return (
-        <group position={[0, 0.28, 0]}>
-          <mesh scale={[1.05, 0.72, 1.05]} castShadow>
-            <sphereGeometry args={[0.20, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-            <meshStandardMaterial color={color} roughness={0.78} />
-          </mesh>
-          {/* Visor */}
-          <mesh position={[0, 0.0, 0.17]} rotation={[0.12, 0, 0]} scale={[1.0, 0.14, 0.85]} castShadow>
-            <cylinderGeometry args={[0.16, 0.17, 0.12, 20]} />
+        <group>
+          <HairDomeCap color={color} roughness={0.78} tiltX={-0.12} theta={Math.PI * 0.54} />
+          <mesh position={[0, 0.30, 0.20]} rotation={[0.14, 0, 0]} scale={[1.1, 0.14, 0.9]} castShadow>
+            <cylinderGeometry args={[0.18, 0.19, 0.12, 20]} />
             <meshStandardMaterial color={accent} roughness={0.75} />
           </mesh>
         </group>
@@ -201,17 +199,17 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'glasses_round':
       return (
-        <group position={[0, 0.145, 0.218]}>
-          <mesh position={[-0.068, 0, 0]}>
-            <torusGeometry args={[0.044, 0.006, 12, 24]} />
+        <group position={[0, 0.195, 0.222]}>
+          <mesh position={[-0.072, 0, 0]}>
+            <torusGeometry args={[0.046, 0.006, 12, 24]} />
             <meshStandardMaterial color={accent} roughness={0.25} metalness={0.8} />
           </mesh>
-          <mesh position={[0.068, 0, 0]}>
-            <torusGeometry args={[0.044, 0.006, 12, 24]} />
+          <mesh position={[0.072, 0, 0]}>
+            <torusGeometry args={[0.046, 0.006, 12, 24]} />
             <meshStandardMaterial color={accent} roughness={0.25} metalness={0.8} />
           </mesh>
           <mesh position={[0, 0.004, 0]}>
-            <boxGeometry args={[0.045, 0.008, 0.008]} />
+            <boxGeometry args={[0.048, 0.008, 0.008]} />
             <meshStandardMaterial color={accent} roughness={0.25} metalness={0.8} />
           </mesh>
         </group>
@@ -219,27 +217,27 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'glasses_square':
       return (
-        <group position={[0, 0.145, 0.22]}>
-          {[-0.068, 0.068].map((x, idx) => (
+        <group position={[0, 0.195, 0.224]}>
+          {[-0.072, 0.072].map((x, idx) => (
             <group key={idx} position={[x, 0, 0]}>
-              <mesh position={[0, 0.032, 0]}><boxGeometry args={[0.095, 0.011, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
-              <mesh position={[0, -0.032, 0]}><boxGeometry args={[0.095, 0.011, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
-              <mesh position={[-0.044, 0, 0]}><boxGeometry args={[0.011, 0.072, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
-              <mesh position={[0.044, 0, 0]}><boxGeometry args={[0.011, 0.072, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
+              <mesh position={[0, 0.034, 0]}><boxGeometry args={[0.098, 0.011, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
+              <mesh position={[0, -0.034, 0]}><boxGeometry args={[0.098, 0.011, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
+              <mesh position={[-0.046, 0, 0]}><boxGeometry args={[0.011, 0.074, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
+              <mesh position={[0.046, 0, 0]}><boxGeometry args={[0.011, 0.074, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
             </group>
           ))}
-          <mesh position={[0, 0.012, 0]}><boxGeometry args={[0.045, 0.01, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
+          <mesh position={[0, 0.012, 0]}><boxGeometry args={[0.048, 0.01, 0.01]} /><meshStandardMaterial color={color} roughness={0.35} /></mesh>
         </group>
       );
 
     case 'monocle':
       return (
-        <group position={[0.068, 0.145, 0.22]}>
+        <group position={[0.072, 0.195, 0.224]}>
           <mesh>
-            <torusGeometry args={[0.046, 0.006, 12, 24]} />
+            <torusGeometry args={[0.048, 0.006, 12, 24]} />
             <meshStandardMaterial color={accent} roughness={0.25} metalness={0.85} />
           </mesh>
-          <mesh position={[0.046, -0.08, -0.01]} rotation={[0, 0, 0.08]}>
+          <mesh position={[0.048, -0.08, -0.01]} rotation={[0, 0, 0.08]}>
             <cylinderGeometry args={[0.003, 0.003, 0.16, 8]} />
             <meshStandardMaterial color={accent} roughness={0.3} metalness={0.8} />
           </mesh>
@@ -248,18 +246,30 @@ export const HeadAddon: React.FC<HeadAddonProps> = ({
 
     case 'mustache':
       return (
-        <group position={[0, 0.09, 0.212]}>
-          <mesh position={[-0.035, 0, 0]} rotation={[0, 0, 0.22]} scale={[1.4, 0.55, 0.6]}>
+        <group position={[0, 0.115, 0.215]}>
+          <mesh position={[-0.038, 0, 0]} rotation={[0, 0, 0.22]} scale={[1.4, 0.55, 0.6]}>
             <sphereGeometry args={[0.032, 14, 12]} />
             <meshStandardMaterial color={color} roughness={0.8} />
           </mesh>
-          <mesh position={[0.035, 0, 0]} rotation={[0, 0, -0.22]} scale={[1.4, 0.55, 0.6]}>
+          <mesh position={[0.038, 0, 0]} rotation={[0, 0, -0.22]} scale={[1.4, 0.55, 0.6]}>
             <sphereGeometry args={[0.032, 14, 12]} />
             <meshStandardMaterial color={color} roughness={0.8} />
           </mesh>
         </group>
       );
   }
+};
+
+/** Drop any custom .glb hair/hat/prop into public/wardrobe/<name>.glb and mount inside any RiggedActor bone slot. */
+export const CustomGlbAddon: React.FC<{
+  file: string;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number | [number, number, number];
+}> = ({ file, position = [0, 0, 0], rotation = [0, 0, 0], scale = 1 }) => {
+  const gltf = useGLTF(staticFile(`wardrobe/${file}`)) as unknown as { scene: THREE.Group };
+  const cloned = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
+  return <primitive object={cloned} position={position} rotation={rotation} scale={scale} />;
 };
 
 export interface ChestAddonProps {

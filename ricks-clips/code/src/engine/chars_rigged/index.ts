@@ -1,7 +1,6 @@
-export { RiggedActor, seqRigged } from './RiggedActor';
+export { RiggedActor, seqRigged, resolveEmotionId } from './RiggedActor';
 export type { RiggedActorProps } from './RiggedActor';
-export type { RigActionId, RigEmotionId, FabricPreset, RiggedPalette, RiggedBeat } from './types';
-export { HeadAddon, ChestAddon, HandProp } from './wardrobe';
+export { HeadAddon, ChestAddon, HandProp, CustomGlbAddon } from './wardrobe';
 export type {
   HeadAddonKind,
   ChestAddonKind,
@@ -10,3 +9,11 @@ export type {
   ChestAddonProps,
   HandPropProps,
 } from './wardrobe';
+export type {
+  RigActionId,
+  RigEmotionId,
+  AnyRigEmotionId,
+  FabricPreset,
+  RiggedPalette,
+  RiggedBeat,
+} from './types';

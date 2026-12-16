@@ -1,38 +1,61 @@
+// Strongly typed animation & v3.0 16-emotion catalog for public/rig/hero_rigged.glb
 export type RigActionId =
   | 'idle_neutral'
   | 'idle_sad'
+  | 'idle_angry'
+  | 'idle_confident'
   | 'walk_normal'
-  | 'walk_female'
+  | 'walk_sad'
   | 'run_panic'
-  | 'walk_sneak'
   | 'talk_normal'
-  | 'talk_arguing'
-  | 'action_point'
-  | 'react_shrug'
-  | 'action_think'
-  | 'react_laugh'
-  | 'react_thankful'
+  | 'talk_argue'
+  | 'talk_yell'
+  | 'talk_whisper'
   | 'sit_idle'
   | 'sit_talk'
-  | 'sit_laugh'
   | 'sit_clap'
+  | 'sit_disbelief'
+  | 'sit_laugh'
+  | 'react_shock'
+  | 'react_shrug'
+  | 'react_laugh'
+  | 'react_clap'
+  | 'react_defeated'
+  | 'react_head_shake'
+  | 'react_nod'
+  | 'react_terrified'
+  | 'react_dance_silly'
   | 'prop_phone'
   | 'prop_typing'
-  | 'prop_pickup_stand'
-  | 'prop_pickup_bend'
-  | 'prop_throw'
+  | 'prop_texting'
+  | 'prop_carry_box'
   | 'action_wave'
-  | 'action_wave_two_hands'
-  | 'action_look_around'
-  | 'crouch_look_around'
-  | 'crouch_peek_corner'
-  | 'react_shock'
-  | 'react_panic'
-  | 'react_defeated'
-  | 'react_angry'
-  | 'react_clap'
-  | 'react_dance_silly'
-  | 'react_dance_twerk';
+  | 'action_point'
+  | 'action_think'
+  | 'action_bow'
+  | 'action_salute';
+
+/** Clean v3.0 16-expression storytelling pack (public/emotions/<id>.png) */
+export type RigEmotionId =
+  | 'neutral'
+  | 'happy'
+  | 'smug'
+  | 'laughing'
+  | 'talking'
+  | 'thinking'
+  | 'confused'
+  | 'suspicious'
+  | 'worried'
+  | 'scared'
+  | 'shocked'
+  | 'deadpan'
+  | 'angry'
+  | 'yelling'
+  | 'sad'
+  | 'exhausted';
+
+/** Legacy v2.1 emotion aliases accepted for backward compatibility with older episodes */
+export type AnyRigEmotionId = RigEmotionId | (string & {});
 
 export type FabricPreset = 'cotton' | 'knit' | 'wool' | 'denim' | 'leather';
 
@@ -46,72 +69,17 @@ export interface RiggedPalette {
 }
 
 export interface RiggedBeat {
-  /** Start frame (local to the actor or scene) */
   startFrame: number;
   action: RigActionId;
-  emotion?: RigEmotionId;
-  /** Playback speed multiplier (default 1.0) */
+  emotion?: AnyRigEmotionId;
   speed?: number;
-  /** Whether to loop this clip (default true for idle/walk/talk, false for one-shots) */
   loop?: boolean;
+  /** Optional world position [x, y, z] at start of this beat (y = 0 keeps feet grounded) */
+  pos?: [number, number, number];
+  /** Optional destination [x, y, z] interpolated smoothly across this beat (prevents treadmill walk) */
+  toPos?: [number, number, number];
+  /** Optional explicit facing yaw in radians (overrides autoFaceMove when provided) */
+  facingY?: number;
+  /** When true (default) and pos -> toPos moves > 0.05m, automatically orient facingY along movement */
+  autoFaceMove?: boolean;
 }
-
-export type RigEmotionId =
-  | 'happy_open'
-  | 'laugh_squint'
-  | 'cute_smile'
-  | 'wink_smile'
-  | 'heart_eyes'
-  | 'peaceful_closed'
-  | 'puppy_sad'
-  | 'joy_blush'
-  | 'giggle_squint'
-  | 'cool_shades'
-  | 'tear_sad'
-  | 'shock_o'
-  | 'cry_waterfall'
-  | 'angry_vein'
-  | 'huff_annoyed'
-  | 'love_bliss'
-  | 'kiss_wink'
-  | 'derp_tongue'
-  | 'star_eyes'
-  | 'dizzy_spiral'
-  | 'playful_tongue'
-  | 'nervous_grit'
-  | 'worried_sweat'
-  | 'cat_smug'
-  | 'neutral_blush'
-  | 'soft_cat_smile'
-  | 'eureka_excited'
-  | 'deadpan_flat'
-  | 'confused_question'
-  | 'surprised_bang'
-  | 'in_love_hearts'
-  | 'sleepy_zzz'
-  | 'content_smile'
-  | 'wink_tongue'
-  | 'happy_cat_squint'
-  | 'begging_plead'
-  | 'crying_laugh'
-  | 'shy_nervous'
-  | 'big_grin'
-  | 'wide_stare_shock'
-  | 'sad_closed'
-  | 'sweet_heart'
-  | 'panic_sweat'
-  | 'furious_steam'
-  | 'star_grin'
-  | 'suspicious_flat'
-  | 'silly_happy_tongue'
-  | 'cute_bow_wink'
-  | 'sparkle_happy'
-  | 'teary_pout'
-  | 'cheeky_grin'
-  | 'bawling_cry'
-  | 'gentle_blush_smile'
-  | 'smug_side_smirk'
-  | 'panic_sweat_heavy'
-  | 'sparkle_plead'
-  | 'lonely_tear'
-  | 'beaming_happy';
