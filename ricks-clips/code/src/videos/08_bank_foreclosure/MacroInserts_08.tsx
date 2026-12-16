@@ -41,7 +41,7 @@ export const CashOnDeedMacro: React.FC<{ localFrame: number }> = ({ localFrame }
         <meshStandardMaterial color="#fef9c3" roughness={0.7} />
       </mesh>
       <SignBoard
-        position={[0, 1.38, -1.35]}
+        position={[0, 1.08, -1.35]}
         width={1.62}
         height={0.68}
         title="HOUSE DEED • 2011"
@@ -108,7 +108,7 @@ export const ForeclosureStampMacro: React.FC<{ localFrame: number }> = ({ localF
         </mesh>
       ) : null}
       <SignBoard
-        position={[0, 1.38, -1.35]}
+        position={[0, 1.08, -1.35]}
         width={1.62}
         height={0.68}
         title="BANK OF AMERICA"
@@ -138,41 +138,53 @@ export const CalendarTearMacro: React.FC<{ localFrame: number }> = ({ localFrame
   const redFlash = month >= 5 && Math.floor(localFrame / 8) % 2 === 0;
   return (
     <MacroStudioStage>
-      {/* 3D Calendar Block */}
-      <group position={[-0.45, 0.85, -0.35]}>
+      {/* 3D Calendar Block with crisp date-grid squares (never blank white!) */}
+      <group position={[-0.36, 0.78, -0.35]}>
         <mesh castShadow>
-          <boxGeometry args={[1.25, 1.35, 0.24]} />
+          <boxGeometry args={[1.05, 1.18, 0.22]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.6} />
         </mesh>
         {/* Red spiral top header */}
-        <mesh position={[0, 0.56, 0.02]}>
-          <boxGeometry args={[1.28, 0.26, 0.26]} />
+        <mesh position={[0, 0.48, 0.02]}>
+          <boxGeometry args={[1.08, 0.24, 0.24]} />
           <meshStandardMaterial color="#dc2626" roughness={0.45} />
         </mesh>
+        {/* 3x4 Calendar date-grid squares so it reads unmistakably as a calendar */}
+        {[-0.3, -0.1, 0.1, 0.3].map((gx, ci) =>
+          [0.18, -0.05, -0.28].map((gy, ri) => (
+            <mesh key={`${ci}-${ri}`} position={[gx, gy, 0.12]}>
+              <boxGeometry args={[0.14, 0.14, 0.015]} />
+              <meshStandardMaterial
+                color={(ri === 0 && ci < month) ? '#ef4444' : '#cbd5e1'}
+                roughness={0.5}
+              />
+            </mesh>
+          ))
+        )}
         {/* Tearing/flying calendar page */}
         <mesh
-          position={[pageRip * 1.4, -pageRip * 0.75, 0.16 + pageRip * 0.6]}
+          position={[pageRip * 1.15, -pageRip * 0.65, 0.16 + pageRip * 0.55]}
           rotation={[pageRip * 1.8, pageRip * 0.9, -pageRip * 1.4]}
         >
-          <boxGeometry args={[1.18, 1.05, 0.02]} />
+          <boxGeometry args={[0.98, 0.88, 0.02]} />
           <meshStandardMaterial color="#fef3c7" roughness={0.65} />
         </mesh>
       </group>
 
-      {/* Empty Glass $0 Bank Payment Jar */}
-      <group position={[0.72, 0.45, 0.15]}>
+      {/* Empty Glass $0 Bank Payment Jar (shifted inward so 100% inside 9:16 safe zone) */}
+      <group position={[0.52, 0.42, 0.12]}>
         <mesh castShadow>
-          <cylinderGeometry args={[0.34, 0.34, 0.82, 20]} />
-          <meshStandardMaterial color="#93c5fd" transparent opacity={0.38} roughness={0.12} metalness={0.2} />
+          <cylinderGeometry args={[0.25, 0.25, 0.72, 20]} />
+          <meshStandardMaterial color="#93c5fd" transparent opacity={0.42} roughness={0.12} metalness={0.2} />
         </mesh>
-        <mesh position={[0, 0.44, 0]}>
-          <cylinderGeometry args={[0.36, 0.36, 0.1, 20]} />
+        <mesh position={[0, 0.38, 0]}>
+          <cylinderGeometry args={[0.27, 0.27, 0.09, 20]} />
           <meshStandardMaterial color="#94a3b8" metalness={0.8} roughness={0.25} />
         </mesh>
       </group>
 
       <SignBoard
-        position={[0, 1.88, -1.25]}
+        position={[0, 1.70, -1.25]}
         width={1.64}
         height={0.72}
         title={`MONTH ${month} OF 5`}
@@ -193,29 +205,29 @@ export const CostTowerMacro: React.FC<{ localFrame: number }> = ({ localFrame })
   return (
     <MacroStudioStage>
       {/* Bar 1: Legal Fees ($2,534) */}
-      <mesh position={[-0.78, hFees / 2, 0]} castShadow>
-        <boxGeometry args={[0.52, Math.max(0.04, hFees), 0.52]} />
+      <mesh position={[-0.56, hFees / 2, 0]} castShadow>
+        <boxGeometry args={[0.40, Math.max(0.04, hFees), 0.40]} />
         <meshStandardMaterial color="#10b981" roughness={0.4} />
       </mesh>
       {/* Bar 2: Moving Truck */}
       <mesh position={[0, hTruck / 2, 0]} castShadow>
-        <boxGeometry args={[0.52, Math.max(0.04, hTruck), 0.52]} />
+        <boxGeometry args={[0.40, Math.max(0.04, hTruck), 0.40]} />
         <meshStandardMaterial color="#f59e0b" roughness={0.4} />
       </mesh>
       {/* Bar 3: Police / Sheriff */}
-      <mesh position={[0.78, hPolice / 2, 0]} castShadow>
-        <boxGeometry args={[0.52, Math.max(0.04, hPolice), 0.52]} />
+      <mesh position={[0.56, hPolice / 2, 0]} castShadow>
+        <boxGeometry args={[0.40, Math.max(0.04, hPolice), 0.40]} />
         <meshStandardMaterial color="#3b82f6" roughness={0.4} />
       </mesh>
       {/* Giant Gold Total Bar slamming across top */}
       {localFrame >= 72 ? (
-        <mesh position={[0, 1.18 + (1 - totalDrop) * 1.4, 0]} castShadow>
-          <boxGeometry args={[2.25, 0.24, 0.58]} />
+        <mesh position={[0, 1.14 + (1 - totalDrop) * 1.4, 0]} castShadow>
+          <boxGeometry args={[1.64, 0.22, 0.46]} />
           <meshStandardMaterial color="#eab308" metalness={0.65} roughness={0.25} />
         </mesh>
       ) : null}
       <SignBoard
-        position={[0, 1.92, -1.25]}
+        position={[0, 1.72, -1.25]}
         width={1.66}
         height={0.74}
         title="FEES + TRUCK + POLICE"

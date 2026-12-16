@@ -152,8 +152,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_WAIT_CALENDAR - 3, pos: [-0.25, 1.95, 1.85], lookAt: [0.15, 1.85, -2.2], fov: 38, pace: 'story' },
 
       // 5b. MACRO INSERT 3 (1296..1513): Flying 3D Calendar Pages (Month 1->5) + Empty $0 Jar!
-      { frame: F_WAIT_CALENDAR, pos: [0.0, 2.15, 3.55], lookAt: [0, 1.05, -0.45], fov: 44, pace: 'action', cut: true },
-      { frame: S.twist_raid - 3, pos: [0.25, 1.95, 3.05], lookAt: [0, 1.05, -0.45], fov: 40, pace: 'action' },
+      { frame: F_WAIT_CALENDAR, pos: [0.0, 2.05, 3.95], lookAt: [0, 0.95, -0.35], fov: 44, pace: 'action', cut: true },
+      { frame: S.twist_raid - 3, pos: [0.2, 1.88, 3.55], lookAt: [0, 0.95, -0.35], fov: 42, pace: 'action' },
 
       // 6a. Seizure Order (1513..1715): Courtroom — Special Seizure Order issued
       { frame: S.twist_raid, pos: [-0.2, 1.85, 3.1], lookAt: [-0.2, 1.65, -1.8], fov: 42, pace: 'action', cut: true },
@@ -180,8 +180,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_MACRO_COSTS - 3, pos: [0.0, 1.75, 3.95], lookAt: [0, 1.55, -0.8], fov: 44, pace: 'calm' },
 
       // 9b. MACRO INSERT 4 (2365..2490): Rising 3D Cost-Stacking Bar Tower (Fees + Truck + Police = $5,772!)
-      { frame: F_MACRO_COSTS, pos: [0.0, 2.25, 3.85], lookAt: [0, 1.05, -0.35], fov: 44, pace: 'action', cut: true },
-      { frame: F_END_OUTDOOR - 3, pos: [0.35, 2.05, 3.45], lookAt: [0, 1.05, -0.35], fov: 42, pace: 'action' },
+      { frame: F_MACRO_COSTS, pos: [0.0, 2.15, 4.35], lookAt: [0, 0.95, -0.35], fov: 44, pace: 'action', cut: true },
+      { frame: F_END_OUTDOOR - 3, pos: [0.25, 1.95, 3.95], lookAt: [0, 0.95, -0.35], fov: 42, pace: 'action' },
 
       // 9c. Ending Outdoor Pullback (2490..2708): Triumphant Pullback outside Bank with Truck & Police Cruiser
       { frame: F_END_OUTDOOR, pos: [0.0, 3.4, 13.4], lookAt: [0, 1.65, -1.2], fov: 54, pace: 'calm', cut: true },
@@ -395,7 +395,7 @@ export const SetBefore: React.FC<P> = ({ f }) => {
               headSlot={<HeadAddon kind="hat_cap" color="#1f2937" />}
               carriedPropSlot={
                 moverCarryingChair ? (
-                  <OfficeChair3D position={[0, -0.35, -0.05]} rotationY={Math.PI} scale={0.72} />
+                  <group position={[0.28, -0.38, 0.08]} rotation={[0.15, 0, Math.PI / 2]} scale={0.55}><OfficeChair3D position={[0, 0, 0]} /></group>
                 ) : undefined
               }
             />

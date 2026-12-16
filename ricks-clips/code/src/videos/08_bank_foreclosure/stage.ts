@@ -76,7 +76,7 @@ export const WARREN_BEATS: RiggedBeat[] = [
 
 export const JUDGE_BEATS: RiggedBeat[] = [
   { startFrame: 0, action: 'walk_normal', emotion: 'smug', pos: [1.35, 0, 3.2], toPos: [0.45, 0, 0.85], autoFaceMove: true },
-  { startFrame: F_SETUP_NOTICE, action: 'walk_normal', emotion: 'smug', pos: [1.35, 0, 3.2], toPos: [0.45, 0, 0.85], autoFaceMove: true },
+  { startFrame: F_SETUP_NOTICE, action: 'walk_normal', emotion: 'smug', pos: [0.85, 0, 2.25], toPos: [0.42, 0, 0.85], autoFaceMove: true },
   { startFrame: S.xray_wait, action: 'talk_argue', emotion: 'angry', pos: [0, 0.42, -2.55], facingY: 0 },
   { startFrame: S.twist_raid, action: 'action_point', emotion: 'neutral', pos: [0, 0.42, -2.55], facingY: 0 },
 ];
