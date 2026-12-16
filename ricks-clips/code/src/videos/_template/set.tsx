@@ -1,81 +1,126 @@
-// TEMPLATE set: Dastavez-Noir 6m diorama + dressed oak/brass counter + EvidenceSlam3D + CutawayStage diagram beat.
-import React from 'react';
+// v3.0 TEMPLATE set: 360 WorldShell + locked <DeskStation /> + <RiggedActor /> + live-tracking <SplineCamera />.
+// Zero DioramaPlinth, zero CutawayStage, zero manual blind lookAt coordinates.
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import type {Tod} from '../../engine/look/look';
-import {DioramaPlinth, EvidenceSlam3D, CutawayStage} from '../../engine/diorama';
-import type {Stage} from './stage';
+import type { Tod } from '../../engine/look/look';
+import { RiggedActor, seqRigged, HeadAddon, ChestAddon } from '../../engine/chars_rigged';
+import {
+  WorldShell,
+  DustMotes,
+  DeskStation,
+  SplineCamera,
+  buildCameraIntent,
+  type CameraKeyframe,
+  type RoomBounds,
+} from '../../engine/world360';
+import { PALETTES } from './cast';
+import { HERO_BEATS, STAFF_BEATS, type Stage } from './stage';
+import { SHOT_START as S } from './timeline';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};
+export const AUDIO: { voice: string | null; bed: string | null } = { voice: null, bed: null };
 export const useSetData = () => null;
 
-const BOX = new THREE.BoxGeometry(1, 1, 1);
-const CYL = new THREE.CylinderGeometry(1, 1, 1, 20);
-const SPH = new THREE.SphereGeometry(1, 16, 12);
+const ROOM_BOUNDS: RoomBounds = { minX: -5.2, maxX: 5.2, minY: 0.4, maxY: 4.2, minZ: -4.5, maxZ: 5.5 };
 
-const MAT_DESK_BODY = new THREE.MeshStandardMaterial({color: '#2e221b', roughness: 0.82, metalness: 0.06});
-const MAT_DESK_TOP = new THREE.MeshStandardMaterial({color: '#734b2e', roughness: 0.62, metalness: 0.08});
-const MAT_BRASS = new THREE.MeshStandardMaterial({color: '#cfa042', roughness: 0.34, metalness: 0.45});
-const MAT_MANILA = new THREE.MeshStandardMaterial({color: '#dfbe7a', roughness: 0.82, metalness: 0.03});
-const MAT_MANILA_ALT = new THREE.MeshStandardMaterial({color: '#ebd7a4', roughness: 0.84, metalness: 0.03});
-const MAT_RIBBON = new THREE.MeshStandardMaterial({color: '#b82e28', roughness: 0.72, metalness: 0.05});
-const MAT_LAMP_SHADE = new THREE.MeshStandardMaterial({color: '#1c6346', roughness: 0.42, metalness: 0.14});
-const MAT_BULB = new THREE.MeshStandardMaterial({color: '#ffe8b0', emissive: '#ffbf60', emissiveIntensity: 1.6, roughness: 0.25});
+const getHeroPose = (frame: number) => {
+  const b = seqRigged(frame, HERO_BEATS);
+  return { pos: b.position ?? ([0, 0, 0] as [number, number, number]), facingY: b.rotationY ?? 0 };
+};
 
-type P = {d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
-export const SetBefore: React.FC<P> = ({f, st}) => (
-  <>
-    <DioramaPlinth size={6.0} floorColor="#2a2f3a" trimColor="#c79546" backdropColor="#151922" />
-    {!st.isCutaway && (
-      <>
-        <group position={[0, 0, -0.65]}>
-          <mesh geometry={BOX} material={MAT_DESK_BODY} position={[0, 0.39, 0]} scale={[1.48, 0.78, 0.62]} castShadow receiveShadow />
-          <mesh geometry={BOX} material={MAT_DESK_TOP} position={[0, 0.81, 0]} scale={[1.60, 0.06, 0.72]} castShadow receiveShadow />
-          <mesh geometry={BOX} material={MAT_BRASS} position={[0, 0.775, 0]} scale={[1.62, 0.022, 0.74]} castShadow receiveShadow />
+const getStaffPose = (frame: number) => {
+  const b = seqRigged(frame, STAFF_BEATS);
+  return { pos: b.position ?? ([1.5, 0, 0.4] as [number, number, number]), facingY: b.rotationY ?? -0.6 };
+};
 
-          <group position={[-0.44, 0.84, 0.08]}>
-            <mesh geometry={BOX} material={MAT_MANILA} position={[0, 0.018, 0]} rotation={[0, 0.08, 0]} scale={[0.34, 0.034, 0.24]} castShadow receiveShadow />
-            <mesh geometry={BOX} material={MAT_MANILA_ALT} position={[0.015, 0.052, -0.01]} rotation={[0, -0.14, 0]} scale={[0.33, 0.032, 0.23]} castShadow receiveShadow />
-            <mesh geometry={BOX} material={MAT_MANILA} position={[-0.01, 0.084, 0.01]} rotation={[0, 0.22, 0]} scale={[0.31, 0.028, 0.22]} castShadow receiveShadow />
-            <mesh geometry={BOX} material={MAT_RIBBON} position={[-0.01, 0.085, 0.01]} rotation={[0, 0.22, 0]} scale={[0.03, 0.034, 0.23]} />
-          </group>
+type P = { d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod };
 
-          <mesh geometry={CYL} material={MAT_RIBBON} position={[0.05, 0.895, 0.14]} scale={[0.048, 0.11, 0.048]} castShadow />
-          <mesh geometry={CYL} material={MAT_BRASS} position={[0.05, 0.85, 0.14]} scale={[0.062, 0.022, 0.062]} castShadow />
+export const SetBefore: React.FC<P> = ({ f }) => {
+  const hero = seqRigged(f, HERO_BEATS);
+  const staff = seqRigged(f, STAFF_BEATS);
 
-          <group position={[0.50, 0.84, -0.02]}>
-            <mesh geometry={CYL} material={MAT_BRASS} position={[0, 0.018, 0]} scale={[0.09, 0.034, 0.09]} castShadow />
-            <mesh geometry={CYL} material={MAT_BRASS} position={[0, 0.14, -0.02]} rotation={[0.12, 0, 0]} scale={[0.016, 0.24, 0.016]} castShadow />
-            <mesh geometry={CYL} material={MAT_LAMP_SHADE} position={[0, 0.25, 0.03]} rotation={[0.18, 0, Math.PI / 2]} scale={[0.072, 0.21, 0.072]} castShadow />
-            <mesh geometry={SPH} material={MAT_BULB} position={[0, 0.215, 0.035]} scale={[0.024, 0.02, 0.024]} />
-          </group>
-        </group>
+  const camKeys: CameraKeyframe[] = useMemo(
+    () => [
+      ...buildCameraIntent({
+        intent: 'HOOK_ORBIT_PULLBACK',
+        triggerFrame: 0,
+        durationFrames: Math.max(30, (S.quote ?? 90) - 5),
+        target: [0, 1.35, 0.8],
+        getActorPose: getHeroPose,
+        cut: true,
+      }),
+      ...buildCameraIntent({
+        intent: 'DIALOGUE_2SHOT_TO_OTS',
+        triggerFrame: S.quote ?? 90,
+        durationFrames: Math.max(30, (S.ending ?? 180) - (S.quote ?? 90) - 5),
+        target: [1.5, 1.35, 0.4],
+        getActorPose: getStaffPose,
+        cut: true,
+      }),
+      ...buildCameraIntent({
+        intent: 'KARMIC_CALM_ENDING',
+        triggerFrame: S.ending ?? 180,
+        durationFrames: 90,
+        target: [0, 1.35, 0.6],
+        getActorPose: getHeroPose,
+        cut: true,
+      }),
+    ],
+    []
+  );
 
-        <EvidenceSlam3D
-          kicker="EXHIBIT #01"
-          text="15 / 16"
-          sub="DASTAVEZ-NOIR DIORAMA"
-          atFrame={24}
-          frame={f}
-          position={[0, 1.66, -0.58]}
-          scale={0.84}
-          tone="gold"
+  const isTypingAtDesk = hero.action === 'prop_typing';
+
+  return (
+    <>
+      <WorldShell preset="indoor_lounge" />
+      <DustMotes count={40} bounds={[8, 4, 8]} />
+      <SplineCamera keyframes={camKeys} roomBounds={ROOM_BOUNDS} />
+
+      {/* Locked DeskStation: laptop screen ALWAYS faces the seated actor */}
+      <DeskStation position={[0, 0, -0.2]} rotationY={0}>
+        {isTypingAtDesk ? (
+          <RiggedActor
+            action={hero.action}
+            fromAction={hero.fromAction}
+            blend={hero.blend}
+            localFrame={hero.localFrame}
+            emotion={hero.emotion}
+            palette={PALETTES.hero}
+            headSlot={<HeadAddon kind="hair_parted" color="#261c17" />}
+            chestSlot={<ChestAddon kind="suit_tie" color="#2a4d8f" accent="#d9a441" />}
+          />
+        ) : null}
+      </DeskStation>
+
+      {!isTypingAtDesk ? (
+        <RiggedActor
+          position={hero.position ?? [0, 0, 0.6]}
+          rotationY={hero.rotationY ?? 0}
+          action={hero.action}
+          fromAction={hero.fromAction}
+          blend={hero.blend}
+          localFrame={hero.localFrame}
+          emotion={hero.emotion}
+          palette={PALETTES.hero}
+          headSlot={<HeadAddon kind="hair_parted" color="#261c17" />}
+          chestSlot={<ChestAddon kind="suit_tie" color="#2a4d8f" accent="#d9a441" />}
         />
-      </>
-    )}
+      ) : null}
 
-    <CutawayStage
-      active={st.isCutaway}
-      frame={f}
-      atFrame={120}
-      callout="15 vs 16"
-      sublabel="SHORTFALL PROOF"
-      arrows={true}
-      position={[0, 1.35, -0.55]}
-      scale={1.0}
-    >
-      <mesh geometry={CYL} material={MAT_MANILA} position={[-0.25, 0, 0]} scale={[0.24, 0.05, 0.24]} rotation={[Math.PI / 2, 0, 0]} />
-      <mesh geometry={CYL} material={MAT_BRASS} position={[0.25, 0, 0]} scale={[0.24, 0.05, 0.24]} rotation={[Math.PI / 2, 0, 0]} />
-    </CutawayStage>
-  </>
-);
+      <RiggedActor
+        position={staff.position ?? [1.5, 0, 0.4]}
+        rotationY={staff.rotationY ?? -0.6}
+        action={staff.action}
+        fromAction={staff.fromAction}
+        blend={staff.blend}
+        localFrame={staff.localFrame}
+        emotion={staff.emotion}
+        palette={PALETTES.staff}
+        headSlot={<HeadAddon kind="hair_bun" color="#221916" />}
+        chestSlot={<ChestAddon kind="airline_scarf_badge" color="#c99b44" />}
+      />
+    </>
+  );
+};
+
 export const SetAfter: React.FC<P> = () => null;

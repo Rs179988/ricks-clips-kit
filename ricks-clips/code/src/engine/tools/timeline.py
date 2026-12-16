@@ -89,6 +89,10 @@ word_speaker = {}
 for st, en, who, role, label in raw_spans:
     if not W:
         continue
+    matched_in_span = sum(1 for k in range(st, en) if k in idx)
+    span_len = max(1, en - st)
+    if matched_in_span / span_len < 0.5:
+        print(f"WARN: [speak:{who}:{role}:{label}] matched only {matched_in_span}/{span_len} words against words.json — verify Roman Hindi spelling!", file=sys.stderr)
     wi0 = wordOf(st)
     wi1 = max(wi0, wordEndOf(en - 1))
     sf = round(W[wi0][1] * 30)
@@ -122,7 +126,7 @@ export const WORDS: [string, number, number][] = {J(words)};
 export const CAPS: [number, number][] = {J(caps)};
 export const SHOT_START: Record<string, number> = {J({k: round(v * 30) for k, v in shot_real.items()})};
 export const SHOT_REAL: Record<string, number> = {J(shot_real)};
-export const WORDS_REAL: [string, number, number][] = {J(words)};
+export const WORDS_REAL: [string, number, number][] = WORDS;
 export const SPEAKER_SPANS: {{who: string; role?: 'protag' | 'antag' | 'other'; label?: string; startFrame: number; endFrame: number}}[] = {J(speaker_spans)};
 export const END_REAL = {dur:.2f};
 export const VOICE_END = {dur:.3f};

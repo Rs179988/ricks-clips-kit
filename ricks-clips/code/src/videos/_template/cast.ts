@@ -1,31 +1,21 @@
-// TEMPLATE custom story cast: every new story registers its own matte-vinyl 3D characters here.
-import {registerStoryCast} from '../../engine/chars/charparts';
+// v3.0 TEMPLATE cast: Dynamic PBR palettes for <RiggedActor /> (never reuse across stories).
+import type { RiggedPalette } from '../../engine/chars_rigged';
 
-export const STORY_CAST = {
-  protagonist: {
-    skin: '#b87f58',
-    hair: '#1e1612',
-    hairStyle: 'parted' as const,
-    outfit: 'kurta' as const,
-    primaryColor: '#e09f3e',
-    pantsColor: '#e8decb',
-    accentColor: '#7a3b22',
-    glasses: true,
-    mustache: true,
-    propAccent: '#c4322a',
+export const PALETTES: Record<'hero' | 'staff', RiggedPalette> = {
+  hero: {
+    skin: '#ebc19d',
+    shirt: '#2a4d8f',
+    pants: '#1f2430',
+    shoes: '#1a1817',
+    shirtFabric: 'cotton',
+    pantsFabric: 'denim',
   },
-  official: {
-    skin: '#c4916a',
-    hair: '#2a2220',
-    hairStyle: 'turban' as const,
-    hatCol: '#2f5e6e',
-    hatBand: '#e5a93c',
-    outfit: 'uniform' as const,
-    primaryColor: '#364558',
-    accentColor: '#e5a93c',
-    mustache: true,
-    wide: 1.08,
+  staff: {
+    skin: '#f0c7a8',
+    shirt: '#7a2b36',
+    pants: '#1b1f29',
+    shoes: '#18181f',
+    shirtFabric: 'wool',
+    pantsFabric: 'wool',
   },
 };
-
-registerStoryCast(STORY_CAST);

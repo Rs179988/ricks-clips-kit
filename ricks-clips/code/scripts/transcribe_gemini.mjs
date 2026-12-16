@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Stage 3 Gemini Audio Transcription & Exact Frame Alignment CLI.
+ * Stage 3 Gemini Audio Transcription & Exact Frame Alignment CLI (v3.0).
  * Uses verified live Gemini transcription model `gemini-transcribe-1` via @google/genai (v1alpha).
  * Reads GEMINI_API_KEY strictly from environment (never hardcoded).
  */
@@ -12,12 +12,14 @@ import path from 'node:path';
 export const GEMINI_TRANSCRIBE_MODEL = 'gemini-transcribe-1';
 
 const USAGE = `Usage:
+  node scripts/transcribe_gemini.mjs --story <id> [--input <audio>] [--lang auto|en-US|hi-IN]
   node scripts/transcribe_gemini.mjs --input <audio.(wav|mp3|m4a|mpeg)> --out <words.json> [options]
 
 Options:
-  --input <path>      Required input audio file (never edited in timing/speed)
-  --out <path>        Required output words.json path (writes <out>, .meta.json, .txt)
-  --prep-wav <path>   Optional gain-only -16 LUFS 48kHz WAV export for Remotion public/<id>/voice.wav
+  --story <id>        Shortcut: auto-finds voice_inbox/<id>.*, writes public/<id>/voice.wav & src/videos/<id>/source/words.json
+  --input <path>      Input audio file (never edited in timing/speed)
+  --out <path>        Output words.json path (writes <out>, .meta.json, .txt)
+  --prep-wav <path>   Gain-only -16 LUFS 48kHz WAV export for Remotion public/<id>/voice.wav (transcribed directly when set)
   --script <path>     Optional script.txt to pass customVocabulary terms to gemini-transcribe-1
   --lang <code|auto>  Optional BCP-47 language code hint (e.g. en-US, hi-IN, or auto)
   --fps <number>      Frame rate for startFrame/endFrame metadata (default: 30)
@@ -34,15 +36,38 @@ const flag = (name, def = null) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
 
-const inputPath = flag('--input');
-const outPath = flag('--out');
-const prepWavPath = flag('--prep-wav');
-const scriptPath = flag('--script');
+const storyId = flag('--story');
+let inputPath = flag('--input');
+let outPath = flag('--out');
+let prepWavPath = flag('--prep-wav');
+let scriptPath = flag('--script');
 const lang = flag('--lang', 'auto');
 const fps = Number(flag('--fps', '30')) || 30;
 
+if (storyId) {
+  if (!outPath) outPath = path.join('src/videos', storyId, 'source/words.json');
+  if (!prepWavPath) prepWavPath = path.join('public', storyId, 'voice.wav');
+  const defaultScript = path.join('src/videos', storyId, 'source/script.txt');
+  if (!scriptPath && fs.existsSync(defaultScript)) scriptPath = defaultScript;
+  if (!inputPath) {
+    const inboxDir = path.resolve(process.cwd(), '../../voice_inbox');
+    if (fs.existsSync(inboxDir)) {
+      const audioExts = new Set(['.wav', '.mp3', '.m4a', '.mpeg', '.aac', '.ogg', '.flac']);
+      const matches = fs
+        .readdirSync(inboxDir)
+        .filter((f) => audioExts.has(path.extname(f).toLowerCase()) && path.parse(f).name.toLowerCase() === storyId.toLowerCase());
+      if (matches.length === 1) {
+        inputPath = path.join(inboxDir, matches[0]);
+      } else if (matches.length > 1) {
+        console.error(`Ambiguous audio files for --story ${storyId} in voice_inbox/: ${matches.join(', ')}. Pass --input explicitly.`);
+        process.exit(2);
+      }
+    }
+  }
+}
+
 if (!inputPath || !outPath) {
-  console.error('Error: --input and --out are required.\n' + USAGE);
+  console.error('Error: --input and --out (or --story <id> with matching voice_inbox/<id>.*) are required.\n' + USAGE);
   process.exit(2);
 }
 if (!fs.existsSync(inputPath)) {
@@ -73,8 +98,17 @@ function parseOffsetSec(v) {
   return m ? Number(m[1]) : 0;
 }
 
+function probeDurationSec(file) {
+  const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], {
+    encoding: 'utf8',
+  });
+  const val = Number((r.stdout || '').trim());
+  return Number.isFinite(val) ? val : null;
+}
+
 function prepVoiceGainOnly(src, dst) {
   fs.mkdirSync(path.dirname(dst), {recursive: true});
+  const inDur = probeDurationSec(src);
   const pass1 = spawnSync(
     'ffmpeg',
     ['-nostats', '-i', src, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
@@ -94,6 +128,10 @@ function prepVoiceGainOnly(src, dst) {
     stdio: 'inherit',
   });
   if ((pass2.status ?? 1) !== 0) throw new Error('ffmpeg gain-only normalization failed');
+  const outDur = probeDurationSec(dst);
+  if (inDur !== null && outDur !== null && Math.abs(outDur - inDur) > 0.15) {
+    throw new Error(`Duration guard failed: input=${inDur.toFixed(3)}s vs output=${outDur.toFixed(3)}s (diff > 0.15s)`);
+  }
 }
 
 function buildCustomVocab(file) {
@@ -112,22 +150,25 @@ async function main() {
     console.log(`Prepared gain-only -16 LUFS WAV: ${prepWavPath}`);
   }
 
+  // Transcribe the exact prepared WAV whenever --prep-wav is set so timestamps match Remotion 1:1 (zero VBR MP3 drift)
+  const transcribeTarget = prepWavPath && fs.existsSync(prepWavPath) ? prepWavPath : inputPath;
+
   const ai = new GoogleGenAI({apiKey, httpOptions: {apiVersion: 'v1alpha'}});
   const customVocabulary = buildCustomVocab(scriptPath);
 
-  const fileSize = fs.statSync(inputPath).size;
+  const fileSize = fs.statSync(transcribeTarget).size;
   let uploaded = null;
   let audioPart = null;
   if (fileSize <= 18 * 1024 * 1024) {
-    console.log(`Transcribing ${path.basename(inputPath)} inline via ${GEMINI_TRANSCRIBE_MODEL}...`);
-    audioPart = createPartFromBase64(fs.readFileSync(inputPath).toString('base64'), mimeFor(inputPath));
+    console.log(`Transcribing ${path.basename(transcribeTarget)} inline via ${GEMINI_TRANSCRIBE_MODEL}...`);
+    audioPart = createPartFromBase64(fs.readFileSync(transcribeTarget).toString('base64'), mimeFor(transcribeTarget));
   } else {
-    console.log(`Uploading ${path.basename(inputPath)} for ${GEMINI_TRANSCRIBE_MODEL}...`);
+    console.log(`Uploading ${path.basename(transcribeTarget)} for ${GEMINI_TRANSCRIBE_MODEL}...`);
     uploaded = await ai.files.upload({
-      file: inputPath,
-      config: {mimeType: mimeFor(inputPath)},
+      file: transcribeTarget,
+      config: {mimeType: mimeFor(transcribeTarget)},
     });
-    audioPart = createPartFromUri(uploaded.uri, uploaded.mimeType || mimeFor(inputPath));
+    audioPart = createPartFromUri(uploaded.uri, uploaded.mimeType || mimeFor(transcribeTarget));
   }
 
   try {

@@ -16,7 +16,8 @@
     "render:rtx": "node scripts/render_rtx.mjs",
     "transcribe": "node scripts/transcribe_gemini.mjs",
     "sfx": "python3 src/engine/tools/sfx_synth.py public/sfx",
-    "stability": "tsx --tsconfig src/videos/01_example/tsconfig.json src/engine/check/check_stability.ts"
+    "stability": "tsx --tsconfig src/videos/01_example/tsconfig.json src/engine/check/check_stability.ts",
+    "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
     "@fontsource/archivo-black": "5.3.1",
@@ -41,5 +42,8 @@
     "@types/three": "0.187.0",
     "tsx": "4.23.16",
     "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

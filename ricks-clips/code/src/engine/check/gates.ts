@@ -23,9 +23,10 @@ import {logic} from './check_logic';
 import {GATE_WAIVERS} from '@story/solids';
 import {stability} from './check_stability';
 import {captions, sfx} from './check_av';
+import {riggedChecks} from './check_rigged';
 
 const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
-  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK', 'SFXLOW'];
+  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK', 'SFXLOW', 'TREADMILL_WALK', 'EMOTION_FLICKER', 'CAMERA_TARGET_MISS'];
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
@@ -52,7 +53,7 @@ for (let fr = 0; fr < TOTAL; fr++) {
 for (const i of check(2, 0, TOTAL)) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
 // ---- stability + captions + sfx (Ricks-clips) ----
-for (const i of [...stability(), ...captions(), ...sfx()]) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
+for (const i of [...stability(), ...captions(), ...sfx(), ...riggedChecks()]) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
 // ---- report ----
 const waived = (g: G) => GATE_WAIVERS.some((w) => w.key === g.key && w.kind === g.kind);
