@@ -60,7 +60,7 @@ const OUTDOOR_BOUNDS: RoomBounds = {
   minY: 0.45,
   maxY: 9.0,
   minZ: -4.5,
-  maxZ: 15.0,
+  maxZ: 17.0,
 };
 
 type ActiveSet = 'florida_home' | 'bank_street' | 'bank_interior' | 'courtroom';
@@ -96,8 +96,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_HOOK_TRUCK - 3, pos: [0.8, 2.4, 8.8], lookAt: [0, 1.7, -1.6], fov: 46, pace: 'action' },
 
       // 1b. Hook (135..277): Wide elevated street shot showing FULL Moving Truck + FULL Police Cruiser + Bank Facade + Clear Center Walkway
-      { frame: F_HOOK_TRUCK, pos: [0.0, 3.6, 12.6], lookAt: [0, 1.75, -1.8], fov: 52, pace: 'action', cut: true },
-      { frame: S.bridge - 3, pos: [0.4, 2.9, 10.2], lookAt: [0, 1.55, -1.2], fov: 48, pace: 'story' },
+      { frame: F_HOOK_TRUCK, pos: [0.0, 3.8, 14.4], lookAt: [0, 1.65, -1.5], fov: 54, pace: 'action', cut: true },
+      { frame: S.bridge - 3, pos: [0.3, 3.2, 12.2], lookAt: [0, 1.55, -1.2], fov: 52, pace: 'story' },
 
       // 2. Bridge (277..437): Bank Interior — Clean unobstructed view of panicked Manager (hands up) + Mover carrying Chair overhead
       { frame: S.bridge, pos: [-0.35, 1.85, 3.2], lookAt: [-0.25, 1.48, -1.28], fov: 42, pace: 'calm', cut: true },
@@ -125,8 +125,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_RAID_STREET - 3, pos: [0.25, 1.75, 2.45], lookAt: [-0.2, 1.68, -1.8], fov: 38, pace: 'action' },
 
       // 6b. Street Raid (1715..1842): Wide street shot showing FULL Moving Truck + Police Cruiser + 3-lane march down clear center path
-      { frame: F_RAID_STREET, pos: [0.0, 3.5, 12.6], lookAt: [0, 1.7, -1.8], fov: 52, pace: 'action', cut: true },
-      { frame: S.quote_lawyer - 3, pos: [0.0, 2.8, 9.8], lookAt: [0, 1.5, -1.4], fov: 48, pace: 'action' },
+      { frame: F_RAID_STREET, pos: [0.0, 3.8, 14.4], lookAt: [0, 1.65, -1.5], fov: 54, pace: 'action', cut: true },
+      { frame: S.quote_lawyer - 3, pos: [0.0, 3.2, 12.0], lookAt: [0, 1.5, -1.3], fov: 52, pace: 'action' },
 
       // 7. Lawyer Quote (1842..1991): Clean front-angle CU on Lawyer slamming Seizure Order onto counter
       { frame: S.quote_lawyer, pos: [0.95, 1.62, -1.05], lookAt: [0.15, 1.38, 0.32], fov: 38, pace: 'action', cut: true },
@@ -145,8 +145,8 @@ export const SetBefore: React.FC<P> = ({ f }) => {
       { frame: F_END_OUTDOOR - 3, pos: [0.0, 1.76, 3.85], lookAt: [0, 1.55, -0.8], fov: 44, pace: 'calm' },
 
       // 9b. Ending Outdoor Pullback (2490..2708): Full wide pullback outside Bank with Truck & Police Cruiser cleanly visible
-      { frame: F_END_OUTDOOR, pos: [0.0, 2.8, 10.6], lookAt: [0, 1.65, -1.2], fov: 50, pace: 'calm', cut: true },
-      { frame: 2708, pos: [0.0, 3.5, 12.8], lookAt: [0, 1.85, -1.6], fov: 52, pace: 'calm' },
+      { frame: F_END_OUTDOOR, pos: [0.0, 3.4, 13.4], lookAt: [0, 1.65, -1.2], fov: 54, pace: 'calm', cut: true },
+      { frame: 2708, pos: [0.0, 3.9, 14.8], lookAt: [0, 1.75, -1.5], fov: 54, pace: 'calm' },
     ],
     []
   );
@@ -362,7 +362,7 @@ export const SetBefore: React.FC<P> = ({ f }) => {
           emotion={mover.emotion}
           palette={PALETTES.mover}
           headSlot={<HeadAddon kind="hat_cap" color="#1f2937" />}
-          carriedPropSlot={moverCarryingChair ? <OfficeChair3D scale={0.92} /> : undefined}
+          carriedPropSlot={moverCarryingChair ? <OfficeChair3D position={[0, -0.34, 0]} scale={0.88} /> : undefined}
         />
       ) : null}
     </>

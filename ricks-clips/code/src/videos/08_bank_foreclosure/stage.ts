@@ -29,7 +29,7 @@ export const LAWYER_BEATS: RiggedBeat[] = [
   { startFrame: S.quote_lawyer, action: 'action_point', armPose: 'slam_counter', emotion: 'angry', pos: [0.15, 0, 0.32], facingY: Math.PI },
   { startFrame: 1909, action: 'talk_argue', armPose: 'point_forward', emotion: 'angry', pos: [0.15, 0, 0.32], facingY: Math.PI },
   { startFrame: S.quote_mgr2, action: 'idle_confident', emotion: 'smug', pos: [0.45, 0, 0.45], facingY: Math.PI },
-  { startFrame: S.ending, action: 'idle_confident', armPose: 'hand_over', emotion: 'smug', pos: [0.15, 0, 0.45], facingY: 0.12 },
+  { startFrame: S.ending, action: 'idle_confident', armPose: 'hand_over', emotion: 'smug', pos: [0.68, 0, 0.55], facingY: 0.06 },
   { startFrame: F_END_OUTDOOR, action: 'react_clap', emotion: 'happy', pos: [0.85, 0, 1.8], facingY: 0.08 },
 ];
 
@@ -48,9 +48,9 @@ export const MANAGER_BEATS: RiggedBeat[] = [
 // 3. Repo Mover carrying 3D Office Chair OVERHEAD (Left walkway x = -0.95 — |dx| >= 0.95m from Police 0.0 & 100% clear of Truck at x = -4.2!)
 export const MOVER_BEATS: RiggedBeat[] = [
   { startFrame: 0, action: 'idle_neutral', emotion: 'neutral', pos: [-0.95, 0, 2.2], facingY: 0 },
-  { startFrame: F_HOOK_TRUCK, action: 'walk_normal', armPose: 'carry_overhead', emotion: 'happy', pos: [-0.95, 0, -1.5], toPos: [-0.95, 0, 2.8], autoFaceMove: true },
+  { startFrame: F_HOOK_TRUCK, action: 'walk_normal', armPose: 'carry_overhead', emotion: 'happy', pos: [-0.85, 0, -1.5], toPos: [-0.85, 0, 2.8], autoFaceMove: true },
   { startFrame: S.bridge, action: 'walk_normal', armPose: 'carry_overhead', emotion: 'neutral', pos: [-1.45, 0, 0.55], toPos: [-1.35, 0, 2.45], autoFaceMove: true },
-  { startFrame: F_RAID_STREET, action: 'walk_normal', emotion: 'neutral', pos: [-0.95, 0, 3.2], toPos: [-0.95, 0, -1.6], autoFaceMove: true },
+  { startFrame: F_RAID_STREET, action: 'walk_normal', emotion: 'neutral', pos: [-0.85, 0, 3.2], toPos: [-0.85, 0, -1.6], autoFaceMove: true },
   { startFrame: S.quote_lawyer, action: 'idle_neutral', emotion: 'neutral', pos: [-1.65, 0, 0.75], facingY: 0.35 },
   { startFrame: S.quote_mgr2, action: 'walk_normal', armPose: 'carry_overhead', emotion: 'happy', pos: [-1.65, 0, 0.65], toPos: [-1.15, 0, 2.55], autoFaceMove: true },
   { startFrame: S.ending, action: 'idle_confident', emotion: 'smug', pos: [-1.55, 0, 1.35], facingY: 0.28 },
@@ -95,10 +95,10 @@ export const RIGGED_MANIFEST: RiggedManifest = {
   },
   // v3.2 Obstacle AABBs: mathematically guarantee ZERO aar-paar vehicle clipping!
   obstacles: [
-    { id: 'moving_truck_hook', minX: -5.8, maxX: -2.2, minZ: -2.2, maxZ: 0.8, startFrame: F_HOOK_TRUCK, endFrame: S.bridge - 1 },
-    { id: 'police_cruiser_hook', minX: 2.2, maxX: 5.8, minZ: -2.0, maxZ: 0.8, startFrame: F_HOOK_TRUCK, endFrame: S.bridge - 1 },
-    { id: 'moving_truck_raid', minX: -5.8, maxX: -2.2, minZ: -2.2, maxZ: 0.8, startFrame: F_RAID_STREET, endFrame: S.quote_lawyer - 1 },
-    { id: 'police_cruiser_raid', minX: 2.2, maxX: 5.8, minZ: -2.0, maxZ: 0.8, startFrame: F_RAID_STREET, endFrame: S.quote_lawyer - 1 },
+    { id: 'moving_truck_hook', minX: -5.0, maxX: -1.7, minZ: -2.2, maxZ: 0.8, startFrame: F_HOOK_TRUCK, endFrame: S.bridge - 1 },
+    { id: 'police_cruiser_hook', minX: 1.7, maxX: 5.0, minZ: -2.0, maxZ: 0.8, startFrame: F_HOOK_TRUCK, endFrame: S.bridge - 1 },
+    { id: 'moving_truck_raid', minX: -5.0, maxX: -1.7, minZ: -2.2, maxZ: 0.8, startFrame: F_RAID_STREET, endFrame: S.quote_lawyer - 1 },
+    { id: 'police_cruiser_raid', minX: 1.7, maxX: 5.0, minZ: -2.0, maxZ: 0.8, startFrame: F_RAID_STREET, endFrame: S.quote_lawyer - 1 },
   ],
   cameraFocus: [
     { startFrame: 0, endFrame: F_HOOK_TRUCK - 1, focusActor: 'warren' },

@@ -2,6 +2,7 @@
 // Upgraded geometry (detailed cab/hood/bumper/wheel-hubs on MovingTruck & PoliceCruiser,
 // realistic framed glass double doors on Bank facade, clean counter cheque without blocking Manager).
 import React from 'react';
+import * as THREE from 'three';
 import { SignBoard, CounterStation, DeskStation, WorldShell } from '../../engine/world360';
 
 /** Detailed Multi-Part 3D Moving Truck (chassis, bumpers, hood, windshield, mirrors, hubcaps, roll-up rear door). */
@@ -253,7 +254,11 @@ export const FloridaHomeSet: React.FC<{
   return (
     <group>
       <color attach="background" args={[sky]} />
-      <fogExp2 attach="fog" args={[fog, 0.011]} />
+      <fogExp2 attach="fog" args={[fog, 0.008]} />
+      <mesh>
+        <sphereGeometry args={[36, 16, 12]} />
+        <meshBasicMaterial color={sky} side={THREE.BackSide} fog={false} />
+      </mesh>
       <ambientLight intensity={0.7} color="#fff6e8" />
       <hemisphereLight args={[sky, '#3b6b38', 0.85]} />
       <directionalLight
@@ -357,7 +362,11 @@ export const BankStreetSet: React.FC<{
 }> = ({ frame, bannerTitle = 'BANK OF AMERICA', bannerSub = 'NAPLES, FLORIDA' }) => (
   <group>
     <color attach="background" args={['#92c1ea']} />
-    <fogExp2 attach="fog" args={['#b2d2ee', 0.01]} />
+    <fogExp2 attach="fog" args={['#b2d2ee', 0.007]} />
+    <mesh>
+      <sphereGeometry args={[38, 16, 12]} />
+      <meshBasicMaterial color="#8ec5f0" side={THREE.BackSide} fog={false} />
+    </mesh>
     <ambientLight intensity={0.68} color="#eef5ff" />
     <hemisphereLight args={['#a9d2f5', '#475569', 0.85]} />
     <directionalLight
@@ -440,10 +449,10 @@ export const BankStreetSet: React.FC<{
     </group>
 
     {/* Moving Truck parked cleanly on LEFT curb (x = -4.2) — 100% outside central walkway! */}
-    <MovingTruck3D position={[-4.2, 0, -0.8]} rotationY={0.38} />
+    <MovingTruck3D position={[-3.35, 0, -1.05]} rotationY={0.78} />
 
     {/* Police Cruiser parked cleanly on RIGHT curb (x = +4.2) — 100% outside central walkway! */}
-    <PoliceCruiser3D position={[4.2, 0, -0.6]} rotationY={-0.42} frame={frame} />
+    <PoliceCruiser3D position={[3.25, 0, -0.85]} rotationY={-0.78} frame={frame} />
   </group>
 );
 
