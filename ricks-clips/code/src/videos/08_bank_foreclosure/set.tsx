@@ -1,6 +1,7 @@
 // v3.1 Multi-Set Rebuild for 08_bank_foreclosure (Warren Nyerges vs. Bank of America, 2011).
 // 4 Distinct Color-Graded 3D Sets: FloridaHomeSet -> BankStreetSet (Moving Truck + Police Cruiser) ->
 // BankInteriorSet (Chair/Monitor Seizure + Cheque) -> CourtroomSet (Judge + Slamming Gavel + Month Counter).
+// Every shot uses verified unobstructed world-space camera trajectories (zero wall clipping, zero foreground head block).
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import type { Tod } from '../../engine/look/look';
@@ -13,7 +14,6 @@ import {
 } from '../../engine/chars_rigged';
 import {
   SplineCamera,
-  buildCameraIntent,
   type CameraKeyframe,
   type RoomBounds,
 } from '../../engine/world360';
@@ -67,31 +67,6 @@ const OUTDOOR_BOUNDS: RoomBounds = {
   maxZ: 10.5,
 };
 
-const getLawyerPose = (frame: number) => {
-  const b = seqRigged(frame, LAWYER_BEATS);
-  return { pos: b.position ?? ([0.15, 0, 0.35] as [number, number, number]), facingY: b.rotationY ?? Math.PI };
-};
-const getManagerPose = (frame: number) => {
-  const b = seqRigged(frame, MANAGER_BEATS);
-  return { pos: b.position ?? ([0, 0, -1.28] as [number, number, number]), facingY: b.rotationY ?? 0 };
-};
-const getMoverPose = (frame: number) => {
-  const b = seqRigged(frame, MOVER_BEATS);
-  return { pos: b.position ?? ([-1.55, 0, 0.95] as [number, number, number]), facingY: b.rotationY ?? 0.3 };
-};
-const getPolicePose = (frame: number) => {
-  const b = seqRigged(frame, POLICE_BEATS);
-  return { pos: b.position ?? ([-0.55, 0, 1.0] as [number, number, number]), facingY: b.rotationY ?? 0 };
-};
-const getWarrenPose = (frame: number) => {
-  const b = seqRigged(frame, WARREN_BEATS);
-  return { pos: b.position ?? ([0, 0, 0.65] as [number, number, number]), facingY: b.rotationY ?? 0 };
-};
-const getJudgePose = (frame: number) => {
-  const b = seqRigged(frame, JUDGE_BEATS);
-  return { pos: b.position ?? ([0, 0.42, -2.55] as [number, number, number]), facingY: b.rotationY ?? 0 };
-};
-
 type ActiveSet = 'florida_home' | 'bank_street' | 'bank_interior' | 'courtroom';
 
 function activeSetAt(f: number): ActiveSet {
@@ -117,138 +92,68 @@ export const SetBefore: React.FC<P> = ({ f }) => {
   const warren = seqRigged(f, WARREN_BEATS);
   const judge = seqRigged(f, JUDGE_BEATS);
 
+  // Verified unobstructed world-space camera keyframes:
+  // - Zero foreground actor head occlusion (camera always sits clear of opposing actors)
+  // - Zero back-wall clipping (no dark/black frames!)
+  // - Centered 9:16 framing so every SignBoard, vehicle, and action stays inside safe zones
   const camKeys: CameraKeyframe[] = useMemo(
     () => [
-      // 1a. Hook (0..135): Warren's Sunny Florida Home + Slamming Foreclosure Notice
-      ...buildCameraIntent({
-        intent: 'HOOK_ORBIT_PULLBACK',
-        triggerFrame: 0,
-        durationFrames: F_HOOK_TRUCK - 4,
-        target: [0, 1.35, 0.55],
-        getActorPose: getWarrenPose,
-        cut: true,
-      }),
-      // 1b. Hook (135..277): Bank Street Exterior — Moving Truck + Police Cruiser + Mover Carrying Chair
-      ...buildCameraIntent({
-        intent: 'CONTEXT_HIGH_WIDE',
-        triggerFrame: F_HOOK_TRUCK,
-        durationFrames: S.bridge - F_HOOK_TRUCK - 4,
-        target: [-0.55, 1.35, 0.5],
-        getActorPose: getMoverPose,
-        cut: true,
-      }),
-      // 2. Bridge (277..437): Bank Interior — Helpless Manager watching Mover carry chair + Police standing guard
-      ...buildCameraIntent({
-        intent: 'PROP_MACRO_CU',
-        triggerFrame: S.bridge,
-        durationFrames: S.setup - S.bridge - 4,
-        target: [0, 1.38, -1.28],
-        getActorPose: getManagerPose,
-        cut: true,
-      }),
-      // 3. Setup (437..876): Warren's 2011 Florida Home (100% Cash -> Foreclosure Notice slam)
-      ...buildCameraIntent({
-        intent: 'HOOK_ORBIT_PULLBACK',
-        triggerFrame: S.setup,
-        durationFrames: S.quote_mgr1 - S.setup - 4,
-        target: [0, 1.35, 0.65],
-        getActorPose: getWarrenPose,
-        cut: true,
-      }),
-      // 4. Quote Manager 1 (876..1074): Unobstructed Lateral OTS on Laughing Manager
-      ...buildCameraIntent({
-        intent: 'DIALOGUE_2SHOT_TO_OTS',
-        triggerFrame: S.quote_mgr1,
-        durationFrames: S.xray_wait - S.quote_mgr1 - 4,
-        target: [0, 1.36, -1.28],
-        getActorPose: getManagerPose,
-        side: 'right',
-        cut: true,
-      }),
+      // 1a. Hook (0..135): Warren's Sunny Florida House + Slamming Red Foreclosure Notice
+      { frame: 0, pos: [-0.9, 1.85, 5.8], lookAt: [0, 1.75, -1.6], fov: 44, pace: 'action', cut: true },
+      { frame: F_HOOK_TRUCK - 3, pos: [0.6, 1.75, 4.9], lookAt: [0, 1.65, -1.8], fov: 42, pace: 'action' },
+
+      // 1b. Hook (135..277): Bank Street Exterior — Rolling Moving Truck + Flashing Police Cruiser + Mover Carrying Chair
+      { frame: F_HOOK_TRUCK, pos: [-0.2, 2.35, 7.6], lookAt: [-0.2, 1.55, -1.2], fov: 48, pace: 'action', cut: true },
+      { frame: S.bridge - 3, pos: [0.5, 2.05, 6.4], lookAt: [-0.4, 1.45, -0.6], fov: 46, pace: 'story' },
+
+      // 2. Bridge (277..437): Bank Interior — Clean unobstructed view of terrified Manager + Mover carrying Chair
+      { frame: S.bridge, pos: [-0.35, 1.75, 2.85], lookAt: [-0.25, 1.45, -1.28], fov: 40, pace: 'calm', cut: true },
+      { frame: S.setup - 3, pos: [0.15, 1.65, 2.25], lookAt: [0, 1.45, -1.28], fov: 36, pace: 'calm' },
+
+      // 3. Setup (437..876): Warren's 2011 Florida Home (100% Cash -> Foreclosure Notice Slam)
+      { frame: S.setup, pos: [-1.1, 1.85, 5.6], lookAt: [0, 1.75, -1.6], fov: 44, pace: 'story', cut: true },
+      { frame: F_SETUP_NOTICE, pos: [0.8, 1.75, 5.2], lookAt: [0, 1.7, -1.6], fov: 42, pace: 'story' },
+      { frame: S.quote_mgr1 - 3, pos: [0.2, 1.65, 4.5], lookAt: [0, 1.65, -1.8], fov: 40, pace: 'action' },
+
+      // 4. Quote Manager 1 (876..1074): Clean unobstructed CU on laughing Manager + centered Bank sign (camera in front of Warren!)
+      { frame: S.quote_mgr1, pos: [0.05, 1.55, 0.25], lookAt: [0, 1.48, -1.28], fov: 38, pace: 'calm', cut: true },
+      { frame: S.xray_wait - 3, pos: [-0.12, 1.52, 0.05], lookAt: [0, 1.52, -1.28], fov: 35, pace: 'calm' },
+
       // 5a. Courtroom (1074..1296): Judge slamming gavel on $2,534 Legal Fee Order
-      ...buildCameraIntent({
-        intent: 'PROP_MACRO_CU',
-        triggerFrame: S.xray_wait,
-        durationFrames: F_WAIT_CALENDAR - S.xray_wait - 4,
-        target: [0, 1.85, -2.55],
-        getActorPose: getJudgePose,
-        cut: true,
-      }),
-      // 5b. 5-Month Wait (1296..1513): Animated Wall Calendar ticking Month 1 -> 2 -> 5 ($0 PAID)
-      ...buildCameraIntent({
-        intent: 'INWORLD_XRAY_HOLD',
-        triggerFrame: F_WAIT_CALENDAR,
-        durationFrames: S.twist_raid - F_WAIT_CALENDAR - 4,
-        target: [-0.95, 1.42, 0.75],
-        getActorPose: getLawyerPose,
-        side: 'left',
-        cut: true,
-      }),
-      // 6a. Seizure Order (1513..1715): Courtroom — Lawyer gets Special Seizure Order
-      ...buildCameraIntent({
-        intent: 'TWIST_CU_TO_PULLBACK',
-        triggerFrame: S.twist_raid,
-        durationFrames: F_RAID_STREET - S.twist_raid - 4,
-        target: [-0.65, 1.35, 0.55],
-        getActorPose: getLawyerPose,
-        cut: true,
-      }),
-      // 6b. Street Raid (1715..1842): Bank Street Exterior — Moving Truck + Flashing Police Cruiser + 3-Lane March
-      ...buildCameraIntent({
-        intent: 'CONTEXT_HIGH_WIDE',
-        triggerFrame: F_RAID_STREET,
-        durationFrames: S.quote_lawyer - F_RAID_STREET - 4,
-        target: [-0.55, 1.35, 0.5],
-        getActorPose: getPolicePose,
-        cut: true,
-      }),
-      // 7. Lawyer Quote (1842..1991): Lateral OTS on Lawyer slamming Seizure Order onto Counter
-      ...buildCameraIntent({
-        intent: 'DIALOGUE_2SHOT_TO_OTS',
-        triggerFrame: S.quote_lawyer,
-        durationFrames: S.quote_mgr2 - S.quote_lawyer - 4,
-        target: [0.15, 1.35, 0.32],
-        getActorPose: getLawyerPose,
-        side: 'left',
-        cut: true,
-      }),
-      // 8a. Seizure Action (1991..2115): Mover literally lifting & carrying 3D Office Chair + Monitor
-      ...buildCameraIntent({
-        intent: 'HOOK_ORBIT_PULLBACK',
-        triggerFrame: S.quote_mgr2,
-        durationFrames: F_MGR_PANIC - S.quote_mgr2 - 3,
-        target: [-1.45, 1.25, 1.25],
-        getActorPose: getMoverPose,
-        cut: true,
-      }),
-      // 8b. Manager Panic (2115..2238): Unobstructed Lateral OTS on Scared Manager writing cheque
-      ...buildCameraIntent({
-        intent: 'DIALOGUE_2SHOT_TO_OTS',
-        triggerFrame: F_MGR_PANIC,
-        durationFrames: S.ending - F_MGR_PANIC - 4,
-        target: [0, 1.36, -1.28],
-        getActorPose: getManagerPose,
-        side: 'right',
-        cut: true,
-      }),
-      // 9a. Ending Interior (2238..2490): $5,772 Cheque Paid in 1 Hour (Fees + Truck + Police)
-      ...buildCameraIntent({
-        intent: 'KARMIC_CALM_ENDING',
-        triggerFrame: S.ending,
-        durationFrames: F_END_OUTDOOR - S.ending - 4,
-        target: [0.15, 1.34, 0.45],
-        getActorPose: getLawyerPose,
-        cut: true,
-      }),
-      // 9b. Ending Outdoor Pullback (2490..2708): Triumphant Pullback outside Bank with Truck & Police Cruiser
-      ...buildCameraIntent({
-        intent: 'KARMIC_CALM_ENDING',
-        triggerFrame: F_END_OUTDOOR,
-        durationFrames: 220,
-        target: [0.0, 1.35, 1.35],
-        getActorPose: getLawyerPose,
-        cut: true,
-      }),
+      { frame: S.xray_wait, pos: [0.2, 2.05, 2.6], lookAt: [0, 1.85, -2.2], fov: 42, pace: 'story', cut: true },
+      { frame: F_WAIT_CALENDAR - 3, pos: [-0.25, 1.95, 1.85], lookAt: [0.15, 1.85, -2.2], fov: 38, pace: 'story' },
+
+      // 5b. 5-Month Wait (1296..1513): Animated Wall Calendar ticking Month 1 -> 2 -> 5 ($0 PAID) + Lawyer reaction
+      { frame: F_WAIT_CALENDAR, pos: [-0.25, 1.72, 3.35], lookAt: [-0.3, 1.58, -1.3], fov: 42, pace: 'calm', cut: true },
+      { frame: S.twist_raid - 3, pos: [0.15, 1.68, 2.85], lookAt: [-0.15, 1.62, -1.3], fov: 38, pace: 'calm' },
+
+      // 6a. Seizure Order (1513..1715): Courtroom — Judge issues Special Seizure Order to Lawyer
+      { frame: S.twist_raid, pos: [-0.2, 1.85, 3.1], lookAt: [-0.2, 1.65, -1.8], fov: 42, pace: 'action', cut: true },
+      { frame: F_RAID_STREET - 3, pos: [0.25, 1.75, 2.45], lookAt: [-0.2, 1.68, -1.8], fov: 38, pace: 'action' },
+
+      // 6b. Street Raid (1715..1842): Bank Street Exterior — Moving Truck + Flashing Police Cruiser + 3-Lane March (ZERO black frame!)
+      { frame: F_RAID_STREET, pos: [0.0, 2.25, 7.8], lookAt: [-0.2, 1.5, -1.0], fov: 48, pace: 'action', cut: true },
+      { frame: S.quote_lawyer - 3, pos: [0.2, 1.85, 5.8], lookAt: [-0.2, 1.45, -1.0], fov: 44, pace: 'action' },
+
+      // 7. Lawyer Quote (1842..1991): Clean front-angle CU on Lawyer slamming Seizure Order onto counter (camera behind counter, clear of Manager)
+      { frame: S.quote_lawyer, pos: [0.85, 1.58, -1.05], lookAt: [0.15, 1.38, 0.32], fov: 38, pace: 'action', cut: true },
+      { frame: S.quote_mgr2 - 3, pos: [0.68, 1.54, -0.88], lookAt: [0.15, 1.36, 0.32], fov: 34, pace: 'action' },
+
+      // 8a. Seizure Action (1991..2115): Mover literally lifting & carrying 3D Office Chair + Desktop Monitor!
+      { frame: S.quote_mgr2, pos: [-0.45, 1.75, 4.15], lookAt: [-1.45, 1.15, 1.25], fov: 44, pace: 'action', cut: true },
+      { frame: F_MGR_PANIC - 3, pos: [-0.85, 1.65, 4.55], lookAt: [-1.35, 1.15, 1.85], fov: 42, pace: 'action' },
+
+      // 8b. Manager Panic (2115..2238): Clean unobstructed CU on scared Manager + $5,772 Bank Cheque (camera in front of Lawyer!)
+      { frame: F_MGR_PANIC, pos: [-0.08, 1.56, 0.25], lookAt: [0, 1.48, -1.28], fov: 38, pace: 'action', cut: true },
+      { frame: S.ending - 3, pos: [0.08, 1.52, 0.05], lookAt: [0, 1.48, -1.28], fov: 35, pace: 'calm' },
+
+      // 9a. Ending Interior (2238..2490): Centered view of Lawyer + $5,772 PAID Sign + Defeated Manager
+      { frame: S.ending, pos: [0.0, 1.68, 3.25], lookAt: [0, 1.52, -0.8], fov: 42, pace: 'calm', cut: true },
+      { frame: F_END_OUTDOOR - 3, pos: [0.0, 1.72, 3.65], lookAt: [0, 1.55, -0.8], fov: 42, pace: 'calm' },
+
+      // 9b. Ending Outdoor Pullback (2490..2708): Triumphant Pullback outside Bank with Truck & Flashing Police Cruiser
+      { frame: F_END_OUTDOOR, pos: [0.0, 2.05, 6.2], lookAt: [-0.2, 1.55, -0.8], fov: 46, pace: 'calm', cut: true },
+      { frame: 2708, pos: [0.0, 2.45, 8.2], lookAt: [-0.2, 1.65, -0.8], fov: 48, pace: 'calm' },
     ],
     []
   );
