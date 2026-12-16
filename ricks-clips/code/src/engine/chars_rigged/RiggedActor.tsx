@@ -4,7 +4,15 @@ import { createPortal } from '@react-three/fiber';
 import { useGLTF, useTexture } from '@react-three/drei';
 import { staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import type { AnyRigEmotionId, FabricPreset, RigActionId, RigEmotionId, RiggedBeat, RiggedPalette } from './types';
+import type {
+  AnyRigEmotionId,
+  ArmPoseId,
+  FabricPreset,
+  RigActionId,
+  RigEmotionId,
+  RiggedBeat,
+  RiggedPalette,
+} from './types';
 
 const V3_EMOTIONS: ReadonlySet<string> = new Set<RigEmotionId>([
   'neutral', 'happy', 'smug', 'laughing',
@@ -45,6 +53,12 @@ export interface RiggedActorProps {
   scale?: number;
   /** Active animation clip ID from animations_catalog.json */
   action?: RigActionId;
+  /** Optional v3.2 procedural dynamic upper-body / arm acting pose layered over the clip */
+  armPose?: ArmPoseId;
+  /** Optional custom Mixamo bone Euler overrides [rx, ry, rz] for bespoke story gestures */
+  boneOverrides?: Record<string, [number, number, number]>;
+  /** Optional prop mounted in actor-local space synced cleanly to armPose (never clips torso/face!) */
+  carriedPropSlot?: React.ReactNode;
   /** Optional previous action to cross-fade from */
   fromAction?: RigActionId;
   /** Cross-fade blend factor 0..1 (1 = fully in `action`) */
@@ -95,8 +109,82 @@ const smoothstep01 = (t: number) => {
   return c * c * (3 - 2 * c);
 };
 
+/** Procedural upper-body bone rotations layered deterministically on top of Mixamo clips (v3.2). */
+function applyProceduralArmPose(
+  bones: Record<string, THREE.Bone>,
+  armPose: ArmPoseId,
+  playFrame: number,
+  boneOverrides?: Record<string, [number, number, number]>
+) {
+  const rArm = bones.mixamorigRightArm;
+  const rFore = bones.mixamorigRightForeArm;
+  const lArm = bones.mixamorigLeftArm;
+  const lFore = bones.mixamorigLeftForeArm;
+  const spine2 = bones.mixamorigSpine2;
+  const bob = Math.sin(playFrame * 0.18) * 0.06;
+
+  if (armPose === 'carry_overhead') {
+    if (rArm) rArm.rotation.set(-2.35 + bob, 0.12, 0.25);
+    if (rFore) rFore.rotation.set(-0.35, 0, 0);
+    if (lArm) lArm.rotation.set(-2.35 + bob, -0.12, -0.25);
+    if (lFore) lFore.rotation.set(-0.35, 0, 0);
+  } else if (armPose === 'carry_front') {
+    if (rArm) rArm.rotation.set(-0.85 + bob, 0.22, 0.18);
+    if (rFore) rFore.rotation.set(-0.75, 0, 0);
+    if (lArm) lArm.rotation.set(-0.85 + bob, -0.22, -0.18);
+    if (lFore) lFore.rotation.set(-0.75, 0, 0);
+  } else if (armPose === 'slam_counter') {
+    const slam = Math.sin(Math.min(1, playFrame / 14) * Math.PI);
+    if (rArm) rArm.rotation.set(-1.35 + slam * 0.65, 0.1, 0.15);
+    if (rFore) rFore.rotation.set(-0.45, 0, 0);
+    if (spine2) spine2.rotation.x += 0.12 * slam;
+  } else if (armPose === 'write_cheque') {
+    const scribble = Math.sin(playFrame * 0.55) * 0.14;
+    if (rArm) rArm.rotation.set(-0.95, 0.25 + scribble, 0.2);
+    if (rFore) rFore.rotation.set(-0.85, scribble * 0.8, 0);
+    if (lArm) lArm.rotation.set(-0.75, -0.22, -0.18);
+    if (lFore) lFore.rotation.set(-0.65, 0, 0);
+  } else if (armPose === 'hand_over') {
+    if (rArm) rArm.rotation.set(-1.18 + bob * 0.5, 0.08, 0.12);
+    if (rFore) rFore.rotation.set(-0.22, 0, 0);
+  } else if (armPose === 'point_forward') {
+    if (rArm) rArm.rotation.set(-1.42 + bob * 0.4, 0.05, 0.08);
+    if (rFore) rFore.rotation.set(-0.1, 0, 0);
+  } else if (armPose === 'hands_up_panic') {
+    const shake = Math.sin(playFrame * 0.42) * 0.12;
+    if (rArm) rArm.rotation.set(-2.15 + shake, 0.28, 0.45);
+    if (rFore) rFore.rotation.set(-0.65, 0, 0);
+    if (lArm) lArm.rotation.set(-2.15 - shake, -0.28, -0.45);
+    if (lFore) lFore.rotation.set(-0.65, 0, 0);
+  } else if (armPose === 'hold_gavel') {
+    const strike = Math.sin(playFrame * 0.28) * 0.48;
+    if (rArm) rArm.rotation.set(-1.35 + strike, 0.08, 0.12);
+    if (rFore) rFore.rotation.set(-0.45 + strike * 0.4, 0, 0);
+  }
+
+  if (boneOverrides) {
+    for (const [bName, [rx, ry, rz]] of Object.entries(boneOverrides)) {
+      const b = bones[bName];
+      if (b) b.rotation.set(rx, ry, rz);
+    }
+  }
+}
+
+/** Local actor-space anchor for carriedPropSlot synced cleanly to armPose (zero torso/face clipping). */
+const CARRIED_PROP_ANCHORS: Record<ArmPoseId, [number, number, number]> = {
+  none: [0, 1.05, 0.52],
+  carry_overhead: [0, 1.72, 0.06],
+  carry_front: [0, 1.02, 0.56],
+  slam_counter: [0.18, 1.02, 0.52],
+  write_cheque: [0.12, 1.02, 0.44],
+  hand_over: [0.18, 1.12, 0.58],
+  point_forward: [0.18, 1.18, 0.56],
+  hands_up_panic: [0, 1.68, 0.12],
+  hold_gavel: [0.22, 1.25, 0.48],
+};
+
 /**
- * Compute current + previous action, cross-fade blend, emotion, and optional smooth world position/facingY
+ * Compute current + previous action, cross-fade blend, emotion, armPose, and smooth world position/facingY
  * from a declarative beat list. Eliminates In-Place treadmill walking when pos/toPos are specified.
  */
 export function seqRigged(
@@ -105,6 +193,7 @@ export function seqRigged(
   fadeFrames = 8
 ): {
   action: RigActionId;
+  armPose: ArmPoseId;
   fromAction?: RigActionId;
   blend: number;
   localFrame: number;
@@ -122,7 +211,6 @@ export function seqRigged(
   const elapsed = Math.max(0, frame - cur.startFrame);
   const blend = prev ? Math.min(1, Math.max(0, elapsed / Math.max(1, fadeFrames))) : 1;
 
-  // Resolve smooth world position & automatic movement-direction facingY when pos/toPos are used
   let position: [number, number, number] | undefined = cur.pos ? [...cur.pos] : undefined;
   let rotationY: number | undefined = cur.facingY;
 
@@ -144,6 +232,7 @@ export function seqRigged(
 
   return {
     action: cur.action,
+    armPose: cur.armPose ?? 'none',
     fromAction: prev?.action,
     blend,
     localFrame: elapsed,
@@ -157,13 +246,16 @@ export function seqRigged(
 
 /**
  * Frame-locked Mixamo GLB actor with independent skeleton clone, PBR wardrobe colors,
- * deterministic cross-fade blending, Remotion-safe preloaded emotions, and R3F bone sockets.
+ * deterministic cross-fade blending, v3.2 procedural dynamic arm/prop acting, and R3F bone sockets.
  */
 export const RiggedActor: React.FC<RiggedActorProps> = ({
   position = [0, 0, 0],
   rotationY = 0,
   scale = 1,
   action = 'idle_neutral',
+  armPose = 'none',
+  boneOverrides,
+  carriedPropSlot,
   fromAction,
   blend = 1,
   localFrame,
@@ -188,7 +280,6 @@ export const RiggedActor: React.FC<RiggedActorProps> = ({
 
   const mergedPalette: RiggedPalette = { ...DEFAULT_PALETTE, ...palette };
 
-  // Clone skeleton + materials once per component instance so multiple actors never collide
   const { root, mixer, clipsMap, bones, mats } = useMemo(() => {
     const cloned = cloneSkeleton(gltf.scene) as THREE.Group;
     const boneMap: Record<string, THREE.Bone> = {};
@@ -230,7 +321,6 @@ export const RiggedActor: React.FC<RiggedActorProps> = ({
     };
   }, [gltf, castShadow]);
 
-  // Apply custom colors & fabric roughness deterministically
   useMemo(() => {
     const shirtFab = FABRIC_PROPS[mergedPalette.shirtFabric ?? 'cotton'];
     const pantsFab = FABRIC_PROPS[mergedPalette.pantsFabric ?? 'denim'];
@@ -265,7 +355,6 @@ export const RiggedActor: React.FC<RiggedActorProps> = ({
     mergedPalette.pantsFabric,
   ]);
 
-  // Deterministic frame-locked AnimationMixer evaluation (zero useFrame drift)
   const playFrame = localFrame !== undefined ? localFrame : frame;
   const tSec = Math.max(0, (playFrame / fps) * speed);
   const k = Math.min(1, Math.max(0, blend));
@@ -295,10 +384,14 @@ export const RiggedActor: React.FC<RiggedActorProps> = ({
   }
 
   mixer.update(0);
-  // In-Place Lock: strip horizontal XZ root-motion drift so walk/run loops never snap-back teleport
   if (bones.mixamorigHips) {
     bones.mixamorigHips.position.x = 0;
     bones.mixamorigHips.position.z = 0;
+  }
+
+  // v3.2 Dynamic Procedural Arm/Bone Acting Layer (unlocks bespoke story actions over Mixamo clips)
+  if (armPose !== 'none' || boneOverrides) {
+    applyProceduralArmPose(bones, armPose, playFrame, boneOverrides);
   }
   root.updateMatrixWorld(true);
 
@@ -309,10 +402,17 @@ export const RiggedActor: React.FC<RiggedActorProps> = ({
   const hipsBone = bones.mixamorigHips;
 
   const resolvedEmotion = emotion ? resolveEmotionId(emotion) : undefined;
+  const propAnchor = CARRIED_PROP_ANCHORS[armPose] ?? CARRIED_PROP_ANCHORS.none;
+  const carryBobY = armPose === 'carry_overhead' || armPose === 'carry_front' ? Math.abs(Math.sin(playFrame * 0.16)) * 0.03 : 0;
 
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
       <primitive object={root} />
+      {carriedPropSlot ? (
+        <group position={[propAnchor[0], propAnchor[1] + carryBobY, propAnchor[2]]}>
+          {carriedPropSlot}
+        </group>
+      ) : null}
       {headBone && (headSlot || resolvedEmotion)
         ? createPortal(
             <group>
@@ -335,10 +435,6 @@ interface EmotionFaceDecalProps {
   pop?: number;
 }
 
-/**
- * Suspense-safe face decal mounted cleanly in front of hero_rigged.glb skull (front Z = +0.205m, center Y = +0.205m).
- * Uses drei's useTexture so Remotion never captures a blank frame while switching expressions.
- */
 const EmotionFaceDecal: React.FC<EmotionFaceDecalProps> = ({ emotion, pop = 1 }) => {
   const url = staticFile(`emotions/${emotion}.png`);
   const tex = useTexture(url);

@@ -1,19 +1,5 @@
 // ENGINE GATES: a version may only be rendered / sent when every gate is 0 (or explicitly waived by the story with a reason).
 //   npx tsx --tsconfig src/videos/<id>/tsconfig.json src/engine/check/gates.ts        (render.command runs it first)
-// Gates
-//   LOGIC     people through people / cars / buildings / meters / tables (check_logic: PP PCAR CC PS PM PT)
-//   FLOOR     a standing person, cart or car not on the floor (sunk or floating); a carried basket below the floor
-//   CAMIN     camera inside set geometry, a car or a cart, or under the floor (check_framing)
-//   CAMFACE   camera closer than 0.5 m to any character's head that is in view (camera inside / grazing a face)
-//   CROP      the subject's face cut by the frame (unless the setup is marked ecu)
-//   OCCL      the subject hidden behind set geometry / a car / a person for >= 5 frames
-//   FGBLOCK   a non-subject in the foreground covering the subject
-// Soft warnings (printed, never block): EDGE, OFFC, SIZE, HANDS, FEET, HEADROOM, CAPT, SIGN, MISS
-// Ricks-clips additions (check_stability.ts, check_av.ts):
-//   CAMJUMP POP SNAP          animation stability: camera pops, people teleporting / snapping pose without a cut
-//   CAPWORDS CAPLEN CAPLANG CAPTIME   captions = exactly the spoken words, 1-3 words, Latin letters (Roman Hindi), in sync
-//   SFXVOL SFXFILE SFXTIME SFXSTACK SFXLOW  sound effects at 0.30-0.85, files present, peak >= -18 dBFS, inside voice, not stacked
-//   warnings: CAMSHAKE APPEAR CAPWIDE CAPFLASH SFXGAP SFXDENSE SFXWHY
 import * as THREE from 'three';
 import {TOTAL} from '../core/clock';
 import {stage, velocities} from '../core/staging';
@@ -25,8 +11,13 @@ import {stability} from './check_stability';
 import {captions, sfx} from './check_av';
 import {riggedChecks} from './check_rigged';
 
-const HARD = ['LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
-  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME', 'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK', 'SFXLOW', 'TREADMILL_WALK', 'EMOTION_FLICKER', 'CAMERA_TARGET_MISS', 'TOTEM_STACKING', 'CAMERA_OCCLUSION_FAIL'];
+const HARD = [
+  'LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
+  'CAMJUMP', 'POP', 'SNAP', 'CAPWORDS', 'CAPLEN', 'CAPLANG', 'CAPTIME',
+  'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK', 'SFXLOW',
+  'TREADMILL_WALK', 'EMOTION_FLICKER', 'CAMERA_TARGET_MISS',
+  'TOTEM_STACKING', 'CAMERA_OCCLUSION_FAIL', 'ACTOR_OBSTACLE_CLIP',
+];
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
 
@@ -41,7 +32,7 @@ for (let fr = 0; fr < TOTAL; fr++) {
     if (!p.inCar && !p.sit && Math.abs(p.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} ${p.p[1] > 0 ? 'floating' : 'sunk'} y=${p.p[1].toFixed(2)}`});
     if (p.bg && Math.abs(p.p[0] - c.p.x) > 32) return;
     const q = charPts(p, f, c.p, vel[i]);
-    if (q.basket && q.basket.y < -0.04) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} basket sinks into the floor (bottom y=${q.basket.y.toFixed(2)})`});   // q.basket = basket bottom; <= 4 cm graze is invisible
+    if (q.basket && q.basket.y < -0.04) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `${p.who} basket sinks into the floor (bottom y=${q.basket.y.toFixed(2)})`});
     const d = q.head.distanceTo(c.p), n = q.head.clone().project(cam);
     if (d < 0.5 && n.z < 1 && Math.abs(n.x) < 1.3 && Math.abs(n.y) < 1.3) out.push({kind: 'CAMFACE', key: c.key, f: fr, msg: `camera ${d.toFixed(2)} m from ${p.who}'s head`});
   });
@@ -52,7 +43,7 @@ for (let fr = 0; fr < TOTAL; fr++) {
 // ---- framing (every 2nd real frame) ----
 for (const i of check(2, 0, TOTAL)) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
-// ---- stability + captions + sfx (Ricks-clips) ----
+// ---- stability + captions + sfx + v3.2 riggedChecks ----
 for (const i of [...stability(), ...captions(), ...sfx(), ...riggedChecks()]) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
 // ---- report ----

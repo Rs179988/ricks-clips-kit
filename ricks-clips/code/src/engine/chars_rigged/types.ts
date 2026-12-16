@@ -1,4 +1,4 @@
-// Strongly typed animation & v3.0 16-emotion catalog for public/rig/hero_rigged.glb
+// Strongly typed animation, v3.0 16-emotion catalog & v3.2 procedural dynamic arm/prop poses for hero_rigged.glb
 export type RigActionId =
   | 'idle_neutral'
   | 'idle_sad'
@@ -34,6 +34,18 @@ export type RigActionId =
   | 'action_think'
   | 'action_bow'
   | 'action_salute';
+
+/** v3.2 Procedural Upper-Body & Arm Acting Overrides (applied on top of Mixamo skeleton for dynamic storytelling) */
+export type ArmPoseId =
+  | 'none'
+  | 'carry_overhead'
+  | 'carry_front'
+  | 'slam_counter'
+  | 'write_cheque'
+  | 'hand_over'
+  | 'point_forward'
+  | 'hands_up_panic'
+  | 'hold_gavel';
 
 /** Clean v3.0 16-expression storytelling pack (public/emotions/<id>.png) */
 export type RigEmotionId =
@@ -71,6 +83,8 @@ export interface RiggedPalette {
 export interface RiggedBeat {
   startFrame: number;
   action: RigActionId;
+  /** Optional v3.2 procedural upper-body/arm pose layered dynamically over the clip */
+  armPose?: ArmPoseId;
   emotion?: AnyRigEmotionId;
   speed?: number;
   loop?: boolean;

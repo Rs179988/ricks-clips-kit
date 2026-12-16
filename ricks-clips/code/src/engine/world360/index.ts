@@ -13,3 +13,5 @@ export { DeskStation, CounterStation, DiningStation } from './Stations';
 export type { StationProps } from './Stations';
 export { SignBoard } from './SignBoard';
 export type { SignBoardProps } from './SignBoard';
+export { CustomGlbProp } from './Props3D';
+export type { CustomGlbPropProps } from './Props3D';

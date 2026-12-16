@@ -1,10 +1,11 @@
-// v3.1 RiggedActor & SplineCamera Quality Police Gates:
+// v3.2 RiggedActor & SplineCamera Quality Police Gates:
 //   TREADMILL_WALK        (hard) walk_*/run_* beat > 0.5s (15f) with XZ displacement < 0.25m (unless inPlaceAllowed)
 //   EMOTION_FLICKER       (hard) >= 3 emotion switches for an actor within any 3.0s (90f) window
 //   CAMERA_TARGET_MISS    (hard) active speaker (SPEAKER_SPANS) is not framed/tracked by cameraFocus
 //   TOTEM_STACKING        (hard) simultaneous moving actors with < 0.75m lateral X separation (Ban #13)
 //   CAMERA_OCCLUSION_FAIL (hard) non-target foreground actor/head blocks >30% of frame / sightline to focused actor,
 //                                or OTS lateralOffset < 0.45m (unless allowOccluded)
+//   ACTOR_OBSTACLE_CLIP   (hard) actor walks through or stands inside a registered vehicle/desk/wall obstacle AABB
 import * as storyStage from '@story/stage';
 import * as timeline from '@story/timeline';
 import type { RiggedBeat } from '../chars_rigged/types';
@@ -22,9 +23,24 @@ export interface RiggedCameraFocus {
   allowOccluded?: boolean;
 }
 
+export interface ObstacleBoxXZ {
+  id: string;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  /** Optional active frame window [startFrame, endFrame] for multi-set episodes */
+  startFrame?: number;
+  endFrame?: number;
+  /** Optional actor IDs exempt from this box (e.g., driver inside vehicle) */
+  ignoreActors?: string[];
+}
+
 export interface RiggedManifest {
   actors: Record<string, (RiggedBeat & { inPlaceAllowed?: boolean })[]>;
   cameraFocus?: RiggedCameraFocus[];
+  /** Optional v3.2 obstacle AABBs (trucks, cars, counters, walls) preventing aar-paar actor clipping */
+  obstacles?: ObstacleBoxXZ[];
 }
 
 export type RiggedIssue = {
@@ -33,7 +49,8 @@ export type RiggedIssue = {
     | 'EMOTION_FLICKER'
     | 'CAMERA_TARGET_MISS'
     | 'TOTEM_STACKING'
-    | 'CAMERA_OCCLUSION_FAIL';
+    | 'CAMERA_OCCLUSION_FAIL'
+    | 'ACTOR_OBSTACLE_CLIP';
   key: string;
   f: number;
   msg: string;
@@ -44,6 +61,7 @@ const LOCOMOTION_CLIPS = /^(walk_|run_)/;
 function sampleActorXZ(beats: RiggedBeat[], frame: number): [number, number] | null {
   if (!beats.length) return null;
   const sorted = [...beats].sort((a, b) => a.startFrame - b.startFrame);
+  if (frame < sorted[0].startFrame) return null;
   let idx = 0;
   for (let i = 0; i < sorted.length; i++) {
     if (sorted[i].startFrame <= frame) idx = i;
@@ -154,7 +172,7 @@ export function riggedChecks(): RiggedIssue[] {
     }
   }
 
-  // 5. CAMERA_OCCLUSION_FAIL check: non-target foreground actor blocking >30% sightline or OTS lateralOffset < 0.45m
+  // 5. CAMERA_OCCLUSION_FAIL check
   for (const cf of camFocus) {
     if (cf.allowOccluded) continue;
     if (cf.isOts && cf.lateralOffset !== undefined && Math.abs(cf.lateralOffset) < 0.45) {
@@ -190,6 +208,37 @@ export function riggedChecks(): RiggedIssue[] {
               msg: `Foreground actor "${otherId}" blocks sightline to "${cf.focusActor}" (perp=${perpDist.toFixed(2)}m < 0.42m, >30% frame occlusion). Offset camera laterally +0.45m..+0.55m.`,
             });
           }
+        }
+      }
+    }
+  }
+
+  // 6. ACTOR_OBSTACLE_CLIP check (v3.2): prevent actors from walking through trucks/cars/desks/walls
+  const obstacles = manifest.obstacles ?? [];
+  const actorRadius = 0.26;
+  for (const obs of obstacles) {
+    const fStart = obs.startFrame ?? 0;
+    const fEnd = obs.endFrame ?? TOTAL;
+    const ignore = new Set(obs.ignoreActors ?? []);
+    for (const [actorId, beats] of actorEntries) {
+      if (ignore.has(actorId)) continue;
+      for (let f = fStart; f <= fEnd; f += 10) {
+        const pt = sampleActorXZ(beats, f);
+        if (!pt) continue;
+        const [x, z] = pt;
+        if (
+          x > obs.minX - actorRadius &&
+          x < obs.maxX + actorRadius &&
+          z > obs.minZ - actorRadius &&
+          z < obs.maxZ + actorRadius
+        ) {
+          out.push({
+            kind: 'ACTOR_OBSTACLE_CLIP',
+            key: `clip:${actorId}@${obs.id}@f${f}`,
+            f,
+            msg: `Actor "${actorId}" clips inside obstacle "${obs.id}" at f${f} (x=${x.toFixed(2)}, z=${z.toFixed(2)}). Reroute path outside obstacle bounds.`,
+          });
+          break;
         }
       }
     }

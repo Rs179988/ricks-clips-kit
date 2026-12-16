@@ -11,6 +11,7 @@ export type {
 } from './wardrobe';
 export type {
   RigActionId,
+  ArmPoseId,
   RigEmotionId,
   AnyRigEmotionId,
   FabricPreset,
