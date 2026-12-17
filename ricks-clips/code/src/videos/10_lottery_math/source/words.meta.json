@@ -1,0 +1,8 @@
+{
+  "model": "gemini-transcribe-1",
+  "fps": 30,
+  "wordCount": 206,
+  "needsRoman": true,
+  "languageHint": "auto",
+  "durationSec": 83.16
+}

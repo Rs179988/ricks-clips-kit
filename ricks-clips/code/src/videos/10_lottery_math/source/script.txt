@@ -1,0 +1,15 @@
+[hook] is retired dukaandaar ne bina kisi hack ke sirf 6th class ki math lagaakar lottery se 200 crore rupaye jeet liye
+[legal_hook] aur sarkaari jaanch mein bhi bilkul legal nikla.
+[setup] America ke ek chhote shahar mein Jerry ek aam dukaan chalaata tha.
+[brochure] ek din uske haath ek nayi lottery ka brochure laga.
+[rules] rules padhte hi Jerry ne 3 minute mein pakad liya ki jab jackpot 5 million dollar par jaata hai toh paisa neeche waalon mein bantta hai.
+[math] matlab har ek dollar ka ticket $1.12 ki value de raha tha.
+[loophole] lottery company ne apni hi math mein ek khula loophole chhod diya tha.
+[win1] Jerry ne pehle $3,600 ke ticket khareede aur 6,300 jeet liye.
+[win2] phir 8,000 lagaakar 15,000 se zyada kamaaye.
+[quote] Jerry muskuraakar bola, [speak:jerry:protag:JERRY]yeh toh bas seedhi-saadhi 6th class ki math hai.[/speak]
+[grind] ab Jerry roz 10 ghante kitchen table par baithkar hazaaron paper tickets chhaantta
+[bigwin] aur dekhte hi dekhte 26 million dollar yaani 200 crore jeet gaya.
+[audit] itni jeet dekhkar sarkaari investigator fraud pakadne aaya
+[verdict] par saare tickets aur rules check karne ke baad investigator hairaan hokar bola, [speak:investigator:antag:INVESTIGATOR]isne koi crime nahi kiya, sab legal hai.[/speak]
+[ending] lottery band ho gayi par tab tak Jerry apni 6th class math se 200 crore ghar le ja chuka tha.
