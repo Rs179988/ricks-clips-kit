@@ -1,0 +1,1838 @@
+[
+{
+"w": "10:35",
+"s": 0.08,
+"e": 1.68,
+"p": 1,
+"startFrame": 2,
+"endFrame": 50,
+"heard": "10:35"
+},
+{
+"w": "PM",
+"s": 1.68,
+"e": 2,
+"p": 1,
+"startFrame": 50,
+"endFrame": 60,
+"heard": "पीएम"
+},
+{
+"w": "ka",
+"s": 2,
+"e": 2.2,
+"p": 1,
+"startFrame": 60,
+"endFrame": 66,
+"heard": "का"
+},
+{
+"w": "movie",
+"s": 2.2,
+"e": 2.44,
+"p": 1,
+"startFrame": 66,
+"endFrame": 73,
+"heard": "मूवी"
+},
+{
+"w": "ticket",
+"s": 2.44,
+"e": 2.76,
+"p": 1,
+"startFrame": 73,
+"endFrame": 83,
+"heard": "टिकट"
+},
+{
+"w": "liya,",
+"s": 2.76,
+"e": 3.4,
+"p": 1,
+"startFrame": 83,
+"endFrame": 102,
+"heard": "लिया,"
+},
+{
+"w": "par",
+"s": 3.4,
+"e": 3.64,
+"p": 1,
+"startFrame": 102,
+"endFrame": 109,
+"heard": "पर"
+},
+{
+"w": "22",
+"s": 3.64,
+"e": 4.16,
+"p": 1,
+"startFrame": 109,
+"endFrame": 125,
+"heard": "22"
+},
+{
+"w": "minute",
+"s": 4.16,
+"e": 4.52,
+"p": 1,
+"startFrame": 125,
+"endFrame": 136,
+"heard": "मिनट"
+},
+{
+"w": "sirf",
+"s": 4.52,
+"e": 4.88,
+"p": 1,
+"startFrame": 136,
+"endFrame": 146,
+"heard": "सिर्फ"
+},
+{
+"w": "ads",
+"s": 4.88,
+"e": 5.32,
+"p": 1,
+"startFrame": 146,
+"endFrame": 160,
+"heard": "ऐड्स"
+},
+{
+"w": "chale",
+"s": 5.32,
+"e": 5.92,
+"p": 1,
+"startFrame": 160,
+"endFrame": 178,
+"heard": "चले"
+},
+{
+"w": "aur",
+"s": 5.92,
+"e": 6.12,
+"p": 1,
+"startFrame": 178,
+"endFrame": 184,
+"heard": "और"
+},
+{
+"w": "ek",
+"s": 6.12,
+"e": 6.28,
+"p": 1,
+"startFrame": 184,
+"endFrame": 188,
+"heard": "एक"
+},
+{
+"w": "CD",
+"s": 6.28,
+"e": 6.72,
+"p": 1,
+"startFrame": 188,
+"endFrame": 202,
+"heard": "सीडी"
+},
+{
+"w": "ne",
+"s": 6.72,
+"e": 7,
+"p": 1,
+"startFrame": 202,
+"endFrame": 210,
+"heard": "ने"
+},
+{
+"w": "PVR",
+"s": 7,
+"e": 7.56,
+"p": 1,
+"startFrame": 210,
+"endFrame": 227,
+"heard": "पीवीआर"
+},
+{
+"w": "par",
+"s": 7.56,
+"e": 7.72,
+"p": 1,
+"startFrame": 227,
+"endFrame": 232,
+"heard": "पर"
+},
+{
+"w": "Rs.75",
+"s": 7.72,
+"e": 8.52,
+"p": 1,
+"startFrame": 232,
+"endFrame": 256,
+"heard": "Rs.75"
+},
+{
+"w": "hazaar",
+"s": 8.52,
+"e": 9.16,
+"p": 1,
+"startFrame": 256,
+"endFrame": 275,
+"heard": "हज़ार"
+},
+{
+"w": "ka",
+"s": 9.16,
+"e": 9.36,
+"p": 1,
+"startFrame": 275,
+"endFrame": 281,
+"heard": "का"
+},
+{
+"w": "fine",
+"s": 9.36,
+"e": 9.64,
+"p": 1,
+"startFrame": 281,
+"endFrame": 289,
+"heard": "फाइन"
+},
+{
+"w": "lagva",
+"s": 9.64,
+"e": 9.96,
+"p": 1,
+"startFrame": 289,
+"endFrame": 299,
+"heard": "लगवा"
+},
+{
+"w": "diya.",
+"s": 9.96,
+"e": 10,
+"p": 1,
+"startFrame": 299,
+"endFrame": 300,
+"heard": "दिया।"
+},
+{
+"w": "raat",
+"s": 11.08,
+"e": 11.32,
+"p": 1,
+"startFrame": 332,
+"endFrame": 340,
+"heard": "रात"
+},
+{
+"w": "10:30",
+"s": 11.32,
+"e": 12.8,
+"p": 1,
+"startFrame": 340,
+"endFrame": 384,
+"heard": "10:30"
+},
+{
+"w": "baje",
+"s": 12.8,
+"e": 13.24,
+"p": 1,
+"startFrame": 384,
+"endFrame": 397,
+"heard": "बजे"
+},
+{
+"w": "Hyderabad",
+"s": 13.24,
+"e": 13.84,
+"p": 1,
+"startFrame": 397,
+"endFrame": 415,
+"heard": "हैदराबाद"
+},
+{
+"w": "ke",
+"s": 13.84,
+"e": 14.04,
+"p": 1,
+"startFrame": 415,
+"endFrame": 421,
+"heard": "के"
+},
+{
+"w": "advocate",
+"s": 14.04,
+"e": 14.64,
+"p": 1,
+"startFrame": 421,
+"endFrame": 439,
+"heard": "एडवोकेट"
+},
+{
+"w": "Chanda",
+"s": 14.64,
+"e": 14.96,
+"p": 1,
+"startFrame": 439,
+"endFrame": 449,
+"heard": "चंदा"
+},
+{
+"w": "Athish",
+"s": 14.96,
+"e": 15.4,
+"p": 1,
+"startFrame": 449,
+"endFrame": 462,
+"heard": "अथिश"
+},
+{
+"w": "Kumar",
+"s": 15.4,
+"e": 15.92,
+"p": 1,
+"startFrame": 462,
+"endFrame": 478,
+"heard": "कुमार"
+},
+{
+"w": "Rs.500",
+"s": 15.92,
+"e": 16.84,
+"p": 1,
+"startFrame": 478,
+"endFrame": 505,
+"heard": "Rs.500"
+},
+{
+"w": "ke",
+"s": 16.84,
+"e": 17.04,
+"p": 1,
+"startFrame": 505,
+"endFrame": 511,
+"heard": "के"
+},
+{
+"w": "do",
+"s": 17.04,
+"e": 17.24,
+"p": 1,
+"startFrame": 511,
+"endFrame": 517,
+"heard": "दो"
+},
+{
+"w": "ticket",
+"s": 17.24,
+"e": 17.64,
+"p": 1,
+"startFrame": 517,
+"endFrame": 529,
+"heard": "टिकट"
+},
+{
+"w": "lekar",
+"s": 17.64,
+"e": 17.92,
+"p": 1,
+"startFrame": 529,
+"endFrame": 538,
+"heard": "लेकर"
+},
+{
+"w": "theatre",
+"s": 17.92,
+"e": 18.36,
+"p": 1,
+"startFrame": 538,
+"endFrame": 551,
+"heard": "थिएटर"
+},
+{
+"w": "mein",
+"s": 18.36,
+"e": 18.52,
+"p": 1,
+"startFrame": 551,
+"endFrame": 556,
+"heard": "में"
+},
+{
+"w": "baithe.",
+"s": 18.52,
+"e": 19.24,
+"p": 1,
+"startFrame": 556,
+"endFrame": 577,
+"heard": "बैठे।"
+},
+{
+"w": "10:35",
+"s": 19.24,
+"e": 20.92,
+"p": 1,
+"startFrame": 577,
+"endFrame": 628,
+"heard": "10:35"
+},
+{
+"w": "par",
+"s": 20.92,
+"e": 21.04,
+"p": 1,
+"startFrame": 628,
+"endFrame": 631,
+"heard": "पर"
+},
+{
+"w": "show",
+"s": 21.04,
+"e": 21.32,
+"p": 1,
+"startFrame": 631,
+"endFrame": 640,
+"heard": "शो"
+},
+{
+"w": "shuru",
+"s": 21.32,
+"e": 21.6,
+"p": 1,
+"startFrame": 640,
+"endFrame": 648,
+"heard": "शुरू"
+},
+{
+"w": "hona",
+"s": 21.6,
+"e": 21.88,
+"p": 1,
+"startFrame": 648,
+"endFrame": 656,
+"heard": "होना"
+},
+{
+"w": "tha,",
+"s": 21.88,
+"e": 22.44,
+"p": 1,
+"startFrame": 656,
+"endFrame": 673,
+"heard": "था,"
+},
+{
+"w": "par",
+"s": 22.44,
+"e": 22.6,
+"p": 1,
+"startFrame": 673,
+"endFrame": 678,
+"heard": "पर"
+},
+{
+"w": "screen",
+"s": 22.6,
+"e": 23.08,
+"p": 1,
+"startFrame": 678,
+"endFrame": 692,
+"heard": "स्क्रीन"
+},
+{
+"w": "par",
+"s": 23.08,
+"e": 23.28,
+"p": 1,
+"startFrame": 692,
+"endFrame": 698,
+"heard": "पर"
+},
+{
+"w": "pehle",
+"s": 23.28,
+"e": 23.64,
+"p": 1,
+"startFrame": 698,
+"endFrame": 709,
+"heard": "पहले"
+},
+{
+"w": "commercial",
+"s": 23.64,
+"e": 24.16,
+"p": 1,
+"startFrame": 709,
+"endFrame": 725,
+"heard": "कमर्शियल"
+},
+{
+"w": "ads,",
+"s": 24.16,
+"e": 24.64,
+"p": 1,
+"startFrame": 725,
+"endFrame": 739,
+"heard": "ऐड्स,"
+},
+{
+"w": "phir",
+"s": 24.64,
+"e": 24.84,
+"p": 1,
+"startFrame": 739,
+"endFrame": 745,
+"heard": "फिर"
+},
+{
+"w": "trailers,",
+"s": 24.84,
+"e": 25.72,
+"p": 1,
+"startFrame": 745,
+"endFrame": 772,
+"heard": "ट्रेलर्स,"
+},
+{
+"w": "phir",
+"s": 25.72,
+"e": 25.92,
+"p": 1,
+"startFrame": 772,
+"endFrame": 778,
+"heard": "फिर"
+},
+{
+"w": "10:52",
+"s": 25.92,
+"e": 27.56,
+"p": 1,
+"startFrame": 778,
+"endFrame": 827,
+"heard": "10:52"
+},
+{
+"w": "tak",
+"s": 27.56,
+"e": 27.84,
+"p": 1,
+"startFrame": 827,
+"endFrame": 835,
+"heard": "तक"
+},
+{
+"w": "wahi",
+"s": 27.84,
+"e": 28.16,
+"p": 1,
+"startFrame": 835,
+"endFrame": 845,
+"heard": "वही"
+},
+{
+"w": "shor.",
+"s": 28.16,
+"e": 28.44,
+"p": 1,
+"startFrame": 845,
+"endFrame": 853,
+"heard": "शोर।"
+},
+{
+"w": "uske",
+"s": 28.88,
+"e": 29.28,
+"p": 1,
+"startFrame": 866,
+"endFrame": 878,
+"heard": "उसके"
+},
+{
+"w": "baad",
+"s": 29.28,
+"e": 29.6,
+"p": 1,
+"startFrame": 878,
+"endFrame": 888,
+"heard": "बाद"
+},
+{
+"w": "public",
+"s": 29.6,
+"e": 29.96,
+"p": 1,
+"startFrame": 888,
+"endFrame": 899,
+"heard": "पब्लिक"
+},
+{
+"w": "awareness",
+"s": 29.96,
+"e": 30.4,
+"p": 1,
+"startFrame": 899,
+"endFrame": 912,
+"heard": "अवेयरनेस"
+},
+{
+"w": "films",
+"s": 30.4,
+"e": 30.76,
+"p": 1,
+"startFrame": 912,
+"endFrame": 923,
+"heard": "फिल्म्स"
+},
+{
+"w": "bhi",
+"s": 30.76,
+"e": 30.92,
+"p": 1,
+"startFrame": 923,
+"endFrame": 928,
+"heard": "भी"
+},
+{
+"w": "chali",
+"s": 30.92,
+"e": 31.36,
+"p": 1,
+"startFrame": 928,
+"endFrame": 941,
+"heard": "चली"
+},
+{
+"w": "aur",
+"s": 31.36,
+"e": 31.64,
+"p": 1,
+"startFrame": 941,
+"endFrame": 949,
+"heard": "और"
+},
+{
+"w": "poori",
+"s": 31.64,
+"e": 32.08,
+"p": 1,
+"startFrame": 949,
+"endFrame": 962,
+"heard": "पूरी"
+},
+{
+"w": "film",
+"s": 32.08,
+"e": 32.68,
+"p": 1,
+"startFrame": 962,
+"endFrame": 980,
+"heard": "फिल्म"
+},
+{
+"w": "22",
+"s": 32.68,
+"e": 33.24,
+"p": 1,
+"startFrame": 980,
+"endFrame": 997,
+"heard": "22"
+},
+{
+"w": "minute",
+"s": 33.24,
+"e": 33.56,
+"p": 1,
+"startFrame": 997,
+"endFrame": 1007,
+"heard": "मिनट"
+},
+{
+"w": "late",
+"s": 33.56,
+"e": 33.8,
+"p": 1,
+"startFrame": 1007,
+"endFrame": 1014,
+"heard": "लेट"
+},
+{
+"w": "shuru",
+"s": 33.8,
+"e": 34.08,
+"p": 1,
+"startFrame": 1014,
+"endFrame": 1022,
+"heard": "शुरू"
+},
+{
+"w": "hui.",
+"s": 34.08,
+"e": 34.72,
+"p": 1,
+"startFrame": 1022,
+"endFrame": 1042,
+"heard": "हुई।"
+},
+{
+"w": "nateeja,",
+"s": 34.72,
+"e": 35.72,
+"p": 1,
+"startFrame": 1042,
+"endFrame": 1072,
+"heard": "नतीजा,"
+},
+{
+"w": "ghar",
+"s": 35.72,
+"e": 35.92,
+"p": 1,
+"startFrame": 1072,
+"endFrame": 1078,
+"heard": "घर"
+},
+{
+"w": "lautte-lautte",
+"s": 35.92,
+"e": 36.92,
+"p": 1,
+"startFrame": 1078,
+"endFrame": 1108,
+"heard": "लौटते-लौटते"
+},
+{
+"w": "raat",
+"s": 36.92,
+"e": 37.2,
+"p": 1,
+"startFrame": 1108,
+"endFrame": 1116,
+"heard": "रात"
+},
+{
+"w": "ke",
+"s": 37.2,
+"e": 37.32,
+"p": 1,
+"startFrame": 1116,
+"endFrame": 1120,
+"heard": "के"
+},
+{
+"w": "3:00",
+"s": 37.32,
+"e": 37.88,
+"p": 1,
+"startFrame": 1120,
+"endFrame": 1136,
+"heard": "3:00"
+},
+{
+"w": "baj",
+"s": 37.88,
+"e": 38.04,
+"p": 1,
+"startFrame": 1136,
+"endFrame": 1141,
+"heard": "बज"
+},
+{
+"w": "gaye.",
+"s": 38.04,
+"e": 38.72,
+"p": 1,
+"startFrame": 1141,
+"endFrame": 1162,
+"heard": "गए।"
+},
+{
+"w": "Athish",
+"s": 38.72,
+"e": 39.24,
+"p": 1,
+"startFrame": 1162,
+"endFrame": 1177,
+"heard": "अथिश"
+},
+{
+"w": "chup",
+"s": 39.24,
+"e": 39.48,
+"p": 1,
+"startFrame": 1177,
+"endFrame": 1184,
+"heard": "चुप"
+},
+{
+"w": "nahi",
+"s": 39.48,
+"e": 39.64,
+"p": 1,
+"startFrame": 1184,
+"endFrame": 1189,
+"heard": "नहीं"
+},
+{
+"w": "baithe.",
+"s": 39.64,
+"e": 39.8,
+"p": 1,
+"startFrame": 1189,
+"endFrame": 1194,
+"heard": "बैठे।"
+},
+{
+"w": "unhonne",
+"s": 40.46,
+"e": 40.9,
+"p": 1,
+"startFrame": 1214,
+"endFrame": 1227,
+"heard": "उन्होंने"
+},
+{
+"w": "theatre",
+"s": 40.9,
+"e": 41.42,
+"p": 1,
+"startFrame": 1227,
+"endFrame": 1243,
+"heard": "थिएटर"
+},
+{
+"w": "mein",
+"s": 41.42,
+"e": 41.62,
+"p": 1,
+"startFrame": 1243,
+"endFrame": 1249,
+"heard": "में"
+},
+{
+"w": "chalte",
+"s": 41.62,
+"e": 42.06,
+"p": 1,
+"startFrame": 1249,
+"endFrame": 1262,
+"heard": "चलते"
+},
+{
+"w": "ads",
+"s": 42.06,
+"e": 42.38,
+"p": 1,
+"startFrame": 1262,
+"endFrame": 1271,
+"heard": "ऐड्स"
+},
+{
+"w": "record",
+"s": 42.38,
+"e": 42.82,
+"p": 1,
+"startFrame": 1271,
+"endFrame": 1285,
+"heard": "रिकॉर्ड"
+},
+{
+"w": "karke",
+"s": 42.82,
+"e": 43.22,
+"p": 1,
+"startFrame": 1285,
+"endFrame": 1297,
+"heard": "करके"
+},
+{
+"w": "ek",
+"s": 43.22,
+"e": 43.46,
+"p": 1,
+"startFrame": 1297,
+"endFrame": 1304,
+"heard": "एक"
+},
+{
+"w": "CD",
+"s": 43.46,
+"e": 43.94,
+"p": 1,
+"startFrame": 1304,
+"endFrame": 1318,
+"heard": "सीडी"
+},
+{
+"w": "court",
+"s": 43.94,
+"e": 44.22,
+"p": 1,
+"startFrame": 1318,
+"endFrame": 1327,
+"heard": "कोर्ट"
+},
+{
+"w": "mein",
+"s": 44.22,
+"e": 44.34,
+"p": 1,
+"startFrame": 1327,
+"endFrame": 1330,
+"heard": "में"
+},
+{
+"w": "rakh",
+"s": 44.34,
+"e": 44.54,
+"p": 1,
+"startFrame": 1330,
+"endFrame": 1336,
+"heard": "रख"
+},
+{
+"w": "di.",
+"s": 44.54,
+"e": 45.06,
+"p": 1,
+"startFrame": 1336,
+"endFrame": 1352,
+"heard": "दी।"
+},
+{
+"w": "court",
+"s": 45.06,
+"e": 45.38,
+"p": 1,
+"startFrame": 1352,
+"endFrame": 1361,
+"heard": "कोर्ट"
+},
+{
+"w": "room",
+"s": 45.38,
+"e": 45.58,
+"p": 1,
+"startFrame": 1361,
+"endFrame": 1367,
+"heard": "रूम"
+},
+{
+"w": "mein",
+"s": 45.58,
+"e": 45.78,
+"p": 1,
+"startFrame": 1367,
+"endFrame": 1373,
+"heard": "में"
+},
+{
+"w": "PVR",
+"s": 45.78,
+"e": 46.34,
+"p": 1,
+"startFrame": 1373,
+"endFrame": 1390,
+"heard": "पीवीआर"
+},
+{
+"w": "ke",
+"s": 46.34,
+"e": 46.42,
+"p": 1,
+"startFrame": 1390,
+"endFrame": 1393,
+"heard": "के"
+},
+{
+"w": "lawyer",
+"s": 46.42,
+"e": 46.82,
+"p": 1,
+"startFrame": 1393,
+"endFrame": 1405,
+"heard": "लॉयर"
+},
+{
+"w": "ne",
+"s": 46.82,
+"e": 47.1,
+"p": 1,
+"startFrame": 1405,
+"endFrame": 1413,
+"heard": "ने"
+},
+{
+"w": "bade",
+"s": 47.1,
+"e": 47.38,
+"p": 1,
+"startFrame": 1413,
+"endFrame": 1421,
+"heard": "बड़े"
+},
+{
+"w": "confidence",
+"s": 47.38,
+"e": 47.9,
+"p": 1,
+"startFrame": 1421,
+"endFrame": 1437,
+"heard": "कॉन्फिडेंस"
+},
+{
+"w": "se",
+"s": 47.9,
+"e": 48.06,
+"p": 1,
+"startFrame": 1437,
+"endFrame": 1442,
+"heard": "से"
+},
+{
+"w": "kaha,",
+"s": 48.06,
+"e": 48.58,
+"p": 1,
+"startFrame": 1442,
+"endFrame": 1457,
+"heard": "कहा,"
+},
+{
+"w": "theatre",
+"s": 48.58,
+"e": 49.22,
+"p": 1,
+"startFrame": 1457,
+"endFrame": 1477,
+"heard": "थिएटर"
+},
+{
+"w": "hamari",
+"s": 49.22,
+"e": 49.66,
+"p": 1,
+"startFrame": 1477,
+"endFrame": 1490,
+"heard": "हमारी"
+},
+{
+"w": "private",
+"s": 49.66,
+"e": 50.06,
+"p": 1,
+"startFrame": 1490,
+"endFrame": 1502,
+"heard": "प्राइवेट"
+},
+{
+"w": "property",
+"s": 50.06,
+"e": 50.5,
+"p": 1,
+"startFrame": 1502,
+"endFrame": 1515,
+"heard": "प्रॉपर्टी"
+},
+{
+"w": "hai,",
+"s": 50.5,
+"e": 51.06,
+"p": 1,
+"startFrame": 1515,
+"endFrame": 1532,
+"heard": "है,"
+},
+{
+"w": "ads",
+"s": 51.06,
+"e": 51.54,
+"p": 1,
+"startFrame": 1532,
+"endFrame": 1546,
+"heard": "ऐड्स"
+},
+{
+"w": "hamara",
+"s": 51.54,
+"e": 51.98,
+"p": 1,
+"startFrame": 1546,
+"endFrame": 1559,
+"heard": "हमारा"
+},
+{
+"w": "business.",
+"s": 51.98,
+"e": 52.38,
+"p": 1,
+"startFrame": 1559,
+"endFrame": 1571,
+"heard": "बिजनेस।"
+},
+{
+"w": "par",
+"s": 52.9,
+"e": 53.14,
+"p": 1,
+"startFrame": 1587,
+"endFrame": 1594,
+"heard": "पर"
+},
+{
+"w": "Athish",
+"s": 53.14,
+"e": 53.58,
+"p": 1,
+"startFrame": 1594,
+"endFrame": 1607,
+"heard": "अथिश"
+},
+{
+"w": "ne",
+"s": 53.58,
+"e": 53.74,
+"p": 1,
+"startFrame": 1607,
+"endFrame": 1612,
+"heard": "ने"
+},
+{
+"w": "rule",
+"s": 53.74,
+"e": 54.06,
+"p": 1,
+"startFrame": 1612,
+"endFrame": 1622,
+"heard": "रूल"
+},
+{
+"w": "book",
+"s": 54.06,
+"e": 54.3,
+"p": 1,
+"startFrame": 1622,
+"endFrame": 1629,
+"heard": "बुक"
+},
+{
+"w": "kholi.",
+"s": 54.3,
+"e": 55.02,
+"p": 1,
+"startFrame": 1629,
+"endFrame": 1651,
+"heard": "खोली।"
+},
+{
+"w": "ministry",
+"s": 55.02,
+"e": 55.5,
+"p": 1,
+"startFrame": 1651,
+"endFrame": 1665,
+"heard": "मिनिस्ट्री"
+},
+{
+"w": "ke",
+"s": 55.5,
+"e": 55.62,
+"p": 1,
+"startFrame": 1665,
+"endFrame": 1669,
+"heard": "के"
+},
+{
+"w": "rules",
+"s": 55.62,
+"e": 56.02,
+"p": 1,
+"startFrame": 1669,
+"endFrame": 1681,
+"heard": "रूल्स"
+},
+{
+"w": "mein",
+"s": 56.02,
+"e": 56.34,
+"p": 1,
+"startFrame": 1681,
+"endFrame": 1690,
+"heard": "में"
+},
+{
+"w": "approved",
+"s": 56.34,
+"e": 56.9,
+"p": 1,
+"startFrame": 1690,
+"endFrame": 1707,
+"heard": "अप्रूव्ड"
+},
+{
+"w": "awareness",
+"s": 56.9,
+"e": 57.38,
+"p": 1,
+"startFrame": 1707,
+"endFrame": 1721,
+"heard": "अवेयरनेस"
+},
+{
+"w": "film",
+"s": 57.38,
+"e": 57.66,
+"p": 1,
+"startFrame": 1721,
+"endFrame": 1730,
+"heard": "फिल्म"
+},
+{
+"w": "ke",
+"s": 57.66,
+"e": 57.82,
+"p": 1,
+"startFrame": 1730,
+"endFrame": 1735,
+"heard": "के"
+},
+{
+"w": "liye",
+"s": 57.82,
+"e": 58.1,
+"p": 1,
+"startFrame": 1735,
+"endFrame": 1743,
+"heard": "लिए"
+},
+{
+"w": "sirf",
+"s": 58.1,
+"e": 58.54,
+"p": 1,
+"startFrame": 1743,
+"endFrame": 1756,
+"heard": "सिर्फ"
+},
+{
+"w": "2",
+"s": 58.54,
+"e": 58.74,
+"p": 1,
+"startFrame": 1756,
+"endFrame": 1762,
+"heard": "2"
+},
+{
+"w": "minute",
+"s": 58.74,
+"e": 59.06,
+"p": 1,
+"startFrame": 1762,
+"endFrame": 1772,
+"heard": "मिनट"
+},
+{
+"w": "ki",
+"s": 59.06,
+"e": 59.18,
+"p": 1,
+"startFrame": 1772,
+"endFrame": 1775,
+"heard": "की"
+},
+{
+"w": "permission",
+"s": 59.18,
+"e": 59.58,
+"p": 1,
+"startFrame": 1775,
+"endFrame": 1787,
+"heard": "परमिशन"
+},
+{
+"w": "thi,",
+"s": 59.58,
+"e": 60.14,
+"p": 1,
+"startFrame": 1787,
+"endFrame": 1804,
+"heard": "थी,"
+},
+{
+"w": "commercial",
+"s": 60.14,
+"e": 60.66,
+"p": 1,
+"startFrame": 1804,
+"endFrame": 1820,
+"heard": "कमर्शियल"
+},
+{
+"w": "ads",
+"s": 60.66,
+"e": 60.94,
+"p": 1,
+"startFrame": 1820,
+"endFrame": 1828,
+"heard": "ऐड्स"
+},
+{
+"w": "ke",
+"s": 60.94,
+"e": 61.1,
+"p": 1,
+"startFrame": 1828,
+"endFrame": 1833,
+"heard": "के"
+},
+{
+"w": "22",
+"s": 61.1,
+"e": 61.58,
+"p": 1,
+"startFrame": 1833,
+"endFrame": 1847,
+"heard": "22"
+},
+{
+"w": "minute",
+"s": 61.58,
+"e": 61.86,
+"p": 1,
+"startFrame": 1847,
+"endFrame": 1856,
+"heard": "मिनट"
+},
+{
+"w": "nahi.",
+"s": 61.86,
+"e": 62.54,
+"p": 1,
+"startFrame": 1856,
+"endFrame": 1876,
+"heard": "नहीं।"
+},
+{
+"w": "judge",
+"s": 62.54,
+"e": 62.86,
+"p": 1,
+"startFrame": 1876,
+"endFrame": 1886,
+"heard": "जज"
+},
+{
+"w": "ne",
+"s": 62.86,
+"e": 63.02,
+"p": 1,
+"startFrame": 1886,
+"endFrame": 1891,
+"heard": "ने"
+},
+{
+"w": "PVR",
+"s": 63.02,
+"e": 63.58,
+"p": 1,
+"startFrame": 1891,
+"endFrame": 1907,
+"heard": "पीवीआर"
+},
+{
+"w": "ka",
+"s": 63.58,
+"e": 63.7,
+"p": 1,
+"startFrame": 1907,
+"endFrame": 1911,
+"heard": "का"
+},
+{
+"w": "excuse",
+"s": 63.7,
+"e": 64.22,
+"p": 1,
+"startFrame": 1911,
+"endFrame": 1927,
+"heard": "एक्सक्यूज"
+},
+{
+"w": "reject",
+"s": 64.22,
+"e": 64.66,
+"p": 1,
+"startFrame": 1927,
+"endFrame": 1940,
+"heard": "रिजेक्ट"
+},
+{
+"w": "karke",
+"s": 64.66,
+"e": 64.98,
+"p": 1,
+"startFrame": 1940,
+"endFrame": 1949,
+"heard": "करके"
+},
+{
+"w": "kaha,",
+"s": 64.98,
+"e": 65.66,
+"p": 1,
+"startFrame": 1949,
+"endFrame": 1970,
+"heard": "कहा,"
+},
+{
+"w": "yeh",
+"s": 65.66,
+"e": 65.94,
+"p": 1,
+"startFrame": 1970,
+"endFrame": 1978,
+"heard": "यह"
+},
+{
+"w": "unfair",
+"s": 65.94,
+"e": 66.42,
+"p": 1,
+"startFrame": 1978,
+"endFrame": 1993,
+"heard": "अनफेयर"
+},
+{
+"w": "trade",
+"s": 66.42,
+"e": 66.74,
+"p": 1,
+"startFrame": 1993,
+"endFrame": 2002,
+"heard": "ट्रेड"
+},
+{
+"w": "practice",
+"s": 66.74,
+"e": 67.14,
+"p": 1,
+"startFrame": 2002,
+"endFrame": 2014,
+"heard": "प्रैक्टिस"
+},
+{
+"w": "hai,",
+"s": 67.14,
+"e": 67.46,
+"p": 1,
+"startFrame": 2014,
+"endFrame": 2024,
+"heard": "है,"
+},
+{
+"w": "ise",
+"s": 67.46,
+"e": 67.86,
+"p": 1,
+"startFrame": 2024,
+"endFrame": 2036,
+"heard": "इसे"
+},
+{
+"w": "turant",
+"s": 67.86,
+"e": 68.22,
+"p": 1,
+"startFrame": 2036,
+"endFrame": 2047,
+"heard": "तुरंत"
+},
+{
+"w": "roko.",
+"s": 68.22,
+"e": 68.38,
+"p": 1,
+"startFrame": 2047,
+"endFrame": 2051,
+"heard": "रोको।"
+},
+{
+"w": "final",
+"s": 68.9,
+"e": 69.42,
+"p": 1,
+"startFrame": 2067,
+"endFrame": 2083,
+"heard": "फाइनल"
+},
+{
+"w": "bill,",
+"s": 69.42,
+"e": 70.06,
+"p": 1,
+"startFrame": 2083,
+"endFrame": 2102,
+"heard": "बिल,"
+},
+{
+"w": "20",
+"s": 70.06,
+"e": 70.38,
+"p": 1,
+"startFrame": 2102,
+"endFrame": 2111,
+"heard": "20"
+},
+{
+"w": "hazaar",
+"s": 70.38,
+"e": 70.7,
+"p": 1,
+"startFrame": 2111,
+"endFrame": 2121,
+"heard": "हज़ार"
+},
+{
+"w": "compensation,",
+"s": 70.7,
+"e": 71.82,
+"p": 1,
+"startFrame": 2121,
+"endFrame": 2155,
+"heard": "कंपनसेशन,"
+},
+{
+"w": "5",
+"s": 71.82,
+"e": 72.06,
+"p": 1,
+"startFrame": 2155,
+"endFrame": 2162,
+"heard": "5"
+},
+{
+"w": "hazaar",
+"s": 72.06,
+"e": 72.46,
+"p": 1,
+"startFrame": 2162,
+"endFrame": 2174,
+"heard": "हज़ार"
+},
+{
+"w": "case",
+"s": 72.46,
+"e": 72.74,
+"p": 1,
+"startFrame": 2174,
+"endFrame": 2182,
+"heard": "केस"
+},
+{
+"w": "kharcha",
+"s": 72.74,
+"e": 73.34,
+"p": 1,
+"startFrame": 2182,
+"endFrame": 2200,
+"heard": "खर्चा"
+},
+{
+"w": "aur",
+"s": 73.34,
+"e": 73.7,
+"p": 1,
+"startFrame": 2200,
+"endFrame": 2211,
+"heard": "और"
+},
+{
+"w": "50",
+"s": 73.7,
+"e": 74.1,
+"p": 1,
+"startFrame": 2211,
+"endFrame": 2223,
+"heard": "50"
+},
+{
+"w": "hazaar",
+"s": 74.1,
+"e": 74.5,
+"p": 1,
+"startFrame": 2223,
+"endFrame": 2235,
+"heard": "हज़ार"
+},
+{
+"w": "punitive",
+"s": 74.5,
+"e": 74.98,
+"p": 1,
+"startFrame": 2235,
+"endFrame": 2249,
+"heard": "प्यूनिटिव"
+},
+{
+"w": "fine.",
+"s": 74.98,
+"e": 75.54,
+"p": 1,
+"startFrame": 2249,
+"endFrame": 2266,
+"heard": "फाइन।"
+},
+{
+"w": "total",
+"s": 75.54,
+"e": 76.06,
+"p": 1,
+"startFrame": 2266,
+"endFrame": 2282,
+"heard": "टोटल"
+},
+{
+"w": "Rs.75",
+"s": 76.06,
+"e": 76.74,
+"p": 1,
+"startFrame": 2282,
+"endFrame": 2302,
+"heard": "Rs.75"
+},
+{
+"w": "hazaar.",
+"s": 76.74,
+"e": 77.74,
+"p": 1,
+"startFrame": 2302,
+"endFrame": 2332,
+"heard": "हज़ार।"
+},
+{
+"w": "45",
+"s": 77.74,
+"e": 78.3,
+"p": 1,
+"startFrame": 2332,
+"endFrame": 2349,
+"heard": "45"
+},
+{
+"w": "din",
+"s": 78.3,
+"e": 78.46,
+"p": 1,
+"startFrame": 2349,
+"endFrame": 2354,
+"heard": "दिन"
+},
+{
+"w": "mein",
+"s": 78.46,
+"e": 78.58,
+"p": 1,
+"startFrame": 2354,
+"endFrame": 2357,
+"heard": "में"
+},
+{
+"w": "nahi",
+"s": 78.58,
+"e": 78.82,
+"p": 1,
+"startFrame": 2357,
+"endFrame": 2365,
+"heard": "नहीं"
+},
+{
+"w": "diya",
+"s": 78.82,
+"e": 79.14,
+"p": 1,
+"startFrame": 2365,
+"endFrame": 2374,
+"heard": "दिया"
+},
+{
+"w": "toh",
+"s": 79.14,
+"e": 79.42,
+"p": 1,
+"startFrame": 2374,
+"endFrame": 2383,
+"heard": "तो"
+},
+{
+"w": "9%",
+"s": 79.42,
+"e": 80.18,
+"p": 1,
+"startFrame": 2383,
+"endFrame": 2405,
+"heard": "9%"
+},
+{
+"w": "interest",
+"s": 80.18,
+"e": 80.7,
+"p": 1,
+"startFrame": 2405,
+"endFrame": 2421,
+"heard": "इंटरेस्ट"
+},
+{
+"w": "alag.",
+"s": 80.7,
+"e": 80.94,
+"p": 1,
+"startFrame": 2421,
+"endFrame": 2428,
+"heard": "अलग।"
+},
+{
+"w": "Rs.500",
+"s": 81.4,
+"e": 82.18,
+"p": 1,
+"startFrame": 2442,
+"endFrame": 2465,
+"heard": "Rs.500"
+},
+{
+"w": "ke",
+"s": 82.18,
+"e": 82.26,
+"p": 1,
+"startFrame": 2465,
+"endFrame": 2468,
+"heard": "के"
+},
+{
+"w": "ticket",
+"s": 82.26,
+"e": 82.7,
+"p": 1,
+"startFrame": 2468,
+"endFrame": 2481,
+"heard": "टिकट"
+},
+{
+"w": "par",
+"s": 82.7,
+"e": 82.98,
+"p": 1,
+"startFrame": 2481,
+"endFrame": 2489,
+"heard": "पर"
+},
+{
+"w": "22",
+"s": 82.98,
+"e": 83.42,
+"p": 1,
+"startFrame": 2489,
+"endFrame": 2503,
+"heard": "22"
+},
+{
+"w": "minute",
+"s": 83.42,
+"e": 83.66,
+"p": 1,
+"startFrame": 2503,
+"endFrame": 2510,
+"heard": "मिनट"
+},
+{
+"w": "ke",
+"s": 83.66,
+"e": 83.86,
+"p": 1,
+"startFrame": 2510,
+"endFrame": 2516,
+"heard": "के"
+},
+{
+"w": "ads,",
+"s": 83.86,
+"e": 84.66,
+"p": 1,
+"startFrame": 2516,
+"endFrame": 2540,
+"heard": "ऐड्स,"
+},
+{
+"w": "PVR",
+"s": 84.66,
+"e": 85.22,
+"p": 1,
+"startFrame": 2540,
+"endFrame": 2557,
+"heard": "पीवीआर"
+},
+{
+"w": "ko",
+"s": 85.22,
+"e": 85.46,
+"p": 1,
+"startFrame": 2557,
+"endFrame": 2564,
+"heard": "को"
+},
+{
+"w": "har",
+"s": 85.46,
+"e": 85.78,
+"p": 1,
+"startFrame": 2564,
+"endFrame": 2573,
+"heard": "हर"
+},
+{
+"w": "minute",
+"s": 85.78,
+"e": 86.14,
+"p": 1,
+"startFrame": 2573,
+"endFrame": 2584,
+"heard": "मिनट"
+},
+{
+"w": "Rs.3,409",
+"s": 86.14,
+"e": 88.06,
+"p": 1,
+"startFrame": 2584,
+"endFrame": 2642,
+"heard": "Rs.3,409"
+},
+{
+"w": "ka",
+"s": 88.06,
+"e": 88.18,
+"p": 1,
+"startFrame": 2642,
+"endFrame": 2645,
+"heard": "का"
+},
+{
+"w": "pad",
+"s": 88.18,
+"e": 88.34,
+"p": 1,
+"startFrame": 2645,
+"endFrame": 2650,
+"heard": "पड़"
+},
+{
+"w": "gaya.",
+"s": 88.34,
+"e": 88.46,
+"p": 1,
+"startFrame": 2650,
+"endFrame": 2654,
+"heard": "गया।"
+}
+]
