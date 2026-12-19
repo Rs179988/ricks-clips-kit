@@ -1,42 +1,74 @@
-// v3.0 TEMPLATE stage: Exports RIGGED_MANIFEST for Quality Police gates (TREADMILL_WALK, EMOTION_FLICKER, CAMERA_TARGET_MISS).
-import { TOTAL, shotAt } from '../../engine/core/clock';
+// v5.0 TEMPLATE stage: Exports SCENE_QA for check_spline_scene.ts + uses 18-move SplineCamera library.
+import { TOTAL, shotAt, isSpeaking, SPEAKER_SPANS } from '../../engine/core/clock';
 import type { PersonP } from '../../engine/chars/rig';
-import type { CarP, MeterP, Things } from '../../engine/kits/downtown/street';
-import type { CartP } from '../../engine/kits/grocery/store';
-import type { RiggedBeat } from '../../engine/chars_rigged';
-import type { RiggedManifest } from '../../engine/check/check_rigged';
+import type { SplineSceneQaManifest } from '../../engine/check/check_spline_scene';
+import { type CameraKeyframe, type RoomBounds } from '../../engine/world360';
 import { SHOT_START as S } from './timeline';
 
 export { TOTAL, shotAt };
 
-export const HERO_BEATS: RiggedBeat[] = [
-  { startFrame: 0, action: 'walk_normal', emotion: 'neutral', pos: [-1.4, 0, 0.8], toPos: [0, 0, 0.8] },
-  { startFrame: S.quote ?? 90, action: 'prop_typing', emotion: 'smug', pos: [0, 0, -0.56], facingY: 0 },
-  { startFrame: S.ending ?? 180, action: 'action_point', emotion: 'happy', pos: [0, 0, 0.6], facingY: 0 },
+export const ROOM_BOUNDS: RoomBounds = { minX: -5.2, maxX: 5.2, minY: 0.4, maxY: 4.2, minZ: -4.5, maxZ: 5.5 };
+
+const fQuote = S.quote ?? 90;
+const fEnd = S.ending ?? 180;
+
+export const CAMERA_KEYFRAMES: CameraKeyframe[] = [
+  // 9:16-safe angled 3/4 hook pullback keeping both actors unclipped
+  { frame: 0, pos: [-1.15, 1.48, 4.75], lookAt: [0.15, 1.25, 0.55], fov: 45, pace: 'action', cut: true },
+  { frame: Math.max(15, fQuote - 5), pos: [1.05, 1.75, 5.25], lookAt: [0.15, 1.25, 0.55], fov: 45, pace: 'story' },
+  // 9:16-safe strong lateral OTS dialogue push (breaks frontal Z-axis!)
+  { frame: fQuote, pos: [1.95, 1.56, 4.75], lookAt: [0.15, 1.25, 0.52], fov: 46, pace: 'calm', cut: true },
+  { frame: Math.max(fQuote + 15, fEnd - 5), pos: [1.55, 1.52, 4.45], lookAt: [0.15, 1.25, 0.52], fov: 45, pace: 'calm' },
+  // Calm karmic pullback (angled 3/4 keeping both actors inside 9:16 safe bounds)
+  { frame: fEnd, pos: [-1.45, 1.65, 5.15], lookAt: [0.15, 1.25, 0.52], fov: 46, pace: 'calm', cut: true },
+  { frame: Math.max(fEnd + 15, TOTAL), pos: [1.15, 1.95, 5.45], lookAt: [0.15, 1.25, 0.52], fov: 47, pace: 'calm' },
 ];
 
-export const STAFF_BEATS: RiggedBeat[] = [
-  { startFrame: 0, action: 'idle_neutral', emotion: 'suspicious', pos: [1.5, 0, 0.4], facingY: -0.6 },
-  { startFrame: S.quote ?? 90, action: 'talk_argue', emotion: 'shocked', pos: [1.5, 0, 0.4], facingY: -0.6 },
-  { startFrame: S.ending ?? 180, action: 'react_defeated', emotion: 'deadpan', pos: [1.5, 0, 0.4], facingY: -0.6 },
-];
-
-export const RIGGED_MANIFEST: RiggedManifest = {
-  actors: { hero: HERO_BEATS, staff: STAFF_BEATS },
-  cameraFocus: [
-    { startFrame: 0, endFrame: (S.quote ?? 90) - 1, focusActor: 'hero' },
-    { startFrame: S.quote ?? 90, endFrame: (S.ending ?? 180) - 1, focusActor: 'staff' },
-    { startFrame: S.ending ?? 180, endFrame: TOTAL, focusActor: 'hero' },
+export const SCENE_QA: SplineSceneQaManifest = {
+  cameraKeyframes: CAMERA_KEYFRAMES,
+  roomBounds: ROOM_BOUNDS,
+  cards: [],
+  actors: [
+    { id: 'hero', startFrame: 0, endFrame: TOTAL, position: [-0.32, 0, 0.6], talk: (f) => isSpeaking(SPEAKER_SPANS, 'hero', f) },
+    { id: 'staff', startFrame: 0, endFrame: TOTAL, position: [0.62, 0, 0.45], talk: (f) => isSpeaking(SPEAKER_SPANS, 'staff', f) },
+  ],
+  beats: [
+    {
+      id: 'hook',
+      startFrame: 0,
+      endFrame: fQuote - 1,
+      voSummary: 'Opening walk-in and setup',
+      location: 'indoor_lounge',
+      visualAction: 'Hero walks across floor toward staff',
+      hasStateChange: true,
+      heroProps: ['WorldShell'],
+    },
+    {
+      id: 'quote',
+      startFrame: fQuote,
+      endFrame: fEnd - 1,
+      voSummary: 'Hero confronts staff with evidence',
+      location: 'indoor_lounge',
+      visualAction: 'Hero extends hand presenting case while staff reacts shocked',
+      hasStateChange: true,
+      heroProps: ['WorldShell'],
+    },
+    {
+      id: 'ending',
+      startFrame: fEnd,
+      endFrame: TOTAL,
+      voSummary: 'Payoff resolution',
+      location: 'indoor_lounge',
+      visualAction: 'Hero stands proud while staff slumps in defeat',
+      hasStateChange: true,
+      heroProps: ['WorldShell'],
+    },
   ],
 };
 
 export type Stage = {
   people: PersonP[];
-  carts: CartP[];
   extra: string[];
-  cars: CarP[];
-  meters: MeterP[];
-  things: Things;
   clock: number;
   nStoryCars: number;
   shotName: string;
@@ -47,12 +79,8 @@ export function stage(f: number): Stage {
   const s = shotAt(f);
   return {
     people: [],
-    carts: [],
     extra: [],
-    cars: [],
-    meters: [],
-    things: {},
-    clock: 18 + f / 30 / 120,
+    clock: 11 + f / 30 / 120,
     nStoryCars: 0,
     shotName: s.name,
     shotLf: s.lf,

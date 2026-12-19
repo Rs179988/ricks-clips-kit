@@ -6,7 +6,7 @@ The user's voiceover is the **master clock**: picture, captions, camera triggers
 - **Voice = Untouched Master:** Never trim pauses, speed-shift, or denoise unless the user explicitly asks to run `voice-cleanup/SKILL.md`. Only linear loudness levelling (`-16 LUFS`, `48 kHz`) is allowed.
 - **Exact Verbatim Captions:** Same words, same order, same meaning. Never translate, summarize, or swap synonyms.
 - **Caption Language:** English VO → English captions; Hindi/Hinglish VO → **Roman Hindi** (Hindi in English letters, e.g., `paise bachana zaroori hai`; English words keep English spelling like `credit card`, `UPI`, `VIP lounge`). **Never Devanagari on screen** (caught by `CAPLANG`).
-- **Speaker-Colored Captions (`Video.tsx`):** 1–3 words, lowercase, Archivo Black + black stroke at ~70% height (strictly clear of foreground 3D meshes and zero raw `[speak:...]` leaks). Narrator = white `#fff`; `[speak:...]` interjections = **Amber Gold `#ffd454`** (protag) or **Ice Cyan `#72e5ff`** (antag) + compact `[LABEL]` badge.
+- **Speaker-Colored Captions (`Video.tsx`):** 1–3 words (preserving natural proper-noun/acronym capitalization from `WORDS`; never blindly lowercasing `ID`/`UPI`/`Spain`), Archivo Black + black stroke at ~70% height (strictly clear of foreground 3D meshes and zero raw `[speak:...]` leaks). Narrator = white `#fff`; `[speak:...]` interjections = **Amber Gold `#ffd454`** (protag) or **Ice Cyan `#72e5ff`** (antag) + compact `[LABEL]` badge locked per caption via `CAP_SPEAKERS` (`getCaptionSpeaker` — zero bleed onto adjacent narrator tails).
 
 ## 2. Stage 2 → Stage 3 Commands (Inside `ricks-clips/code/`)
 
@@ -36,7 +36,7 @@ Generate `timeline.ts`:
 ```bash
 python3 src/engine/tools/timeline.py script.txt words.json|words_roman.json public/<story>/voice.wav src/videos/<story>/timeline.ts
 ```
-- `timeline.py` strips `[speak:...]` tags cleanly from `WORDS`/`CAPS`, emits typed `SPEAKER_SPANS`, exports `export const WORDS_REAL = WORDS;`, and warns loudly if `< 50%` of words inside any `[speak:...]` span fail to match.
+- `timeline.py` strips `[speak:...]` tags cleanly from `WORDS`/`CAPS`, keeps number+unit pairs (`6 saal`, `30 lakh`, `54 berth`) grouped together, emits frame-accurate `SPEAKER_SPANS` (`ceil`/`floor`) + per-caption `CAP_SPEAKERS`, exports `export const WORDS_REAL = WORDS;`, and warns loudly if `< 50%` of words inside any `[speak:...]` span fail to match.
 
 ## 3. Mandatory BGM Bed & Grounded Diegetic Foley (`src/videos/<story>/sfx.ts`)
 - **Required Act-Shifting BGM Bed (`AUDIO.bed`):** Every episode MUST layer a continuous, subtle act-shifting BGM bed (`setup → tension build → midpoint turn riser/drop → karmic payoff resolve`) cleanly ducked to **`-22 to -28 LUFS`** under the `-16 LUFS` voiceover. `Video.tsx` automatically ducks `AUDIO.bed` for `0.25s` before major impacts.

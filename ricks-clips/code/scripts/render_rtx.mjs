@@ -9,8 +9,9 @@ import os from 'node:os';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
+const VALID_LAYERS = new Set(['full', 'blind', 'blocking', 'env_only', 'chars_only', 'explainer_only', 'captions_only', 'audio_vo', 'audio_mix']);
 if (args.includes('--help') || args.includes('-h')) {
-  console.log(`Usage: node scripts/render_rtx.mjs [--video 01_example] [--comp Video] [--out out/<video>.mp4] [--crf 17] [--concurrency 1] [--look lite|full]`);
+  console.log(`Usage: node scripts/render_rtx.mjs [--video 01_example] [--comp Video] [--out out/<video>.mp4] [--crf 17] [--concurrency 1] [--look lite|full] [--layer full|blind|blocking|env_only|chars_only|explainer_only|captions_only|audio_vo|audio_mix] [--blind] [--no-captions] [--no-audio] [--skip-gates]`);
   process.exit(0);
 }
 
@@ -24,7 +25,16 @@ const comp = flag('--comp', 'Video');
 const crf = flag('--crf', '17');
 const concurrency = flag('--concurrency', '1');
 const look = flag('--look', process.env.REMOTION_LOOK || 'lite');
-const out = flag('--out', `out/${video}_${look}.mp4`);
+const blind = args.includes('--blind');
+const layerArg = flag('--layer', blind ? 'blind' : 'full');
+if (!VALID_LAYERS.has(layerArg)) {
+  console.error(`Invalid --layer "${layerArg}". Allowed: ${[...VALID_LAYERS].join(', ')}`);
+  process.exit(1);
+}
+const noCaptions = args.includes('--no-captions');
+const noAudio = args.includes('--no-audio');
+const defaultOut = layerArg === 'full' ? `out/${video}_${look}.mp4` : `out/${video}_${look}_${layerArg}.mp4`;
+const out = flag('--out', defaultOut);
 const skipGates = args.includes('--skip-gates');
 
 const tsconfig = path.join('src', 'videos', video, 'tsconfig.json');
@@ -53,6 +63,22 @@ const remotionArgs = [
   `--concurrency=${concurrency}`,
   '--timeout=120000',
 ];
+
+const inputProps = {};
+if (layerArg !== 'full') inputProps.layer = layerArg;
+if (noCaptions) inputProps.captions = false;
+if (noAudio) {
+  inputProps.voice = false;
+  inputProps.bed = false;
+  inputProps.sfx = false;
+}
+if (Object.keys(inputProps).length > 0) {
+  remotionArgs.push(`--props=${JSON.stringify(inputProps)}`);
+}
+const isVisualSilentLayer = layerArg === 'blind' || layerArg === 'blocking' || layerArg === 'env_only' || layerArg === 'chars_only' || layerArg === 'explainer_only' || layerArg === 'captions_only';
+if (isVisualSilentLayer || noAudio) {
+  remotionArgs.push('--muted');
+}
 
 const winChrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 if (process.platform === 'win32' && fs.existsSync(winChrome)) {

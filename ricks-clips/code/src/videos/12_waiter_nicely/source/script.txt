@@ -1,0 +1,15 @@
+[hook] ek waiter ne boss se bas itna kaha, achhe se boliye aur wo ek line boss ko 7,185 pound ki pad gayi.
+[setup] Scotland ke ek Indian restaurant mein 54 saal ke Asif Abbas lagbhag 3 saal se kaam kar rahe the.
+[no_records] na koi likhit contract tha, na salary slip.
+[holiday_ask] jaise hi unhone apni bachi hui chhuttiyon ke paise mange, mahaul bigad gaya.
+[dishes_shift] August 2025 ki ek shift mein wo joothi plates kitchen mein la rahe the, jo wahan roz ka kaam tha.
+[manager_shout] tabhi manager sabke saamne chilla pade.
+[waiter_quote] Asif ne shaant hokar kaha, [speak:abbas:protag:WAITER] thoda achhe se boliye. [/speak]
+[manager_quote] manager ka gussa fat pada, [speak:singh:antag:MANAGER] You have to go! [/speak]
+[taunt] aur thodi der baad tana mara, kyun abhi tak yahan khade ho?
+[tribunal_walk] Asif chupchaap bahar nikle aur seedha employment tribunal pahunch gaye.
+[court_lie] court mein restaurant ne saaf jhooth bola, humne inhein nahi nikala, ye khud chhodkar chale gaye.
+[judge_expose] lekin judge ne unki ek na mani aur jab record khole gaye toh sirf nikalna nahi, bina contract, bina pay slip aur bina chhutti ke paise dabane ki poori pol khul gayi.
+[penalties_list] 5 alag jurmaane jude. chhutti ke 2,718 pound, compensation ke 2,269, bina contract ke 976, basic award ke 732 aur notice ke 488 pound.
+[total_bill] kul bill 7,185 pound 46 pence.
+[ending] ek plate ka gussa aur boss ko poora hisab chukana pada.

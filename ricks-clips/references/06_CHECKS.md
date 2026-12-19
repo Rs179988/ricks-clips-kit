@@ -1,4 +1,4 @@
-# Quality Police — Stability Rules, Hard Gates & 8-Point Binary QA Gate (v3.1)
+# Quality Police — Stability Rules, Hard Gates & 8-Point Binary QA Gate (v5.0)
 
 Single source of truth for **animation stability**, **pre-render code gates (`src/engine/check/`)**, the **8-Point Pre-Render Binary QA Gate**, and **post-render verification (`final_check.py`)**.
 
@@ -15,8 +15,9 @@ All hard gates MUST pass (**`hard=0 waived=0 warnings=0`**) before rendering. Wa
 | `check_logic.ts` | Collision / grounding failures | Actors walking through walls/furniture/people, floating feet, sinking props |
 | `check_framing.ts` | Head cut, camera inside geometry, `< 0.5m` head clip, `>= 5` hidden frames | Bad framing, occluded subjects, camera clipping walls |
 | `check_stability.ts` | `CAMJUMP`, `POP`, `SNAP` | 1–2f camera pops inside a take, actor teleporting `> 0.3m` in 1 frame, unblended pose snaps |
-| `check_av.ts` | `CAPWORDS`, `CAPLEN` (`> 3` words), `CAPLANG` (non-Latin/Devanagari), `CAPTIME`, `SFXVOL` (**outside `0.30–0.85`**), `SFXFILE`, `SFXTIME`, `SFXSTACK`, `SFXLOW` (`< -18 dBFS`) | Word drift, illegal Devanagari captions, out-of-range SFX volume, missing/clipped audio |
-| `check_rigged.ts` *(v3.1)* | `TREADMILL_WALK`, `EMOTION_FLICKER`, `CAMERA_TARGET_MISS`, `TOTEM_STACKING`, `CAMERA_OCCLUSION_FAIL` | Walking clip (`walk_*`/`run_*`) with `< 0.25m` XZ move, `>= 3` emotion switches in `3.0s`, speaker not targeted by `cameraFocus`, simultaneous multi-actor walks with `< 0.75m` lateral separation, or non-target foreground head/actor blocking `>30%` of frame / hiding speaker (OTS cameras MUST offset `+0.45m` to `+0.55m` laterally) |
+| `check_av.ts` | `CAPWORDS`, `CAPLEN` (`> 3` words), `CAPLANG` (non-Latin/Devanagari), `CAPTIME`, `SFXVOL` (**outside `0.30–0.85`**), `SFXFILE`, `SFXTIME`, `SFXSTACK`, `SFXLOW` (`< -18 dBFS`); warns `CAPSPEAK_BLEED` | Word drift, speaker-badge bleed, illegal Devanagari captions, out-of-range SFX volume, missing/clipped audio |
+| `check_episode_craft.mjs` *(v5.0)* | `STATIONARY_WALK_BUG`, `TREADMILL_POSE_BUG`, `CUTAWAY_OVERUSE`, `MODULO_ACTION_LOOP` | Bans stationary `walk`/`run` poses, blocks non-walk poses from using `walkPhase`, enforces `<= 3–4` full-screen `cutaway` beats, and rejects `frame % N` loops inside `DynamicActor.tsx` |
+| `check_spline_scene.ts` *(v4.2)* | `CARD_9_16_CROP`, `ACTOR_9_16_CROP`, `CARD_OVERLAP`, `CARD_ACTOR_OCCL`, `FRONTAL_LOCK_STREAK`, `DYNAMIC_TALK_MISSING`, **`SIGNBOARD_CRUTCH`**, **`STATIC_DEAD_SHOT`**, **`BEAT_COVERAGE_GAP`**, **`CARD_OVERUSE_RATIO`**, **`HERO_PROP_TINY`** | Validates 9:16 crops/overlaps/occlusion, 3+ frontal locks, lip-sync `talk=`, AND **VO-to-Screen physical staging (`SCENE_QA.beats`)**: rejects placard-only beats, `>= 2.5s` static beats lacking `hasStateChange`, `> 45%` card overuse, `< 85%` beat coverage, and microscopic props |
 
 ### Mandatory Pre-Push Commands (Inside `ricks-clips/code/`)
 ```bash
@@ -34,7 +35,7 @@ Run all 8 binary checks against cloud stills / preview frames and the VO-to-Scre
 | **1** | Does literal VO-to-Screen coverage reach `>= 80%` (every narrated location, vehicle, cast role, and physical verb visibly staged within `0.5s`)? | **YES** | `< 75%` = Automatic P0 `VO_VISUAL_DISCONNECT` (Anti-Band-Aid Rule: rebuild missing sets/vehicles/roles, never patch 1 room cosmetically) |
 | **2** | Does every narrated location have its own distinct, color-graded micro-set? | **YES** | Single dull grey box reused across multi-location story (`NO_MONO_GREY_BOX`) |
 | **3** | Does any non-target foreground character or head block `>30%` of the frame or hide the active speaker's face in any shot? | **NO** | `CAMERA_OCCLUSION_FAIL` (offset OTS cameras `+0.45m` to `+0.55m` laterally at clear eye-line height) |
-| **4** | Does any `<SignBoard />` or diegetic text clip at the 9:16 horizontal edges or collide with bottom `20%` / right `15%` mobile UI overlays? | **NO** | `NO_9_16_SIGNAGE_CROP` (clamp inside central `80%` horizontal width) |
+| **4** | Any flat 2D wall poster / signboard crutch substituting for action, or any diegetic text clipped at 9:16 horizontal edges / bottom `20%` / right `15%` UI? | **NO** | `NO_2D_FLAT_POSTERS` / `NO_9_16_SIGNAGE_CROP` |
 | **5** | Does any indoor beat expose a dark empty void above low walls or floating white dust/star-dots (`<DustMotes />`)? | **NO** | `NO_EMPTY_VOID_STAGE` (full 4-wall + ceiling/windows enclosure indoors; skybox + road/facade outdoors) |
 | **6** | Is every narrated vehicle, cast role (police uniform/badge, mover gear, judge robe/gavel), legal order, cheque, or furniture prop built at readable scale? | **YES** | `NO_TINY_PLACEHOLDER_BLOBS` / `NO_AIMLESS_PACING_FILLER` (ban 2–3cm unreadable sticks/cubes and VO-disconnected pacing) |
 | **7** | Are all multi-actor walks laterally separated (`>= 0.75m`) with zero head-stacking and zero collar/tie chest mesh clipping? | **YES** | `NO_TOTEM_STACKING` / `TOTEM_STACKING` |

@@ -10,6 +10,7 @@ import {GATE_WAIVERS} from '@story/solids';
 import {stability} from './check_stability';
 import {captions, sfx} from './check_av';
 import {riggedChecks} from './check_rigged';
+import {splineSceneChecks} from './check_spline_scene';
 
 const HARD = [
   'LOGIC', 'FLOOR', 'CAMIN', 'CAMFACE', 'CROP', 'OCCL', 'FGBLOCK',
@@ -17,6 +18,9 @@ const HARD = [
   'SFXVOL', 'SFXFILE', 'SFXTIME', 'SFXSTACK', 'SFXLOW',
   'TREADMILL_WALK', 'EMOTION_FLICKER', 'CAMERA_TARGET_MISS',
   'TOTEM_STACKING', 'CAMERA_OCCLUSION_FAIL', 'ACTOR_OBSTACLE_CLIP',
+  'CARD_9_16_CROP', 'ACTOR_9_16_CROP', 'CARD_OVERLAP', 'CARD_ACTOR_OCCL', 'FRONTAL_LOCK_STREAK',
+  'DYNAMIC_TALK_MISSING',
+  'SIGNBOARD_CRUTCH', 'STATIC_DEAD_SHOT', 'BEAT_COVERAGE_GAP', 'CARD_OVERUSE_RATIO', 'HERO_PROP_TINY',
 ];
 type G = {kind: string; key: string; f: number; msg: string};
 const out: G[] = [];
@@ -36,15 +40,17 @@ for (let fr = 0; fr < TOTAL; fr++) {
     const d = q.head.distanceTo(c.p), n = q.head.clone().project(cam);
     if (d < 0.5 && n.z < 1 && Math.abs(n.x) < 1.3 && Math.abs(n.y) < 1.3) out.push({kind: 'CAMFACE', key: c.key, f: fr, msg: `camera ${d.toFixed(2)} m from ${p.who}'s head`});
   });
-  st.carts.forEach((k, j) => { if (Math.abs(k.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `cart ${j} y=${k.p[1].toFixed(2)}`}); });
-  st.cars.forEach((k, j) => { if (Math.abs(k.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `car ${j} y=${k.p[1].toFixed(2)}`}); });
+  const carts = (st as {carts?: {p: [number, number, number]}[]}).carts ?? [];
+  const cars = (st as {cars?: {p: [number, number, number]}[]}).cars ?? [];
+  carts.forEach((k, j) => { if (Math.abs(k.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `cart ${j} y=${k.p[1].toFixed(2)}`}); });
+  cars.forEach((k, j) => { if (Math.abs(k.p[1]) > 0.02) out.push({kind: 'FLOOR', key: c.key, f: fr, msg: `car ${j} y=${k.p[1].toFixed(2)}`}); });
 }
 
 // ---- framing (every 2nd real frame) ----
 for (const i of check(2, 0, TOTAL)) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
-// ---- stability + captions + sfx + v3.2 riggedChecks ----
-for (const i of [...stability(), ...captions(), ...sfx(), ...riggedChecks()]) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
+// ---- stability + captions + sfx + v3.2 riggedChecks + v4.1 splineSceneChecks ----
+for (const i of [...stability(), ...captions(), ...sfx(), ...riggedChecks(), ...splineSceneChecks()]) out.push({kind: i.kind, key: i.key, f: i.f, msg: i.msg});
 
 // ---- report ----
 const waived = (g: G) => GATE_WAIVERS.some((w) => w.key === g.key && w.kind === g.kind);

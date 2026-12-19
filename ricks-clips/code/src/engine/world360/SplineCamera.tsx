@@ -11,11 +11,22 @@ export type CameraPace = 'action' | 'story' | 'calm';
 export type CameraIntentId =
   | 'HOOK_ORBIT_PULLBACK'
   | 'PROP_MACRO_CU'
+  | 'MACRO_TOPDOWN_DESK'
   | 'CONTEXT_HIGH_WIDE'
+  | 'LOW_ANGLE_POWER'
+  | 'SIDE_TRACK_WALK'
   | 'DIALOGUE_2SHOT_TO_OTS'
   | 'TWIST_CU_TO_PULLBACK'
   | 'INWORLD_XRAY_HOLD'
-  | 'KARMIC_CALM_ENDING';
+  | 'KARMIC_CALM_ENDING'
+  | 'FULL_ORBIT_180'
+  | 'ORBIT_360_HERO'
+  | 'DOLLY_ZOOM_VERTIGO'
+  | 'WHIP_PAN_REVEAL'
+  | 'CRANE_BOOM_UP_REVEAL'
+  | 'DUTCH_TILT_TENSION'
+  | 'RACK_PUSH_PUNCHIN'
+  | 'PENDULUM_PARALLAX_GLIDE';
 
 /** Default anticipation lead before spoken trigger word (3 frames @ 30fps = 0.10s) */
 export const CAMERA_LEAD_FRAMES = 3;
@@ -155,6 +166,21 @@ export function buildCameraIntent(params: {
         { frame: f0, pos: at(0.65, 0.25, 2.25), lookAt: [tx, ty + 0.05, tz], fov: 30, pace: 'calm', cut, ...live([0.65, 1.25, 2.25], 1.15) },
         { frame: f1, pos: at(0.45, 0.22, 2.05), lookAt: [tx, ty + 0.05, tz], fov: 28, pace: 'calm', ...live([0.45, 1.22, 2.05], 1.15) },
       ];
+    case 'MACRO_TOPDOWN_DESK':
+      return [
+        { frame: f0, pos: at(sgn * 0.95, 1.65, 2.35), lookAt: [tx, ty - 0.15, tz], fov: 38, pace: 'story', cut },
+        { frame: f1, pos: at(sgn * 0.55, 1.85, 2.05), lookAt: [tx, ty - 0.15, tz], fov: 35, pace: 'calm' },
+      ];
+    case 'LOW_ANGLE_POWER':
+      return [
+        { frame: f0, pos: at(sgn * 1.15, -0.35, 2.85), lookAt: [tx, ty + 0.35, tz], fov: 36, pace: 'story', cut, ...live([sgn * 1.15, 0.85, 2.85], 1.45) },
+        { frame: f1, pos: at(sgn * 0.85, -0.25, 2.45), lookAt: [tx, ty + 0.38, tz], fov: 34, pace: 'calm', ...live([sgn * 0.85, 0.92, 2.45], 1.45) },
+      ];
+    case 'SIDE_TRACK_WALK':
+      return [
+        { frame: f0, pos: at(sgn * 2.05, 0.35, 2.35), lookAt: [tx, ty + 0.2, tz], fov: 40, pace: 'story', cut, ...live([sgn * 2.05, 1.45, 2.35], 1.25) },
+        { frame: f1, pos: at(sgn * 1.85, 0.40, 2.15), lookAt: [tx, ty + 0.2, tz], fov: 38, pace: 'story', ...live([sgn * 1.85, 1.45, 2.15], 1.25) },
+      ];
     case 'CONTEXT_HIGH_WIDE':
       return [
         { frame: f0, pos: at(-2.3, 3.4, 6.2), lookAt: [tx, ty + 0.2, tz - 0.4], fov: 44, pace: 'story', cut, ...live([-2.1, 3.2, 5.2], 1.2) },
@@ -182,18 +208,94 @@ export function buildCameraIntent(params: {
         { frame: f0, pos: at(-0.65, 0.5, 3.0), lookAt: [tx, ty + 0.35, tz], fov: 35, pace: 'calm', cut, ...live([-0.65, 1.48, 3.0], 1.42) },
         { frame: f1, pos: at(0.45, 1.85, 5.45), lookAt: [tx, ty + 0.25, tz], fov: 40, pace: 'calm', ...live([0.45, 2.25, 4.9], 1.3) },
       ];
+    case 'FULL_ORBIT_180': {
+      // Smooth 180-degree lateral arc (left -> front -> right or reversed via side)
+      const r = 3.6;
+      const mid = Math.round((f0 + f1) * 0.5);
+      return [
+        { frame: f0, pos: at(-sgn * r, 0.45, 0.9), lookAt: [tx, ty + 0.28, tz], fov: 40, pace: 'story', cut },
+        { frame: mid, pos: at(0, 0.55, r), lookAt: [tx, ty + 0.28, tz], fov: 38, pace: 'story' },
+        { frame: f1, pos: at(sgn * r, 0.48, 0.9), lookAt: [tx, ty + 0.28, tz], fov: 40, pace: 'story' },
+      ];
+    }
+    case 'ORBIT_360_HERO': {
+      // 5-point smooth 360-degree centerpiece showcase orbit (best for hero reveals / big wins)
+      const r = 3.9;
+      const pts: CameraKeyframe[] = [];
+      for (let step = 0; step <= 4; step++) {
+        const ang = (step / 4) * Math.PI * 2 * sgn;
+        const fr = Math.round(f0 + ((f1 - f0) * step) / 4);
+        pts.push({
+          frame: fr,
+          pos: at(Math.sin(ang) * r, 0.62 + (step % 2) * 0.14, Math.cos(ang) * r),
+          lookAt: [tx, ty + 0.28, tz],
+          fov: 40,
+          pace: 'story',
+          cut: step === 0 ? cut : false,
+        });
+      }
+      return pts;
+    }
+    case 'DOLLY_ZOOM_VERTIGO':
+      // Classic shock/realization move: camera pushes closer while FOV widens for unsettling scale warp
+      return [
+        { frame: f0, pos: at(sgn * 0.42, 0.36, 4.45), lookAt: [tx, ty + 0.28, tz], fov: 28, pace: 'action', cut },
+        { frame: f1, pos: at(sgn * 0.26, 0.34, 2.35), lookAt: [tx, ty + 0.28, tz], fov: 56, pace: 'action' },
+      ];
+    case 'WHIP_PAN_REVEAL': {
+      // Fast lateral snap revealing subject B from subject A
+      const snap = f0 + Math.max(8, Math.round((f1 - f0) * 0.35));
+      return [
+        { frame: f0, pos: at(-sgn * 1.4, 0.42, 3.6), lookAt: [tx - sgn * 1.6, ty + 0.25, tz], fov: 40, pace: 'action', cut },
+        { frame: snap, pos: at(sgn * 0.55, 0.42, 3.55), lookAt: [tx, ty + 0.25, tz], fov: 39, pace: 'action' },
+        { frame: f1, pos: at(sgn * 0.72, 0.40, 3.35), lookAt: [tx, ty + 0.25, tz], fov: 38, pace: 'calm' },
+      ];
+    }
+    case 'CRANE_BOOM_UP_REVEAL':
+      // Low close-up rising high to reveal scale (crowds, cash piles, huge set)
+      return [
+        { frame: f0, pos: at(sgn * 0.55, 0.05, 2.65), lookAt: [tx, ty + 0.20, tz], fov: 36, pace: 'story', cut },
+        { frame: f1, pos: at(sgn * 0.95, 2.75, 5.25), lookAt: [tx, ty + 0.10, tz - 0.3], fov: 46, pace: 'story' },
+      ];
+    case 'DUTCH_TILT_TENSION':
+      // Subtle creeping roll tilt + push-in for suspicion, loopholes, investigations, rule-breaking
+      return [
+        { frame: f0, pos: at(sgn * 1.05, 0.34, 3.95), lookAt: [tx, ty + 0.26, tz], fov: 40, roll: 0, pace: 'story', cut },
+        { frame: f1, pos: at(sgn * 0.72, 0.30, 3.10), lookAt: [tx, ty + 0.26, tz], fov: 37, roll: sgn * 0.075, pace: 'calm' },
+      ];
+    case 'RACK_PUSH_PUNCHIN':
+      // Snappy compression push-in landing right on a punchline or shock reveal word
+      return [
+        { frame: f0, pos: at(sgn * 0.68, 0.38, 3.85), lookAt: [tx, ty + 0.30, tz], fov: 41, pace: 'action', cut },
+        { frame: f1, pos: at(sgn * 0.42, 0.36, 2.45), lookAt: [tx, ty + 0.30, tz], fov: 31, pace: 'action' },
+      ];
+    case 'PENDULUM_PARALLAX_GLIDE': {
+      // Gentle left-to-right arc that keeps dialogue/explaining beats alive with smooth depth parallax
+      const mid = Math.round((f0 + f1) * 0.5);
+      return [
+        { frame: f0, pos: at(-1.05, 0.42, 3.85), lookAt: [tx, ty + 0.26, tz], fov: 40, pace: 'calm', cut },
+        { frame: mid, pos: at(0, 0.48, 3.65), lookAt: [tx, ty + 0.26, tz], fov: 39, pace: 'calm' },
+        { frame: f1, pos: at(1.05, 0.42, 3.85), lookAt: [tx, ty + 0.26, tz], fov: 40, pace: 'calm' },
+      ];
+    }
   }
 }
 
-export const SplineCamera: React.FC<SplineCameraProps> = ({ keyframes, drift, roomBounds }) => {
-  const frame = useCurrentFrame();
-  const { camera } = useThree();
+export interface EvaluatedSplineCam {
+  pos: [number, number, number];
+  lookAt: [number, number, number];
+  fov: number;
+  roll: number;
+  cut: boolean;
+}
 
-  const sorted = useMemo(
-    () => [...keyframes].sort((a, b) => a.frame - b.frame),
-    [keyframes]
-  );
-
+/** Deterministic pure sampler shared by <SplineCamera /> and pre-render 9:16 framing gates. */
+export function evaluateSplineCamera(
+  sorted: readonly CameraKeyframe[],
+  frame: number,
+  drift?: number,
+  roomBounds?: RoomBounds
+): EvaluatedSplineCam | null {
   if (sorted.length === 0) return null;
 
   let i = 0;
@@ -263,13 +365,28 @@ export const SplineCamera: React.FC<SplineCameraProps> = ({ keyframes, drift, ro
     fz = Math.min(roomBounds.maxZ, Math.max(roomBounds.minZ, fz));
   }
 
-  camera.position.set(fx, fy, fz);
-  camera.lookAt(lx, ly, lz);
-  if (roll !== 0) camera.rotateZ(roll);
+  return { pos: [fx, fy, fz], lookAt: [lx, ly, lz], fov, roll, cut: !!a.cut };
+}
+
+export const SplineCamera: React.FC<SplineCameraProps> = ({ keyframes, drift, roomBounds }) => {
+  const frame = useCurrentFrame();
+  const { camera } = useThree();
+
+  const sorted = useMemo(
+    () => [...keyframes].sort((a, b) => a.frame - b.frame),
+    [keyframes]
+  );
+
+  const sample = evaluateSplineCamera(sorted, frame, drift, roomBounds);
+  if (!sample) return null;
+
+  camera.position.set(...sample.pos);
+  camera.lookAt(...sample.lookAt);
+  if (sample.roll !== 0) camera.rotateZ(sample.roll);
   if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
     const pCam = camera as THREE.PerspectiveCamera;
-    if (Math.abs(pCam.fov - fov) > 0.01) {
-      pCam.fov = fov;
+    if (Math.abs(pCam.fov - sample.fov) > 0.01) {
+      pCam.fov = sample.fov;
       pCam.updateProjectionMatrix();
     }
   }

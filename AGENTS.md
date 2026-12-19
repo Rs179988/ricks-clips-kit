@@ -1,4 +1,4 @@
-# `ricks-clips-kit` — Hybrid Cloud ↔ Local RTX Studio Contract (`AGENTS.md`, v3.1)
+# `ricks-clips-kit` — Hybrid Cloud ↔ Local RTX Studio Contract (`AGENTS.md`, v5.0)
 
 Single operational contract for every **Cloud Agent** and **Local RTX Agent** working on this repository.
 
@@ -28,7 +28,8 @@ Single operational contract for every **Cloud Agent** and **Local RTX Agent** wo
 | **Stage 1 — Script + VO-to-Screen Matrix** | Cloud Agent | `ricks-clips/references/02_STORY_FORMULA.md` | Output ready-to-record VO script + Beat-by-Beat VO-to-Screen Matrix (`>= 80%` coverage) → **STOP**. Never auto-generate TTS. |
 | **Stage 2 — Manual VO Drop** | User | `voice_inbox/README.md` (`voice-cleanup/SKILL.md` only if asked) | User drops raw VO in `voice_inbox/` and pushes to active branch. Voice = untouched master clock. |
 | **Stage 3 — Transcription & Timeline** | Cloud / Local Agent | `ricks-clips/references/09_VOICEOVER_CAPTIONS_SFX.md` | Run `transcribe_gemini.mjs --story <id>` → `roman_hindi.py` (if Hindi) → `timeline.py` → `timeline.ts`. |
-| **Stage 4 — v3.1 3D Scene Build & QA** | Cloud Agent | `ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md` + `06_CHECKS.md` | Copy `src/videos/_template/`, enforce **13 Hard Bans** + **8-Point Binary QA Gate**, pass `gates` + `typecheck`, push to active branch → **STOP**. |
+| **Stage 3.5 — Visual Storyboard Director** | `storyboard-director` Specialist | `studio-brain/agents/storyboard-director.md` + `STORYBOARD.schema.md` | Produce multi-layer `src/videos/<story>/STORYBOARD.md` (retention hooks, `3D_WORLD` vs `MGX_EXPLAINER`, camera match-cuts, Foley) → **STOP** for user approval before coding. |
+| **Stage 4 — v5.0 Hybrid 3D + Explainer Build & QA** | Cloud Agent | `ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md` + `06_CHECKS.md` | Implement strictly from approved `STORYBOARD.md` using **`<DynamicActor />` + `customJoints`/`bodyBuild`**, **Free CC0 `asset_hub.mjs` PBR/SVG/SFX**, **18-move `SplineCamera`**, and **`ExplainerLayer`** (`cutaway <= 18%`, `overlay` over live drama). Pass `check_episode_craft.mjs` + `gates` + `typecheck`. |
 | **Stage 5 — Local RTX MP4 Render** | Local RTX Agent | `ricks-clips/references/06_CHECKS.md` | Pull active branch, verify `preflight.mjs` + `gates` + 8-Point QA PASS, render `1080x1920 @ 30fps` via `render_rtx.mjs --gl=angle`, run `final_check.py`. |
 
 ## 4. Mandatory 8-Point Pre-Render Binary QA Gate (PASS Required Before Stage 5 Handoff)
@@ -36,7 +37,7 @@ All 8 binary checks (full spec in `ricks-clips/references/06_CHECKS.md`) MUST hi
 1. `>= 80%` literal VO-to-Screen coverage (`< 75%` = P0 `VO_VISUAL_DISCONNECT`)? **[YES]**
 2. Every narrated location has a distinct color-graded micro-set (zero mono-grey box)? **[YES]**
 3. Any non-target foreground head blocking `>30%` of frame or hiding active speaker (`CAMERA_OCCLUSION_FAIL`)? **[NO]**
-4. Any `<SignBoard />` or diegetic text clipped at 9:16 horizontal edges or colliding with bottom 20% / right 15% UI? **[NO]**
+4. Any **flat 2D wall poster / signboard crutch** substituting for narrated action, or any diegetic text clipped at 9:16 horizontal edges / colliding with bottom 20% or right 15% UI? **[NO]**
 5. Any indoor beat exposing dark void above walls or floating white space-dots (`<DustMotes />`)? **[NO]**
 6. Every narrated vehicle, role, legal order, cheque, or furniture prop built at readable scale (zero 2–3cm placeholder blobs)? **[YES]**
 7. All multi-actor walks laterally separated (`>= 0.75m`, zero `TOTEM_STACKING`) with zero collar/tie chest clipping? **[YES]**
@@ -51,3 +52,9 @@ All 8 binary checks (full spec in `ricks-clips/references/06_CHECKS.md`) MUST hi
   node scripts/run_story.mjs typecheck --video <story>  # MUST exit 0
   ```
 - **Repo Hygiene:** Never commit rendered `.mp4`, temp `.png`, `.env`, or secrets (`.gitignore` excludes `out/`, `*.mp4`, `*.png`, `*.tmp`, `.env`; only whitelisted `public/emotions/*.png` are tracked). Update `produced_topics.txt` whenever a new episode folder is added.
+
+## 6. Self-Evolving Audit & Taste Layer (`studio-brain/`)
+- Paired outer loop lives in [`studio-brain/SKILL.md`](studio-brain/SKILL.md) (keeps immutable craft in `ricks-clips/` strictly separate from human `TASTE_DNA.md` and expiring `LIVING_RUBRIC.json` trends).
+- **Separated Layer Exports (`render_rtx.mjs --layer <layer>`):** `full`, `blind` (no audio/captions), `blocking` (no post/fog/audio/captions), `env_only`, `chars_only`, `explainer_only`, `captions_only`, `audio_vo`, `audio_mix`.
+- **Dedicated Audit Kits:** [`studio-brain/audit-kits/README.md`](studio-brain/audit-kits/README.md) maps 6 isolated render stems **plus** Camera Cinematography (`07`) and Motion-Graphics Explainer Cutaway (`08`) to dedicated audit kits. No episode promotes rubric changes into `LIVING_RUBRIC.json` without `CANDIDATE_RULES.md`, `GOLDEN_PAIRS.json`, and explicit creator approval.
+- **Free CC0 Asset Hub:** [`studio-brain/ASSET_HUB.md`](studio-brain/ASSET_HUB.md) + `scripts/asset_hub.mjs` (zero-key Iconify SVGs, Poly Haven CC0 search, Lots of Sounds CC0 samples) + optional MCP template [`studio-brain/mcp_assets.example.json`](studio-brain/mcp_assets.example.json).

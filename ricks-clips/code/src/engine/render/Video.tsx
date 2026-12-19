@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import {InkPass, GradeEffect, GradeParams, LensBlur} from '../look/ink';
 import {LOOK_LIGHT, LOOK_FOG, LOOK_CHAR_TINT, LOOK_HALO, LOOK_GRADE, LOOK_BLACK, LOOK_BLOOM, LOOK_NOISE, LOOK_DOF, LOOK_BG, LOOK_PREM, LOOK_COLOUR, todAt, X, XV} from '../look/look';
 import {AOPass, PREM, ColourEffect} from '../look/premium';
-import {TOTAL, shotAt, type V3, warp, SPEAKER_SPANS, getActiveSpeaker} from '../core/clock';
+import {TOTAL, shotAt, type V3, warp, SPEAKER_SPANS, CAP_SPEAKERS, getCaptionSpeaker} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
@@ -18,10 +18,13 @@ import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face
 import {WORDS, CAPS} from '@story/timeline';
 import {INTERIOR} from '@story/look';
 import * as STORY_LOOK from '@story/look';
-/** engine v3: stories outside the grocery store set STORE_FX = false in their look.ts (no store lamp glows / light shafts / store lamp) */
-const STORE_FX = (STORY_LOOK as any).STORE_FX !== false;
+/** Legacy opt-in only for grocery-store episode 01_example; all v5.0 stories set STORE_FX = false. */
+const STORE_FX = (STORY_LOOK as {STORE_FX?: boolean}).STORE_FX !== false;
+const moodAt = (STORY_LOOK as {MOOD?: (f: number) => number}).MOOD ?? (() => 0);
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
-import {moodAt} from '../kits/grocery/store';
+import * as STORY_SET from '@story/set';
+import {ExplainerLayer, type ExplainerBeat} from '../explainer';
+const EXPLAINER_BEATS = (STORY_SET as {EXPLAINER_BEATS?: readonly ExplainerBeat[]}).EXPLAINER_BEATS;
 import {SfxTrack} from '../audio/SfxTrack';   // SFX v2: story cues from @story/sfx at 0.30-0.85 under the voice
 import {SFX} from '@story/sfx';
 import type {Sfx} from '../audio/sfx_api';
@@ -175,10 +178,10 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   if (ci < 0) return null;
   const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
-  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
+  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '');
   const k = width / 1080;
   const midF = Math.round(((WORDS[a][1] + WORDS[b][2]) * 0.5) * 30);
-  const sp = getActiveSpeaker(SPEAKER_SPANS, Math.round(f)) ?? getActiveSpeaker(SPEAKER_SPANS, midF);
+  const sp = getCaptionSpeaker(SPEAKER_SPANS, CAP_SPEAKERS, ci, midF);
   const capColor = sp ? (sp.role === 'antag' ? '#72e5ff' : '#ffd454') : '#fff';
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center', padding: `0 ${50 * k}px`}}>
@@ -217,29 +220,54 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
   const noirMood: NoirMood | undefined = (st as any).noirMood ?? (STORY_LOOK as any).NOIR_MOOD?.[shName];
   const bg = NOIR ? new THREE.Color(noirMood === 'struggle' ? '#0e121a' : '#141820') : new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k);
   const fogC = NOIR ? new THREE.Color(noirMood === 'struggle' ? '#10141c' : '#161a22') : new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
-  const voice = (getInputProps() as any).voice !== false;
+  const inputProps = getInputProps() as {
+    layer?: 'full' | 'blind' | 'blocking' | 'env_only' | 'chars_only' | 'explainer_only' | 'captions_only' | 'audio_vo' | 'audio_mix';
+    voice?: boolean;
+    captions?: boolean;
+    bed?: boolean;
+    sfx?: boolean;
+    blind?: boolean;
+  };
+  const layer = inputProps.layer ?? (inputProps.blind === true ? 'blind' : 'full');
+  const isAudioStem = layer === 'audio_vo' || layer === 'audio_mix';
+  const showWorld = layer !== 'captions_only' && layer !== 'explainer_only' && !isAudioStem;
+  const showSet = showWorld && layer !== 'chars_only';
+  const showChars = showWorld && layer !== 'env_only';
+  const showFx = showWorld && layer !== 'chars_only' && layer !== 'blocking';
+  const showPost = showWorld && layer !== 'blocking' && layer !== 'chars_only';
+  const showFog = showWorld && layer !== 'blocking' && layer !== 'chars_only';
+  const showFlash = showWorld && layer !== 'blocking' && layer !== 'chars_only';
+  const showExplainer = layer === 'full' || layer === 'blind' || layer === 'explainer_only';
+  const showCaptions = (layer === 'full' || layer === 'captions_only') && inputProps.captions !== false;
+  const voice = (layer === 'full' || layer === 'audio_vo') && inputProps.voice !== false;
+  const bed = (layer === 'full' || layer === 'audio_mix') && inputProps.bed !== false;
+  const sfx = (layer === 'full' || layer === 'audio_mix') && inputProps.sfx !== false;
+  const canvasBg = layer === 'chars_only' ? '#12161f' : bg;
   const punchFov = sfxCameraPunch(Math.round(rt * 30), SFX);
   const rigCam = punchFov > 0 ? {...cc, fov: cc.fov + punchFov} : cc;
   return (
-    <AbsoluteFill style={{backgroundColor: '#000'}}>
+    <AbsoluteFill style={{backgroundColor: layer === 'captions_only' || layer === 'explainer_only' ? '#0b0d12' : '#000'}}>
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
-      {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} volume={(frame) => bedVolAt(frame / 30, SFX)} />}
-      <SfxTrack />
-      <div style={{position: 'absolute', inset: 0, filter: [cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : ''].join(' ').trim() || undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
+      {bed && AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} volume={(frame) => bedVolAt(frame / 30, SFX)} />}
+      {sfx && <SfxTrack />}
+      {showWorld && (
+      <div style={{position: 'absolute', inset: 0, filter: showPost ? ([cc.blur > 0.5 ? `blur(${cc.blur}px)` : '', st.extra.includes('sepia') ? 'sepia(0.45) saturate(0.85) contrast(1.04)' : ''].join(' ').trim() || undefined) : undefined, transform: showPost && cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows={{type: THREE.PCFShadowMap}} gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
-        <color attach="background" args={[bg]} />
-        {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
+        <color attach="background" args={[canvasBg]} />
+        {showFog && !X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
         <Rig c={rigCam} />
         <Lights f={f} extra={st.extra} at={cc.anchor} noirMood={noirMood} />
-        <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
-        {st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
-        <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />
-        <FX f={f} people={st.people} carts={st.carts} cam={cam} />
-        <Post k={k} focus={cc.focus} cInf={cc.cInf} tod={tod} anchor={cc.anchor} />
+        {showSet && <SetBefore d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />}
+        {showChars && st.people.map((p, i) => (!p.bg || Math.abs(p.p[0] - cam.x) < 32) && <Character key={i} c={p} f={f} cam={cam} vel={vel[i]} />)}
+        {showSet && <SetAfter d={d} f={f} st={st} cam={cam} vel={vel} tod={tod} />}
+        {showFx && <FX f={f} people={st.people} carts={(st as {carts?: {p: V3}[]}).carts ?? []} cam={cam} />}
+        {showPost && <Post k={k} focus={cc.focus} cInf={cc.cInf} tod={tod} anchor={cc.anchor} />}
       </ThreeCanvas>
       </div>
-      {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
-      <Caption f={f} width={width} height={height} />
+      )}
+      {showFlash && fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
+      {showExplainer && <ExplainerLayer beats={EXPLAINER_BEATS} f={Math.round(rt * 30)} width={width} height={height} isolated={layer === 'explainer_only'} />}
+      {showCaptions && <Caption f={f} width={width} height={height} />}
     </AbsoluteFill>
   );
 };

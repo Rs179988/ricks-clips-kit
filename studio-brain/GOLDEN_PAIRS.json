@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-18",
+  "status": "pending_human_seed",
+  "instructions": "Never invent fake scores or synthetic wins. Populate good_vs_bad_pairs with real rendered clips labeled by the creator, and sabotage_clips with known-flawed clips (frozen action, empty room, signboard-for-verb, or mismatched beat) to catch blind/lenient critics.",
+  "sabotage_clips": [
+    {
+      "id": "SAB-TEMPLATE-01",
+      "label": "placeholder_signboard_substitute",
+      "path": null,
+      "injected_flaw": "Narrated physical verb replaced with a floating text card over a standing character",
+      "expected_blind_verdict": "FAIL",
+      "status": "needs_clip"
+    },
+    {
+      "id": "SAB-TEMPLATE-02",
+      "label": "placeholder_static_dead_hold",
+      "path": null,
+      "injected_flaw": "Character and camera frozen or aimlessly drifting for >4s while VO describes an event",
+      "expected_blind_verdict": "FAIL",
+      "status": "needs_clip"
+    }
+  ],
+  "good_vs_bad_pairs": []
+}

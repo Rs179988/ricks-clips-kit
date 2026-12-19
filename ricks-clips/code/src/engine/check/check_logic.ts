@@ -20,17 +20,22 @@ export function logic(): LogicIssue[] {
   const res: LogicIssue[] = [];
   const note = (k: string, f: number, d: string) => res.push({kind: k, f, shot: shotAt(f).name, msg: `${k} ${d}`});
 for (let f = 0; f < TOTAL; f++) {
-  const st = stage(f), P = st.people, K = st.cars.map(carB), R = (w: string) => 0.2 * ((LOOKS as any)[w]?.scale ?? 1);
+  const st = stage(f), P = st.people;
+  const cars = (st as {cars?: CarP[]}).cars ?? [];
+  const meters = (st as {meters?: {p: [number, number, number]}[]}).meters ?? [];
+  const carts = (st as {carts?: {p: [number, number, number]; ry?: number; sc?: number}[]}).carts ?? [];
+  const things = (st as {things?: {table?: {p: [number, number, number]}; horse?: {p: [number, number, number]}}}).things ?? {};
+  const K = cars.map(carB), R = (w: string) => 0.2 * ((LOOKS as any)[w]?.scale ?? 1);
   P.forEach((a, j) => {
     for (let k = j + 1; k < P.length; k++) if (!a.inCar && !P[k].inCar && Math.hypot(a.p[0] - P[k].p[0], a.p[2] - P[k].p[2]) < R(a.who) + R(P[k].who)) note('PP', f, `${a.who}/${P[k].who}${a.bg || P[k].bg ? ' (bg)' : ''}`);
     if (!a.inCar) K.forEach((b, k) => { if (circB(a.p[0], a.p[2], R(a.who), b)) note('PCAR', f, `${a.who}${a.bg ? '(bg)' : ''}/car${k}`); });
     for (const b of SOL) if (a.p[0] > b[0] - R(a.who) * 0.8 && a.p[0] < b[1] + R(a.who) * 0.8 && a.p[2] > b[4] - R(a.who) * 0.8 && a.p[2] < b[5] + R(a.who) * 0.8 && !(b[6].startsWith('bldg') && false)) { note('PS', f, `${a.who}${a.bg ? '(bg)' : ''} in ${b[6]}`); break; }
-    st.meters.forEach((m, k) => { if (Math.hypot(a.p[0] - m.p[0], a.p[2] - m.p[2]) < R(a.who) + 0.1) note('PM', f, `${a.who}/meter${k}`); });
-    const t = st.things.table; if (t && !a.sit && Math.abs(a.p[0] - t.p[0]) < 0.45 + R(a.who) && Math.abs(a.p[2] - t.p[2]) < 0.45 + R(a.who)) note('PT', f, `${a.who} through the table`);
-    const h = st.things.horse; if (h && Math.abs(a.p[0] - h.p[0]) < 1.2 && Math.abs(a.p[2] - h.p[2]) < 0.35 + R(a.who)) note('PT', f, `${a.who} through the horse`);
+    meters.forEach((m, k) => { if (Math.hypot(a.p[0] - m.p[0], a.p[2] - m.p[2]) < R(a.who) + 0.1) note('PM', f, `${a.who}/meter${k}`); });
+    const t = things.table; if (t && !a.sit && Math.abs(a.p[0] - t.p[0]) < 0.45 + R(a.who) && Math.abs(a.p[2] - t.p[2]) < 0.45 + R(a.who)) note('PT', f, `${a.who} through the table`);
+    const h = things.horse; if (h && Math.abs(a.p[0] - h.p[0]) < 1.2 && Math.abs(a.p[2] - h.p[2]) < 0.35 + R(a.who)) note('PT', f, `${a.who} through the horse`);
   });
   // ENGINE v1.1: shopping carts - a person through a cart they do not hold (PC), carts through each other (CK)
-  const CT = st.carts.map(cartB);
+  const CT = carts.map(cartB);
   P.forEach((a) => { if (a.inCar) return; CT.forEach((b, k) => { if (a.hold?.id === k) return; if (circB(a.p[0], a.p[2], R(a.who) * 0.8, b)) note('PC', f, `${a.who}${a.bg ? '(bg)' : ''}/cart${k}`); }); });
   for (let j = 0; j < CT.length; j++) for (let k = j + 1; k < CT.length; k++) if (bb(CT[j], CT[k])) note('CK', f, `cart${j}/cart${k}`);
   for (let j = 0; j < K.length; j++) for (let k = j + 1; k < K.length; k++) if (bb(K[j], K[k])) note('CC', f, `car${j}/car${k} @${K[j].x.toFixed(1)},${K[j].z.toFixed(1)}`);

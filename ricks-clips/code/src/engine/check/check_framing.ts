@@ -55,11 +55,14 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
     // camera inside geometry
     if (c.p.y < 0.05) add('CAMIN', `camera under floor y=${c.p.y.toFixed(2)}`);
     for (const b of SET) if (inside(c.p, b)) add('CAMIN', `camera inside ${b[6]}`);
-    st.carts.forEach((ct) => { if (inside(c.p, cartBoxOf(ct), 0.02)) add('CAMIN', 'camera inside a cart'); });
-    const CARS: Box[] = st.cars.map((k, j) => { const r = k.ry ?? 0, hx = Math.abs(2.16 * Math.cos(r)) + Math.abs(0.95 * Math.sin(r)), hz = Math.abs(2.16 * Math.sin(r)) + Math.abs(0.95 * Math.cos(r)); return [k.p[0] - hx, k.p[0] + hx, 0, 1.6, k.p[2] - hz, k.p[2] + hz, 'car ' + j] as Box; });
+    const stCarts = (st as {carts?: {p: [number, number, number]; ry?: number; sc?: number}[]}).carts ?? [];
+    const stCars = (st as {cars?: {p: [number, number, number]; ry?: number}[]}).cars ?? [];
+    const stMeters = (st as {meters?: {p: [number, number, number]}[]}).meters ?? [];
+    stCarts.forEach((ct) => { if (inside(c.p, cartBoxOf(ct), 0.02)) add('CAMIN', 'camera inside a cart'); });
+    const CARS: Box[] = stCars.map((k, j) => { const r = k.ry ?? 0, hx = Math.abs(2.16 * Math.cos(r)) + Math.abs(0.95 * Math.sin(r)), hz = Math.abs(2.16 * Math.sin(r)) + Math.abs(0.95 * Math.cos(r)); return [k.p[0] - hx, k.p[0] + hx, 0, 1.6, k.p[2] - hz, k.p[2] + hz, 'car ' + j] as Box; });
     for (const b of CARS) if (inside(c.p, b, 0.05)) add('CAMIN', `camera inside ${b[6]}`);
     if (moving) continue;   // takes v4: travelling between two subjects - only the camera-position checks apply
-    const MET: Box[] = st.meters.map((m, j) => [m.p[0] - 0.12, m.p[0] + 0.12, 0, 1.45, m.p[2] - 0.1, m.p[2] + 0.1, 'meter ' + j] as Box);
+    const MET: Box[] = stMeters.map((m, j) => [m.p[0] - 0.12, m.p[0] + 0.12, 0, 1.45, m.p[2] - 0.1, m.p[2] + 0.1, 'meter ' + j] as Box);
     const subjChars = new Set<number>(); const subjCarts = new Set<number>();
     const single = s.sub.length === 1 && !s.sub[0].includes(':');
     let bb = [1e9, -1e9, 1e9, -1e9];
@@ -84,7 +87,7 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
         // occlusion of the face
         for (const v of [q.eyes, q.head, q.cheekL.clone().lerp(q.head, 0.35), q.cheekR.clone().lerp(q.head, 0.35)]) {   // centre + both sides of the face
           for (const b of [...SET, ...CARS, ...MET]) if (!inside(V3v(st.people[i].p), b, 0.02) && segHits(c.p, v, b)) { add('OCCL', `${arg} face behind ${b[6]}`); break; }
-          st.carts.forEach((ct, j) => { if (segHits(c.p, v, cartBoxOf(ct), 0.25)) add('OCCL', `${arg} face behind cart ${j}`); });
+          stCarts.forEach((ct, j) => { if (segHits(c.p, v, cartBoxOf(ct), 0.25)) add('OCCL', `${arg} face behind cart ${j}`); });
         }
         const ep = P(q.eyes), dEye = q.eyes.distanceTo(c.p);
         st.people.forEach((o, j) => { if (j === i) return; const r = charPts(o, f, c.p, vel[j]); if (r.head.distanceTo(c.p) > dEye - 0.15) return; const fw = new THREE.Vector3(); cam.getWorldDirection(fw); if (r.head.clone().sub(c.p).dot(fw) < 0.2) return;
@@ -95,12 +98,12 @@ export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
           const sp = (v: THREE.Vector3 | null | undefined) => (v ? Math.hypot(v.x, v.z) : 0), moving = sp(vel[j]) > 0.01 || sp(vel[i]) > 0.01;
           if (inHead || inBody) add(moving ? 'OCCLP' : 'OCCL', `${arg} face behind ${o.who}${moving ? ' (passing)' : ''}`); });
       } else if (k === 'car' || k === 'meter') {
-        const o = k === 'car' ? st.cars[+arg] : st.meters[+arg]; if (!o) { add('MISS', `${sub} missing`); continue; }
+        const o = k === 'car' ? stCars[+arg] : stMeters[+arg]; if (!o) { add('MISS', `${sub} missing`); continue; }
         const ctr = new THREE.Vector3(o.p[0], k === 'car' ? 0.9 : 1.1, o.p[2]), pn = P(ctr); grow(pn);
         if (k === 'car') { const r = (o as any).ry ?? 0; for (const x of [-2.1, 2.1]) for (const z of [-0.9, 0.9]) for (const y of [0, 1.66]) grow(P(new THREE.Vector3(o.p[0] + x * Math.cos(r) + z * Math.sin(r), y, o.p[2] - x * Math.sin(r) + z * Math.cos(r)))); } if (!isIn(pn, 0.05)) add('CROP', `${sub} centre out`);
         if (!s.occOK) for (const sb of [...SET, ...CARS.filter((b) => !inside(ctr, b, 0.3))]) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `${sub} behind ${sb[6]}`); break; }
       } else if (k === 'cart') {
-        const j = +arg; subjCarts.add(j); const ct = st.carts[j]; if (!ct) { add('MISS', `cart ${j} missing`); continue; }
+        const j = +arg; subjCarts.add(j); const ct = stCarts[j]; if (!ct) { add('MISS', `cart ${j} missing`); continue; }
         const b = cartBoxOf(ct); for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) grow(P(new THREE.Vector3(x, y, z)));
         const ctr = new THREE.Vector3(ct.p[0], 0.6, ct.p[2]); const pn = P(ctr); if (!isIn(pn)) add('CROP', `cart ${j} centre out`);
         for (const sb of SET) if (segHits(c.p, ctr, sb, 0.3)) { add('OCCL', `cart ${j} behind ${sb[6]}`); break; }

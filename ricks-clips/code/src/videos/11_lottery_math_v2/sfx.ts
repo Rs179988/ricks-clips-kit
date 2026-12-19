@@ -1,0 +1,35 @@
+// v4.1 Grounded Sound Design for 11_lottery_math_v2 (0.30-0.85 volume)
+import { type Sfx, cue, cameraSfx, WHOOSH_LEAD } from '../../engine/audio/sfx_api';
+import { SHOT_REAL as R } from './timeline';
+
+export const SFX: Sfx[] = [
+  ...cameraSfx(),
+  cue(0.25, 'whoosh', 'Hook: Camera pulls back revealing $26M / 200 Crore board & cash stacks', 0.45),
+  cue(4.50, 'cash', 'Hook: Cash stacks pop on 200 crore rupaye jeet liye', 0.58),
+  cue(R.legal_hook - WHOOSH_LEAD, 'whoosh_soft', 'Legal Hook: Cut to Investigator office', 0.44),
+  cue(9.50, 'stamp', 'Legal Hook: 100% LEGAL stamp slams cleanly above characters', 0.56),
+  cue(R.setup - WHOOSH_LEAD, 'whoosh_soft', 'Setup: Side tracking shot outside Jerrys General Store', 0.44),
+  cue(R.brochure - WHOOSH_LEAD, 'whoosh_soft', 'Brochure: 3/4 OTS on Jerry opening lottery brochure', 0.44),
+  cue(17.20, 'paper_snap', 'Brochure: Lottery brochure snaps open in hand', 0.54),
+  cue(R.rules - WHOOSH_LEAD, 'whoosh_soft', 'Rules: Overhead macro desk shot on $5M rolldown rules', 0.44),
+  cue(22.50, 'ding', 'Rules: $5,000,000 rolldown trigger highlighted', 0.54),
+  cue(R.math - WHOOSH_LEAD, 'whoosh', 'Math: In-world chalkboard $1 = $1.12 X-ray beat', 0.48),
+  cue(30.20, 'chime_up', 'Math: +12% expected value edge locks in', 0.56),
+  cue(R.loophole - WHOOSH_LEAD, 'whoosh', 'Loophole: Low-angle reveal on Lottery HQ & LOOPHOLE stamp', 0.48),
+  cue(35.80, 'dramatic_hit', 'Loophole: Red LOOPHOLE! stamp slams', 0.72),
+  cue(R.win1 - WHOOSH_LEAD, 'whoosh_soft', 'Win1: Overhead cash comparison $3,600 -> $6,300', 0.46),
+  cue(41.20, 'cash_register', 'Win1: $6,300 cash register chime', 0.62),
+  cue(R.win2 - WHOOSH_LEAD, 'whoosh_soft', 'Win2: Macro stack escalation $8,000 -> $15,000+', 0.46),
+  cue(46.20, 'cash_register', 'Win2: $15,000+ cash register chime', 0.64),
+  cue(R.quote - WHOOSH_LEAD, 'whoosh_soft', 'Quote: 3/4 CU on Jerry speaking', 0.44),
+  cue(R.grind - WHOOSH_LEAD, 'riser', 'Grind: 10 hrs/day kitchen ticket sorting montage', 0.48),
+  cue(55.50, 'paper_snap', 'Grind: Paper ticket bundles stacked on kitchen table', 0.52),
+  cue(R.bigwin - WHOOSH_LEAD, 'whoosh', 'BigWin: Twist CU pullback onto $26M / 200 Crore payout', 0.50),
+  cue(61.00, 'chime_up', 'BigWin: 200 Crore jackpot milestone chime', 0.65),
+  cue(R.audit - WHOOSH_LEAD, 'whoosh', 'Audit: High-wide standoff in Investigator office', 0.48),
+  cue(66.00, 'thud', 'Audit: Investigation folder thuds on desk', 0.55),
+  cue(R.verdict - WHOOSH_LEAD, 'whoosh_soft', 'Verdict: Lateral OTS on shocked Investigator speaking', 0.46),
+  cue(73.50, 'stamp', 'Verdict: ALL LEGAL stamp locks on right side', 0.62),
+  cue(R.ending - WHOOSH_LEAD, 'whoosh_soft', 'Ending: Calm crane pullback on Jerry chilling with cash', 0.45),
+  cue(79.50, 'cash', 'Ending: 200 Crore safe at home payoff', 0.62),
+];

@@ -7,6 +7,7 @@ usage: python3 timeline.py <script.txt> <words.json> <voice.wav> <out timeline.t
   voice.wav  : the loudnorm'ed voice (duration = END_REAL / VOICE_END)
 Captions (CAPS): 1-3 words, break after punctuation, speaker switch, or pause > 0.25 s."""
 import json
+import math
 import re
 import subprocess
 import sys
@@ -86,6 +87,7 @@ for i, name in sorted(marks.items()):
 
 speaker_spans = []
 word_speaker = {}
+word_speaker_idx = {}
 for st, en, who, role, label in raw_spans:
     if not W:
         continue
@@ -95,26 +97,49 @@ for st, en, who, role, label in raw_spans:
         print(f"WARN: [speak:{who}:{role}:{label}] matched only {matched_in_span}/{span_len} words against words.json — verify Roman Hindi spelling!", file=sys.stderr)
     wi0 = wordOf(st)
     wi1 = max(wi0, wordEndOf(en - 1))
-    sf = round(W[wi0][1] * 30)
-    ef = max(sf + 1, round(W[wi1][2] * 30))
+    # Ceil start frame and floor end frame so speaker color/badge never leaks onto adjacent narrator captions.
+    sf = math.ceil(W[wi0][1] * 30 - 1e-6)
+    ef = max(sf, math.floor(W[wi1][2] * 30 + 1e-6))
+    sp_idx = len(speaker_spans)
     span_obj = {'who': who, 'role': role, 'label': label, 'startFrame': sf, 'endFrame': ef}
     speaker_spans.append(span_obj)
     for wi in range(wi0, wi1 + 1):
         word_speaker[wi] = who
+        word_speaker_idx[wi] = sp_idx
 
-caps, i = [], 0
+UNIT_WORDS = {
+    'saal', 'saalaana', 'lakh', 'crore', 'hazaar', 'sau', 'din', 'mahina', 'mahine',
+    'rupaye', 'rupaya', 'percent', 'dollar', 'dollars', 'million', 'billion',
+    'minute', 'minutes', 'min', 'hour', 'hours', 'ghante', 'ghanta', 'second', 'seconds',
+    'feet', 'foot', 'meter', 'meters', 'km', 'kg', 'gram', 'berth', 'seat', 'seats', 'coach',
+}
+norm_num = lambda s: re.sub(r'[,\.\?!;:]+$', '', s.strip())
+is_num_tok = lambda s: bool(re.fullmatch(r'[\$₹]?\d[\d.,]*%?(?:st|nd|rd|th)?', norm_num(s)))
+is_unit_tok = lambda s: norm(s) in UNIT_WORDS or norm_num(s).startswith('%')
+
+def can_join(idx_prev):
+    return (
+        idx_prev + 1 < len(W)
+        and not re.search(r'[,.?!;:]$', W[idx_prev][0])
+        and W[idx_prev + 1][1] - W[idx_prev][2] <= 0.25
+        and word_speaker.get(idx_prev + 1) == word_speaker.get(idx_prev)
+    )
+
+caps, cap_speakers, i = [], [], 0
 while i < len(W):
     j = i
-    sp_i = word_speaker.get(i)
-    while (
-        j + 1 < len(W)
-        and j - i < 2
-        and not re.search(r'[,.?!;:]$', W[j][0])
-        and W[j + 1][1] - W[j][2] <= 0.25
-        and word_speaker.get(j + 1) == sp_i
-    ):
+    while j - i < 2 and can_join(j):
+        # Avoid stranding a standalone number at word #3 when the next word is its unit ("yeh aadmi | 6 saal").
+        if j - i == 1 and is_num_tok(W[j + 1][0]) and can_join(j + 1) and is_unit_tok(W[j + 2][0]):
+            break
+        # Avoid >20 char 2-line wrapping on word #3 unless joining a number+unit pair.
+        if j - i == 1 and not (is_num_tok(W[j][0]) and is_unit_tok(W[j + 1][0])):
+            cand = ' '.join(W[k][0] for k in range(i, j + 2)).replace('"', '').replace('\u201c', '').replace('\u201d', '')
+            if len(cand) > 20:
+                break
         j += 1
     caps.append([i, j])
+    cap_speakers.append(word_speaker_idx.get(i))
     i = j + 1
 
 J = lambda o: json.dumps(o)
@@ -124,6 +149,7 @@ export const FPS = 30;
 export const OLD_TOTAL = {round(dur * 30)};
 export const WORDS: [string, number, number][] = {J(words)};
 export const CAPS: [number, number][] = {J(caps)};
+export const CAP_SPEAKERS: (number | null)[] = {J(cap_speakers)};
 export const SHOT_START: Record<string, number> = {J({k: round(v * 30) for k, v in shot_real.items()})};
 export const SHOT_REAL: Record<string, number> = {J(shot_real)};
 export const WORDS_REAL: [string, number, number][] = WORDS;

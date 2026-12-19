@@ -15,7 +15,7 @@ export interface StationProps {
 
 /**
  * <DeskStation />: Desk + Chair + Open Laptop whose screen faces the seated actor (NEVER backwards!).
- * Place your <RiggedActor action="prop_typing" /> inside `children` — it auto-anchors at the chair
+ * Place your <DynamicActor pose="sit_work_hands" /> inside `children` — it auto-anchors at the chair
  * facing +Z straight into the keyboard & screen.
  */
 export const DeskStation: React.FC<StationProps & { screenGlow?: string }> = ({

@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "lotsofsounds": {
+      "url": "https://api.lotsofsounds.com/mcp",
+      "headers": {
+        "x-api-key": "${LOS_API_KEY}"
+      }
+    },
+    "lottiefiles": {
+      "url": "https://mcp.lottiefiles.com/mcp"
+    },
+    "iconify": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@osmansiddiquer/iconify-mcp"
+      ]
+    }
+  }
+}

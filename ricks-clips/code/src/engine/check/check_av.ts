@@ -13,6 +13,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {spawnSync} from 'child_process';
+import * as TL from '@story/timeline';
 import {WORDS, CAPS, VOICE_END} from '@story/timeline';
 import {SFX} from '@story/sfx';
 import {SFX_MIN, SFX_MAX, SFX_DEFAULT, sfxPath} from '../audio/sfx_api';
@@ -96,6 +97,26 @@ export function captions(): AvIssue[] {
     if (i && w[1] < WORDS[i - 1][1] - 1e-3) add('CAPTIME', w[1], `w${i}`, `"${w[0]}" starts before the previous word`);
     if (w[1] < 0 || w[2] > VOICE_END + 0.05) add('CAPTIME', w[1], `w${i}`, `"${w[0]}" (${w[1]}-${w[2]} s) outside the voice (0-${VOICE_END} s)`);
   });
+  // Speaker span leak guard: warn if a SPEAKER_SPAN starts while the prior caption is still visible on screen
+  const spans = ((TL as any).SPEAKER_SPANS as {who: string; startFrame: number; endFrame: number}[] | undefined) ?? [];
+  const capSpeakers = ((TL as any).CAP_SPEAKERS as (number | null)[] | undefined) ?? [];
+  for (let si = 0; si < spans.length; si++) {
+    const sp = spans[si];
+    const tStart = sp.startFrame / 30;
+    for (let ci = 0; ci < CAPS.length; ci++) {
+      if (capSpeakers.length > 0 && capSpeakers[ci] === si) continue;
+      const [a, b] = CAPS[ci];
+      const endT = WORDS[b]?.[2] ?? 0;
+      const nextStart = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : endT + 0.6;
+      const shownEnd = Math.min(endT + 0.6, nextStart);
+      if (WORDS[a]?.[1] <= tStart && tStart < shownEnd - 1e-4) {
+        const midT = (WORDS[a][1] + endT) * 0.5;
+        if (midT < tStart - 0.05) {
+          add('CAPSPEAK_BLEED', tStart, `speak:${sp.who}`, `speaker "${sp.who}" startFrame ${sp.startFrame} (${tStart.toFixed(2)}s) overlaps prior caption "${capText(a, b)}"`);
+        }
+      }
+    }
+  }
   return out;
 }
 
@@ -124,6 +145,26 @@ export function sfx(publicDir = path.resolve(process.cwd(), 'public')): AvIssue[
     const win = C.filter((d) => d.t >= c.t && d.t < c.t + 6).length;
     if (win > 5) add('SFXDENSE', c.t, key, `${win} cues in 6 s from ${c.t.toFixed(1)} s - keep only the ones that help`);
   });
+  // Speaker span leak guard: warn if a SPEAKER_SPAN starts while the prior caption is still visible on screen
+  const spans = ((TL as any).SPEAKER_SPANS as {who: string; startFrame: number; endFrame: number}[] | undefined) ?? [];
+  const capSpeakers = ((TL as any).CAP_SPEAKERS as (number | null)[] | undefined) ?? [];
+  for (let si = 0; si < spans.length; si++) {
+    const sp = spans[si];
+    const tStart = sp.startFrame / 30;
+    for (let ci = 0; ci < CAPS.length; ci++) {
+      if (capSpeakers.length > 0 && capSpeakers[ci] === si) continue;
+      const [a, b] = CAPS[ci];
+      const endT = WORDS[b]?.[2] ?? 0;
+      const nextStart = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : endT + 0.6;
+      const shownEnd = Math.min(endT + 0.6, nextStart);
+      if (WORDS[a]?.[1] <= tStart && tStart < shownEnd - 1e-4) {
+        const midT = (WORDS[a][1] + endT) * 0.5;
+        if (midT < tStart - 0.05) {
+          add('CAPSPEAK_BLEED', tStart, `speak:${sp.who}`, `speaker "${sp.who}" startFrame ${sp.startFrame} (${tStart.toFixed(2)}s) overlaps prior caption "${capText(a, b)}"`);
+        }
+      }
+    }
+  }
   return out;
 }
 

@@ -18,6 +18,8 @@ export type SpeakerSpan = {
 
 /** Optional character-dialogue spans (empty [] for narrator-only legacy stories). */
 export const SPEAKER_SPANS: SpeakerSpan[] = ((TL as any).SPEAKER_SPANS as SpeakerSpan[] | undefined) ?? [];
+/** Optional per-caption speaker index mapping emitted by timeline.py (prevents tail/boundary bleeding). */
+export const CAP_SPEAKERS: (number | null)[] = ((TL as any).CAP_SPEAKERS as (number | null)[] | undefined) ?? [];
 
 export function getActiveSpeaker(spans: readonly SpeakerSpan[] | undefined | null, frame: number): SpeakerSpan | null {
   if (!spans || spans.length === 0) return null;
@@ -25,6 +27,21 @@ export function getActiveSpeaker(spans: readonly SpeakerSpan[] | undefined | nul
     if (frame >= sp.startFrame && frame <= sp.endFrame) return sp;
   }
   return null;
+}
+
+/** Resolve the speaker owning caption `capIndex` using explicit CAP_SPEAKERS or the caption's own midpoint frame. */
+export function getCaptionSpeaker(
+  spans: readonly SpeakerSpan[] | undefined | null,
+  capSpeakers: readonly (number | null)[] | undefined | null,
+  capIndex: number,
+  midFrame: number
+): SpeakerSpan | null {
+  if (!spans || spans.length === 0) return null;
+  if (capSpeakers && capIndex >= 0 && capIndex < capSpeakers.length) {
+    const idx = capSpeakers[capIndex];
+    return idx !== null && idx !== undefined ? spans[idx] ?? null : null;
+  }
+  return getActiveSpeaker(spans, midFrame);
 }
 
 export function isSpeaking(spans: readonly SpeakerSpan[] | undefined | null, who: string, frame: number): boolean {

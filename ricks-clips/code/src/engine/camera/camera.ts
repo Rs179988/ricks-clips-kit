@@ -101,13 +101,13 @@ function sampleAt(sub: string[], size: Size, f: number, cam: THREE.Vector3): Sam
       if (big) { const S = getLook(st.people[i].who).scale ?? 1, r = V(q.cheekR.x - q.cheekL.x, 0, q.cheekR.z - q.cheekL.z).normalize().multiplyScalar(0.3 * S);
         pts.push(q.feet.clone().add(r), q.feet.clone().sub(r), q.hips.clone().add(r), q.hips.clone().sub(r)); }   // stable body box (no swinging hands -> no camera wobble)
       anchor.add(q.head); na++;
-    } else if (k === 'car') { const c = st.cars[+arg]; if (!c) continue; const r = c.ry ?? 0;
+    } else if (k === 'car') { const c = (st as {cars?: {p: [number, number, number]; ry?: number}[]}).cars?.[+arg]; if (!c) continue; const r = c.ry ?? 0;
       for (const x of [-2.1, 2.1]) for (const z of [-0.9, 0.9]) for (const y of [0, 1.66]) pts.push(V(c.p[0] + x * Math.cos(r) + z * Math.sin(r), y, c.p[2] - x * Math.sin(r) + z * Math.cos(r)));
       anchor.add(V(c.p[0], 0.9, c.p[2])); na++;
-    } else if (k === 'meter') { const c = st.meters[+arg]; if (!c) continue;
+    } else if (k === 'meter') { const c = (st as {meters?: {p: [number, number, number]}[]}).meters?.[+arg]; if (!c) continue;
       for (const y of [0, 1.45]) for (const d of [-0.14, 0.14]) pts.push(V(c.p[0] + d, y, c.p[2]), V(c.p[0], y, c.p[2] + d));
       anchor.add(V(c.p[0], 1.0, c.p[2])); na++;
-    } else if (k === 'cart') { const c = st.carts[+arg]; if (!c) continue; const b = cartBox(c); pts.push(...b); anchor.add(V(c.p[0], 0.55 * (c.sc ?? 1) * CART_K, c.p[2])); na++; }
+    } else if (k === 'cart') { const c = (st as {carts?: {p: [number, number, number]; ry?: number; sc?: number}[]}).carts?.[+arg]; if (!c) continue; const b = cartBox(c); pts.push(...b); anchor.add(V(c.p[0], 0.55 * (c.sc ?? 1) * CART_K, c.p[2])); na++; }
     else { const [p, h] = propBox(k, arg);
       for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0], [0, 0, h[2]], [0, 0, -h[2]]]) pts.push(V(p[0] + d[0], p[1] + d[1], p[2] + d[2]));
       anchor.add(V(...p)); na++; }

@@ -1,4 +1,4 @@
-# Stage 1 — Story Formula, 0–10s Hook Craft, Hinglish VO & VO-to-Screen Matrix (v3.1)
+# Stage 1 — Story Formula, 0–10s Hook Craft, Hinglish VO & VO-to-Screen Matrix (v5.0)
 
 Authoritative scripting guide for **45–85 s** animated 3D story shorts.
 
@@ -13,7 +13,7 @@ Before locking the opening line, test **5 hook variations** internally and pick 
 2. **Escalation & Pushback (10–30s):** System/antagonist laughs, blocks, or underestimates them.
    - **Dialogue Budget:** Keep **80–85% Narrator / 15–20% Character Interjections** — max **2–3 character lines** per episode, strictly **3–9 words (`1.2–2.8s`)** each, tagged `[speak:who:protag|antag:LABEL]...[/speak]` in `script.txt`.
    - **Lead-in Cue:** Preceded by a 2–4 word narrator setup (*"Manager hanskar bola —"*), recorded inline in the user's single VO track.
-3. **Mid-Video Dip Guard (30–50s):** Insert **1 mandatory `4–7s` In-World 3D X-Ray / Live 3D Counter** beat (`INWORLD_XRAY_HOLD`) showing the math, loophole, or hidden mechanism **inside the 3D scene** (never a disconnected dark void cutaway). Pair with a lighting/location shift (`hook` → `struggle`).
+3. **Mid-Video Dip Guard & Right-Layer Routing (30–50s):** Route abstract math, odds, rules, or penalty breakdowns to our dedicated **`MGX_EXPLAINER` layer (`src/engine/explainer/`)** — keep full-screen **`cutaway` `<= 18%` of runtime** (max `2–3` cutaways, NEVER chained during live courtroom/emotional drama!). Use sleek upper-band **`mode: 'overlay'`** cards over reacting 3D characters for itemized lists, timelines, and claim-vs-truth comparisons. Pair with a lighting/location shift (`hook` → `struggle`).
 4. **The Turn / Proof (50–70s):** Concrete physical proof revealed in-world via readable close-up 3D props (never abstract wall-text swaps alone).
 5. **Karmic Payoff Ending (Final 5–8s):** Last line = twist, punchline, or ironic callback ending **`0.3s` after the last word**. Zero *"Subscribe karo"*, zero goodbye, zero moral lecture.
 - **Idle Cap (`<= 5s`):** Never leave a character standing idle without a tangible prop interaction, camera/action change, or location shift for more than **5 seconds**.
@@ -30,9 +30,9 @@ Before locking the opening line, test **5 hook variations** internally and pick 
   1. **Ready-to-Record VO Script** (with `[speak:who:role:LABEL]...[/speak]` markers, word count, and estimated duration; zero post-hook *"Yeh kahani hai..."* meta-intros).
   2. **Beat-by-Beat VO-to-Screen Matrix (every 3–6s beat):** Every beat MUST declare:
      - `Beat #` & `Trigger Line`
-     - `LocationSetId` (distinct color-graded micro-set matching the narrated place)
+     - `LocationSetId` (distinct color-graded dressed micro-set with >= 4 silhouette details — never blank box/wall)
      - `CastAndVehicles` (every narrated role & vehicle — police, movers, judge, moving truck, police car)
-     - `PhysicalVerbAction` (`RigActionId` + exact on-screen physical motion within `0.5s` of narration)
-     - `HandProp` / Readable 3D Proof Prop + `RigEmotionId` (16-pack) + `CameraIntentId` + `SFX`
-  - **Coverage Gate:** Matrix MUST achieve **`>= 80%`** literal VO-to-Screen coverage (`< 75%` = automatic P0 `VO_VISUAL_DISCONNECT`).
+     - `PhysicalVerbAction` & `Before -> Action -> After` State Change (`t ∈ [0..1]` animated motion — never replace with a text placard!)
+     - `HandProp` / Kinetic 3D Prop (`KineticProps`) + `RigEmotionId` (16-pack) + `CameraIntentId` + `SFX`
+  - **Coverage & Mute-Test Gate:** Matrix MUST achieve **`>= 80%`** literal VO-to-Screen coverage (`< 75%` = automatic P0 `VO_VISUAL_DISCONNECT`) and pass the **Mute Test** (on mute without captions, the audience still sees what happened).
 - **STOP GATE:** Present the script + VO-to-Screen Matrix and **STOP**. Never generate fake TTS audio.

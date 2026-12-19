@@ -13,8 +13,9 @@ export const CAPS: [number, number][] = [
   [7, 8], [9, 10],
   [11, 12], [13, 13],
 ];
+export const CAP_SPEAKERS: (number | null)[] = [null, null, null, 0, 0, null, null];
 export const SPEAKER_SPANS: {who: string; role?: 'protag' | 'antag' | 'other'; label?: string; startFrame: number; endFrame: number}[] = [
-  {who: 'staff', role: 'antag', label: 'STAFF', startFrame: 76, endFrame: 120},
+  {who: 'staff', role: 'antag', label: 'STAFF', startFrame: 77, endFrame: 118},
 ];
 export const SHOT_START: Record<string, number> = {intro: 0, quote: 75, ending: 120};
 export const SHOT_REAL: Record<string, number> = {intro: 0, quote: 2.5, ending: 4.0};

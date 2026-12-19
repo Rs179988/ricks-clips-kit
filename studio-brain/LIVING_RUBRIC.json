@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "rubric_version": "v1.0-seed",
+  "updated_at": "2026-12-18",
+  "budget": {
+    "max_active_rules": 15,
+    "default_expiry_days": 30,
+    "max_expiry_days": 45
+  },
+  "notes": "Separates evolving audience/taste criteria from immutable engine craft gates in ricks-clips/references/06_CHECKS.md. Promote changes only via CANDIDATE_RULES.md + GOLDEN_PAIRS.json + explicit human approval.",
+  "active_rules": [
+    {
+      "id": "LR-001",
+      "dimension": "blind_visual_storytelling",
+      "criterion": "A blind viewer watching the caption-free, audio-free render can identify the primary physical event and causal turn in each major beat without guessing from text.",
+      "weight": 0.22,
+      "test_mechanism": "Blind Visual Critic (--blind MP4, no script/captions/audio) description vs. VO beat intent",
+      "fail_threshold": "Less than 80% of narrated physical-event beats accurately inferred from blind video alone",
+      "status": "active",
+      "added_at": "2026-12-18",
+      "expiry_date": "2027-01-31",
+      "source_evidence": "Creator direct mandate (anti-signboard-theater, caption-cheat fix)"
+    },
+    {
+      "id": "LR-002",
+      "dimension": "hook_retention_0_3s",
+      "criterion": "Frame 0 and the first 1-3 seconds immediately communicate visual stakes, contradiction, or result with zero slow intro or static dead start.",
+      "weight": 0.18,
+      "test_mechanism": "Anti-Slop / Swipe Critic inspecting first 90 frames (blind first, then with VO) for instant curiosity loop",
+      "fail_threshold": "Static framing, generic greeting/setup, or unclear visual conflict in 0-3s",
+      "status": "active",
+      "added_at": "2026-12-18",
+      "expiry_date": "2027-01-17",
+      "source_evidence": "MARKET_RADAR.md (2026-12-18) — YouTube Shorts seed swipe-away behavior"
+    },
+    {
+      "id": "LR-003",
+      "dimension": "visual_state_pacing",
+      "criterion": "No shot stays visually static for more than 3-4 seconds; meaningful state/camera/perspective changes keep the eye tracking continuously.",
+      "weight": 0.15,
+      "test_mechanism": "Blind Visual Critic timestamp check + SCENE_QA beat state-change ratio",
+      "fail_threshold": "Dead visual hold > 4s without motivated physical action or framing shift",
+      "status": "active",
+      "added_at": "2026-12-18",
+      "expiry_date": "2027-01-17",
+      "source_evidence": "MARKET_RADAR.md (2026-12-18) — 3-4s static framing swipe risk"
+    },
+    {
+      "id": "LR-004",
+      "dimension": "mid_video_rehook",
+      "criterion": "Every 7-10 seconds introduces a narrative pivot, escalation, reveal, or mini-hook that resets viewer attention through the middle act.",
+      "weight": 0.13,
+      "test_mechanism": "Timeline audit mapping tension pivots and visual surprises across beat boundaries",
+      "fail_threshold": "Flat middle stretch > 10s with no new question, twist, or escalating visual stake",
+      "status": "active",
+      "added_at": "2026-12-18",
+      "expiry_date": "2027-01-17",
+      "source_evidence": "MARKET_RADAR.md (2026-12-18) — mini-hook retention pattern"
+    },
+    {
+      "id": "LR-005",
+      "dimension": "originality_anti_slop",
+      "criterion": "The visual staging, hook phrasing, and reveal structure feel story-native rather than recycled from an identical AI factory template.",
+      "weight": 0.15,
+      "test_mechanism": "Anti-Slop Critic comparing shot pattern & opening beat against recent episodes in EPISODE_LEDGER.jsonl",
+      "fail_threshold": "Matches previous episode opening formula, camera rhythm, or crutch props with no story motivation",
+      "status": "active",
+      "added_at": "2026-12-18",
+      "expiry_date": "2027-02-01",
+      "source_evidence": "Creator direct mandate in TASTE_DNA.md"
+    },
+    {
+      "id": "LR-006",
+      "dimension": "ending_payoff_and_loop",
+      "criterion": "The ending delivers a concrete visual payoff matching the opening promise and transitions cleanly (or loops naturally back to frame 0) without abrupt dead air.",
+      "weight": 0.10,
+      "test_mechanism": "Swipe Critic reviewing final 3 seconds + first 1 second side-by-side",
+      "fail_threshold": "Unresolved payoff, trailing silence > 0.5s, or awkward dead freeze at tail",
+      "status": "active",
+      "added_at": "2026-12-18",
+      "expiry_date": "2027-01-17",
+      "source_evidence": "MARKET_RADAR.md (2026-12-18) — completion & rewatch loop multiplier"
+    },
+    {
+      "id": "LR-007",
+      "dimension": "runtime_sweet_spot",
+      "criterion": "Script tightness earns every second (bias toward tight 30-45s arcs unless story payoff genuinely justifies longer runtime).",
+      "weight": 0.07,
+      "test_mechanism": "VO duration check + dead-air (> 0.35s) scan in post-hook beats",
+      "fail_threshold": "Padding/filler beats clearly reducible without losing story clarity or emotional payoff",
+      "status": "active",
+      "added_at": "2026-12-18",
+      "expiry_date": "2027-01-17",
+      "source_evidence": "MARKET_RADAR.md (2026-12-18) — 30-45s reach sweet spot hypothesis (re-test with creator's own channel data)"
+    }
+  ],
+  "candidate_rules_ref": "CANDIDATE_RULES.md",
+  "retired_rules": []
+}

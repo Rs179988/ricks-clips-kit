@@ -20,6 +20,37 @@ function makeCanvasTex(w: number, h: number, draw: (ctx: CanvasRenderingContext2
   return tex;
 }
 
+function fitFontSize(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxSize: number,
+  minSize: number,
+  weight = '900'
+): number {
+  let sz = maxSize;
+  ctx.font = `${weight} ${sz}px sans-serif`;
+  while (ctx.measureText(text).width > maxWidth && sz > minSize) {
+    sz -= 2;
+    ctx.font = `${weight} ${sz}px sans-serif`;
+  }
+  return sz;
+}
+
+function drawFittedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  maxSize: number,
+  minSize = 18,
+  weight = '900'
+) {
+  fitFontSize(ctx, text, maxWidth, maxSize, minSize, weight);
+  ctx.fillText(text, x, y, maxWidth);
+}
+
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -79,14 +110,13 @@ export const StampBadge3D: React.FC<{
         ctx.fillStyle = textColor;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        const maxTextW = w - (showCheck ? 156 : 92);
+        const textX = showCheck ? (w - 36) / 2 : w / 2;
         if (line2) {
-          ctx.font = '900 60px sans-serif';
-          ctx.fillText(line1, w / 2, h * 0.36);
-          ctx.font = '900 58px sans-serif';
-          ctx.fillText(line2, w / 2, h * 0.68);
+          drawFittedText(ctx, line1, textX, h * 0.36, maxTextW, 58, 22);
+          drawFittedText(ctx, line2, textX, h * 0.68, maxTextW, 54, 20);
         } else {
-          ctx.font = '900 68px sans-serif';
-          ctx.fillText(line1, w / 2, h / 2);
+          drawFittedText(ctx, line1, textX, h / 2, maxTextW, 64, 24);
         }
 
         if (showCheck) {
@@ -184,14 +214,13 @@ export const LegalPaper3D: React.FC<{
           ctx.stroke();
         }
 
+        const maxDocW = w - 72;
         ctx.fillStyle = '#0f172a';
         ctx.textAlign = 'center';
-        ctx.font = '900 66px sans-serif';
-        ctx.fillText(title1, w / 2, variant === 'foreclosure' ? 230 : 240);
+        drawFittedText(ctx, title1, w / 2, variant === 'foreclosure' ? 230 : 240, maxDocW, 66, 28);
         if (title2) {
-          ctx.font = '800 44px sans-serif';
           ctx.fillStyle = '#334155';
-          ctx.fillText(title2, w / 2, variant === 'foreclosure' ? 300 : 320);
+          drawFittedText(ctx, title2, w / 2, variant === 'foreclosure' ? 300 : 320, maxDocW, 44, 22, '800');
         }
         if (highlight) {
           if (variant === 'foreclosure') {
@@ -200,12 +229,10 @@ export const LegalPaper3D: React.FC<{
             ctx.lineWidth = 12;
             ctx.stroke();
             ctx.fillStyle = '#dc2626';
-            ctx.font = '900 54px sans-serif';
-            ctx.fillText(highlight, w / 2, 430);
+            drawFittedText(ctx, highlight, w / 2, 430, w - 116, 54, 24);
           } else {
             ctx.fillStyle = '#dc2626';
-            ctx.font = '900 92px sans-serif';
-            ctx.fillText(highlight, w / 2, 445);
+            drawFittedText(ctx, highlight, w / 2, 445, maxDocW, 92, 32);
           }
         }
         // Subtle document text lines at bottom
@@ -264,8 +291,7 @@ export const CalendarCard3D: React.FC<{
         ctx.fillText('MONTH', w / 2, 72);
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = '900 148px sans-serif';
-        ctx.fillText(monthNumber, w / 2, 240);
+        drawFittedText(ctx, monthNumber, w / 2, 240, w - 44, 148, 48);
       }),
     [monthNumber]
   );
@@ -383,10 +409,8 @@ export const WoodenSign3D: React.FC<{
 
         ctx.fillStyle = '#451a03';
         ctx.textAlign = 'center';
-        ctx.font = '900 78px sans-serif';
-        ctx.fillText(title, w / 2, h * 0.44);
-        ctx.font = '900 84px sans-serif';
-        ctx.fillText(subtitle, w / 2, h * 0.80);
+        drawFittedText(ctx, title, w / 2, h * 0.44, w - 64, 78, 28);
+        drawFittedText(ctx, subtitle, w / 2, h * 0.80, w - 64, 84, 28);
       }),
     [title, subtitle]
   );

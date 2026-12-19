@@ -1,126 +1,77 @@
-// v3.0 TEMPLATE set: 360 WorldShell + locked <DeskStation /> + <RiggedActor /> + live-tracking <SplineCamera />.
-// Zero DioramaPlinth, zero CutawayStage, zero manual blind lookAt coordinates.
-import React, { useMemo } from 'react';
+// v5.0 TEMPLATE set: Unified <DynamicActor /> (bodyBuild + customJoints) + <SplineCamera /> + <ExplainerLayer />.
+// Zero RiggedActor/Mixamo lock-in, zero flat 2D poster crutches, zero treadmill walks.
+// Copy this folder for every new episode AFTER Stage 3.5 STORYBOARD.md approval.
+import React from 'react';
 import * as THREE from 'three';
 import type { Tod } from '../../engine/look/look';
-import { RiggedActor, seqRigged, HeadAddon, ChestAddon } from '../../engine/chars_rigged';
-import {
-  WorldShell,
-  DustMotes,
-  DeskStation,
-  SplineCamera,
-  buildCameraIntent,
-  type CameraKeyframe,
-  type RoomBounds,
-} from '../../engine/world360';
-import { PALETTES } from './cast';
-import { HERO_BEATS, STAFF_BEATS, type Stage } from './stage';
+import type { ExplainerBeat } from '../../engine/explainer';
+import { DynamicActor, type DynamicPalette } from '../../engine/chars_dynamic';
+import { WorldShell, SplineCamera } from '../../engine/world360';
+import { isSpeaking, SPEAKER_SPANS } from '../../engine/core/clock';
+import { CAMERA_KEYFRAMES, ROOM_BOUNDS, type Stage } from './stage';
 import { SHOT_START as S } from './timeline';
 
 export const AUDIO: { voice: string | null; bed: string | null } = { voice: null, bed: null };
 export const useSetData = () => null;
 
-const ROOM_BOUNDS: RoomBounds = { minX: -5.2, maxX: 5.2, minY: 0.4, maxY: 4.2, minZ: -4.5, maxZ: 5.5 };
+/**
+ * Documentary Motion-Graphics & Explainer Layer (src/engine/explainer/).
+ * Keep full-screen mode: 'cutaway' <= 18% runtime (max 2-3 per episode).
+ * Use mode: 'overlay' over live reacting 3D characters for lists/timelines/verdicts.
+ * Fetch free open-source SVG icons via: `node scripts/asset_hub.mjs icon-get lucide:<name>`
+ */
+export const EXPLAINER_BEATS: readonly ExplainerBeat[] = [];
 
-const getHeroPose = (frame: number) => {
-  const b = seqRigged(frame, HERO_BEATS);
-  return { pos: b.position ?? ([0, 0, 0] as [number, number, number]), facingY: b.rotationY ?? 0 };
-};
+const HERO_PAL: DynamicPalette = { skin: '#e8c4a0', shirt: '#1e3a8a', pants: '#1e293b', shoes: '#18181b', hair: '#27272a', tie: '#d97706' };
+const STAFF_PAL: DynamicPalette = { skin: '#d9ae89', shirt: '#334155', pants: '#0f172a', shoes: '#18181b', hair: '#18181b' };
 
-const getStaffPose = (frame: number) => {
-  const b = seqRigged(frame, STAFF_BEATS);
-  return { pos: b.position ?? ([1.5, 0, 0.4] as [number, number, number]), facingY: b.rotationY ?? -0.6 };
-};
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const prog = (f: number, a: number, b: number) => clamp01((f - a) / Math.max(1, b - a));
 
 type P = { d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod };
+export const SetAfter: React.FC<P> = () => null;
 
 export const SetBefore: React.FC<P> = ({ f }) => {
-  const hero = seqRigged(f, HERO_BEATS);
-  const staff = seqRigged(f, STAFF_BEATS);
-
-  const camKeys: CameraKeyframe[] = useMemo(
-    () => [
-      ...buildCameraIntent({
-        intent: 'HOOK_ORBIT_PULLBACK',
-        triggerFrame: 0,
-        durationFrames: Math.max(30, (S.quote ?? 90) - 5),
-        target: [0, 1.35, 0.8],
-        getActorPose: getHeroPose,
-        cut: true,
-      }),
-      ...buildCameraIntent({
-        intent: 'DIALOGUE_2SHOT_TO_OTS',
-        triggerFrame: S.quote ?? 90,
-        durationFrames: Math.max(30, (S.ending ?? 180) - (S.quote ?? 90) - 5),
-        target: [1.5, 1.35, 0.4],
-        getActorPose: getStaffPose,
-        cut: true,
-      }),
-      ...buildCameraIntent({
-        intent: 'KARMIC_CALM_ENDING',
-        triggerFrame: S.ending ?? 180,
-        durationFrames: 90,
-        target: [0, 1.35, 0.6],
-        getActorPose: getHeroPose,
-        cut: true,
-      }),
-    ],
-    []
-  );
-
-  const isTypingAtDesk = hero.action === 'prop_typing';
+  const fQuote = S.quote ?? 90;
+  const fEnd = S.ending ?? 180;
+  const walkP = prog(f, 0, Math.max(1, fQuote - 12));
+  // Real world translation whenever pose="walk" (ZERO treadmill!)
+  const heroWalkPos: [number, number, number] = [-1.2 + walkP * 0.9, 0, 0.75];
 
   return (
-    <>
+    <group>
+      <ambientLight intensity={0.75} color="#fff7ed" />
+      <directionalLight position={[3, 5, 4]} intensity={1.4} color="#fde68a" castShadow />
       <WorldShell preset="indoor_lounge" />
-      <DustMotes count={40} bounds={[8, 4, 8]} />
-      <SplineCamera keyframes={camKeys} roomBounds={ROOM_BOUNDS} />
+      <SplineCamera keyframes={CAMERA_KEYFRAMES} roomBounds={ROOM_BOUNDS} />
 
-      {/* Locked DeskStation: laptop screen ALWAYS faces the seated actor */}
-      <DeskStation position={[0, 0, -0.2]} rotationY={0}>
-        {isTypingAtDesk ? (
-          <RiggedActor
-            action={hero.action}
-            fromAction={hero.fromAction}
-            blend={hero.blend}
-            localFrame={hero.localFrame}
-            emotion={hero.emotion}
-            palette={PALETTES.hero}
-            headSlot={<HeadAddon kind="hair_parted" color="#261c17" />}
-            chestSlot={<ChestAddon kind="suit_tie" color="#2a4d8f" accent="#d9a441" />}
-          />
-        ) : null}
-      </DeskStation>
-
-      {!isTypingAtDesk ? (
-        <RiggedActor
-          position={hero.position ?? [0, 0, 0.6]}
-          rotationY={hero.rotationY ?? 0}
-          action={hero.action}
-          fromAction={hero.fromAction}
-          blend={hero.blend}
-          localFrame={hero.localFrame}
-          emotion={hero.emotion}
-          palette={PALETTES.hero}
-          headSlot={<HeadAddon kind="hair_parted" color="#261c17" />}
-          chestSlot={<ChestAddon kind="suit_tie" color="#2a4d8f" accent="#d9a441" />}
-        />
-      ) : null}
-
-      <RiggedActor
-        position={staff.position ?? [1.5, 0, 0.4]}
-        rotationY={staff.rotationY ?? -0.6}
-        action={staff.action}
-        fromAction={staff.fromAction}
-        blend={staff.blend}
-        localFrame={staff.localFrame}
-        emotion={staff.emotion}
-        palette={PALETTES.staff}
-        headSlot={<HeadAddon kind="hair_bun" color="#221916" />}
-        chestSlot={<ChestAddon kind="airline_scarf_badge" color="#c99b44" />}
+      <DynamicActor
+        position={f < fQuote ? heroWalkPos : [-0.32, 0, 0.6]}
+        rotationY={f < fQuote ? 0.45 : 0.35}
+        pose={f < fQuote - 12 ? 'walk' : f < fEnd ? 'hand_over_give' : 'arms_crossed_proud'}
+        poseProgress={prog(f, fQuote, fEnd)}
+        emotion={f < fEnd ? 'neutral' : 'happy'}
+        frame={f}
+        talk={isSpeaking(SPEAKER_SPANS, 'hero', f)}
+        palette={HERO_PAL}
+        bodyBuild="average"
+        headScale={1.0}
+        headGear="parted_hair"
       />
-    </>
+
+      <DynamicActor
+        position={[0.62, 0, 0.45]}
+        rotationY={-0.42}
+        pose={f < fEnd ? 'arms_crossed_proud' : 'slump_defeat'}
+        poseProgress={prog(f, fEnd, fEnd + 45)}
+        emotion={f < fQuote ? 'smug' : f < fEnd ? 'shocked' : 'sad'}
+        frame={f}
+        talk={isSpeaking(SPEAKER_SPANS, 'staff', f)}
+        palette={STAFF_PAL}
+        bodyBuild="broad"
+        headScale={0.96}
+        headGear="spiky_hair"
+      />
+    </group>
   );
 };
-
-export const SetAfter: React.FC<P> = () => null;

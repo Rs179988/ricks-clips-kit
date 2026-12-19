@@ -1,4 +1,4 @@
-// v3.0 TEMPLATE look: Clean 360 WorldShell lighting, zero ink outlines, zero STORE_FX.
+// v5.0 TEMPLATE look: Clean 360 WorldShell lighting, zero ink outlines, zero STORE_FX.
 import type { Tod } from '../../engine/look/look';
 
 export const TOD: [number, Tod][] = [[0, 'day']];

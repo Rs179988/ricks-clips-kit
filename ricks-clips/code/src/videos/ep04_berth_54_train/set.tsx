@@ -146,7 +146,7 @@ export const SetBefore: React.FC<P> = ({ f }) => {
 
   return (
     <group>
-      <SplineCamera keyframes={cameraKeyframes} frame={f} bounds={COACH_BOUNDS} />
+      <SplineCamera keyframes={cameraKeyframes} roomBounds={COACH_BOUNDS} />
 
       {/* 1. HOOK: Berth 54 Ticket in 52-Seat Coach A1 */}
       {activeSet === 'hook_coach' && (

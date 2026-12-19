@@ -17,3 +17,4 @@ ricks-clips/code/**/*.jpg
 !demo/02_mritak_demo.mp4
 
 !ricks-clips/code/public/emotions/*.png
+!ricks-clips/code/public/assets/textures/**/*.jpg
