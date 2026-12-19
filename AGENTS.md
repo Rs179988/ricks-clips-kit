@@ -28,9 +28,9 @@ Single operational contract for every **Cloud Agent** and **Local RTX Agent** wo
 | **Stage 1 — Script + VO-to-Screen Matrix** | Cloud Agent | `ricks-clips/references/02_STORY_FORMULA.md` | Output ready-to-record VO script + Beat-by-Beat VO-to-Screen Matrix (`>= 80%` coverage) → **STOP**. Never auto-generate TTS. |
 | **Stage 2 — Manual VO Drop** | User | `voice_inbox/README.md` (`voice-cleanup/SKILL.md` only if asked) | User drops raw VO in `voice_inbox/` and pushes to active branch. Voice = untouched master clock. |
 | **Stage 3 — Transcription & Timeline** | Cloud / Local Agent | `ricks-clips/references/09_VOICEOVER_CAPTIONS_SFX.md` | Run `transcribe_gemini.mjs --story <id>` → `roman_hindi.py` (if Hindi) → `timeline.py` → `timeline.ts`. |
-| **Stage 3.5 — Visual Storyboard Director** | `storyboard-director` Specialist | `studio-brain/agents/storyboard-director.md` + `STORYBOARD.schema.md` | Produce multi-layer `src/videos/<story>/STORYBOARD.md` (retention hooks, `3D_WORLD` vs `MGX_EXPLAINER`, camera match-cuts, Foley) → **STOP** for user approval before coding. |
-| **Stage 4 — v5.0 Hybrid 3D + Explainer Build & QA** | Cloud Agent | `ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md` + `06_CHECKS.md` | Implement strictly from approved `STORYBOARD.md` using **`<DynamicActor />` + `customJoints`/`bodyBuild`**, **Free CC0 `asset_hub.mjs` PBR/SVG/SFX**, **18-move `SplineCamera`**, and **`ExplainerLayer`** (`cutaway <= 18%`, `overlay` over live drama). Pass `check_episode_craft.mjs` + `gates` + `typecheck`. |
-| **Stage 5 — Local RTX MP4 Render** | Local RTX Agent | `ricks-clips/references/06_CHECKS.md` | Pull active branch, verify `preflight.mjs` + `gates` + 8-Point QA PASS, render `1080x1920 @ 30fps` via `render_rtx.mjs --gl=angle`, run `final_check.py`. |
+| **Stage 3.5 — 5-Phase Film-Set Director** | `storyboard-director` Specialist | `studio-brain/agents/storyboard-director.md` + `STORYBOARD.schema.md` | Repo-blind 5-phase direction (3D Worlds → Cast/Custom Expressions → Pass-1 Reject → Pass-2 Acting → Camera Winner) + `ASSET_REQUEST.md` gap manifest → **STOP** for creator approval & asset drop before coding. |
+| **Stage 4 — v6.0 Hybrid 3D + Explainer Build & QA** | Cloud Agent | `ricks-clips/references/11_STUDIO_DIRECTOR_BIBLE.md` + `06_CHECKS.md` | Implement strictly from approved `STORYBOARD.md` + `ASSET_REQUEST.md` using **`<DynamicActor />` (`poseKeyframes` + `customFaceUrl`)**, **mandatory `buildCameraIntent()` (`SplineCamera`)**, and **`ExplainerLayer`** (`cutaway <= 18%`). Pass `check_director_contract.mjs` + `gates` + `typecheck`. |
+| **Stage 5 — Local RTX MP4 Render** | Local RTX Agent | `ricks-clips/references/06_CHECKS.md` | Pull active branch, verify `preflight.mjs` + `check_director_contract.mjs` + `gates` + 8-Point QA PASS, render `1080x1920 @ 30fps` via `render_rtx.mjs --gl=angle`, run `final_check.py`. |
 
 ## 4. Mandatory 8-Point Pre-Render Binary QA Gate (PASS Required Before Stage 5 Handoff)
 All 8 binary checks (full spec in `ricks-clips/references/06_CHECKS.md`) MUST hit their target status before Stage 5 RTX export:
@@ -44,12 +44,13 @@ All 8 binary checks (full spec in `ricks-clips/references/06_CHECKS.md`) MUST hi
 8. Subtle act-shifting ducked BGM bed (`-22 to -28 LUFS`) + grounded diegetic Foley (`0.30–0.85`), zero cartoon SFX in serious/ironic stories? **[YES]**
 
 ## 5. Non-Negotiable Operational Rules
-- **Cloud NEVER renders full-res MP4s:** Cloud runs code, `preflight.mjs`, `gates`, `typecheck`, and lightweight still QA (`scripts/still_cloud.mjs --scale 0.5 --gl=swangle`) only. Final MP4 rendering runs exclusively on Local RTX GPU (`scripts/render_rtx.mjs --video <story> --comp Video --crf 17 --look lite`).
+- **Cloud NEVER renders full-res MP4s:** Cloud runs code, `preflight.mjs`, `check_director_contract.mjs`, `gates`, `typecheck`, and lightweight still QA (`scripts/still_cloud.mjs --scale 0.5 --gl=swangle`) only. Final MP4 rendering runs exclusively on Local RTX GPU (`scripts/render_rtx.mjs --video <story> --comp Video --crf 17 --look lite`).
 - **Per-Story Commands (`ricks-clips/code/`):**
   ```bash
   node scripts/preflight.mjs
-  node scripts/run_story.mjs gates --video <story>      # MUST pass: hard=0 waived=0 warnings=0
-  node scripts/run_story.mjs typecheck --video <story>  # MUST exit 0
+  node scripts/check_director_contract.mjs --video <story>  # MUST pass: hard=0 (blocks missing STORYBOARD/Rejection/buildCameraIntent)
+  node scripts/run_story.mjs gates --video <story>          # MUST pass: hard=0 waived=0 warnings=0
+  node scripts/run_story.mjs typecheck --video <story>      # MUST exit 0
   ```
 - **Repo Hygiene:** Never commit rendered `.mp4`, temp `.png`, `.env`, or secrets (`.gitignore` excludes `out/`, `*.mp4`, `*.png`, `*.tmp`, `.env`; only whitelisted `public/emotions/*.png` are tracked). Update `produced_topics.txt` whenever a new episode folder is added.
 

@@ -1,9 +1,10 @@
-// v4.0 DynamicActor — 100% Procedural Articulated 3D Character Rig (ZERO locked Mixamo FBX clips!).
+// v6.0 DynamicActor — 100% Procedural Articulated 3D Character Rig (ZERO locked Mixamo FBX clips!).
 // Clean world-aligned hierarchical joints (pelvis -> torso -> head, shoulders -> elbows -> hands, hips -> knees -> feet)
-// so ANY script/storyboard pose (arms crossed, hands up panic, gavel slam, point accuse, hold paper, bend/lift,
-// recline chill, walk) animates smoothly and predictably with zero twisted limbs and true hand-socket prop attachment!
+// with unlocked degree-based poseKeyframes + customFaceUrl PNG expression support!
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { useTexture } from '@react-three/drei';
+import { evaluatePoseKeyframes, type PoseKeyframe } from './poseKeyframes';
 
 export type DynamicPose =
   | 'idle'
@@ -77,6 +78,10 @@ export interface DynamicActorProps {
   headScale?: number;
   /** Optional unrestricted FK joint override driven by choreo-director per script */
   customJoints?: CustomJoints;
+  /** Optional human-readable degree-based keyframe acting track (evaluated via evaluatePoseKeyframes) */
+  poseKeyframes?: readonly PoseKeyframe[];
+  /** Optional custom transparent PNG facial expression URL (overrides default 8 Canvas emotions) */
+  customFaceUrl?: string;
   headGear?: 'none' | 'spiky_hair' | 'parted_hair' | 'grey_curly' | 'judge_wig' | 'police_cap' | 'mover_cap';
   glasses?: 'none' | 'black_frames' | 'sunglasses';
   mustache?: boolean;
@@ -258,6 +263,20 @@ const BUILD_SCALE: Record<BodyBuild, { x: number; z: number; armX: number }> = {
   stout: { x: 1.22, z: 1.24, armX: 0.295 },
 };
 
+const CustomFacePlate: React.FC<{ url: string }> = ({ url }) => {
+  const tex = useTexture(url);
+  useMemo(() => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+  }, [tex]);
+  return (
+    <mesh position={[0, 0.22, 0.276]}>
+      <circleGeometry args={[0.215, 28]} />
+      <meshBasicMaterial map={tex} transparent alphaTest={0.04} depthWrite={false} />
+    </mesh>
+  );
+};
+
 export const DynamicActor: React.FC<DynamicActorProps> = ({
   position,
   rotationY = 0,
@@ -269,6 +288,8 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
   bodyBuild = 'average',
   headScale = 1,
   customJoints,
+  poseKeyframes,
+  customFaceUrl,
   headGear = 'none',
   glasses = 'none',
   mustache = false,
@@ -287,10 +308,9 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
   // Subtle living motion (breathing, natural weight sway, grounded walk cadence, gesture pulse)
   const breath = Math.sin(frame * 0.11) * 0.012;
   const sway = Math.sin(frame * 0.045) * 0.032;
-  const walkPhase = frame * 0.19; // calm natural stride (no frantic marching/jogging)
+  const walkPhase = frame * 0.19;
   const pulse = Math.sin(frame * 0.24);
 
-  // Default joint Euler angles [x, y, z] — 100% predictable local axes!
   let pelvisY = 0.72 + breath;
   let torsoRot: [number, number, number] = [Math.sin(frame * 0.055) * 0.025, sway * 0.6, sway * 0.45];
   let headRot: [number, number, number] = [
@@ -332,7 +352,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
     case 'hands_up_panic':
       pelvisY = 0.72 + Math.abs(pulse) * 0.03;
       torsoRot = [-0.08, 0, Math.sin(frame * 0.45) * 0.04];
-      // Wide open outward-spread shock pose so elbows/hands stay completely clear of chin, glasses, and chest tie.
       lShoulder = [-0.95 + pulse * 0.10, 0.0, 0.78];
       lElbow = [-0.82, 0, 0.18];
       rShoulder = [-0.95 - pulse * 0.10, 0.0, -0.78];
@@ -354,7 +373,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
       rElbow = [-0.55, 0, 0];
       break;
     case 'gavel_slam': {
-      // One-shot anticipation [0..0.42] -> crisp impact [0.42..0.58] -> authoritative hold [0.58..1]
       const p = Math.min(1, Math.max(0, poseProgress));
       const wind = p < 0.42 ? p / 0.42 : p < 0.58 ? 1 - (p - 0.42) / 0.16 : 0;
       torsoRot = [0.06 + (1 - wind) * 0.08, -0.06, 0];
@@ -373,7 +391,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
       lElbow = [-0.45, 0, 0];
       break;
     case 'slam_desk': {
-      // One-shot anticipation [0..0.38] -> sharp desk impact [0.38..0.52] -> tense settle [0.52..1]
       const p = Math.min(1, Math.max(0, poseProgress));
       const wind = p < 0.38 ? p / 0.38 : p < 0.52 ? 1 - (p - 0.38) / 0.14 : 0;
       torsoRot = [0.14 + (1 - wind) * 0.10, 0, 0];
@@ -384,7 +401,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
       break;
     }
     case 'carry_lift':
-      // Planted feet holding a tray/plates — NEVER pump legs like running in place!
       pelvisY = 0.70 + breath * 0.6;
       torsoRot = [0.09 + Math.sin(frame * 0.08) * 0.015, sway * 0.4, 0];
       headRot = [0.04, Math.sin(frame * 0.05) * 0.05, 0];
@@ -401,7 +417,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
       pelvisY = 0.58;
       torsoRot = [-0.20, 0, 0];
       headRot = [0.12, Math.sin(frame * 0.06) * 0.08, 0];
-      // Relaxed outward arm pose resting wide (never clasps hands over chin)
       lShoulder = [-0.35, 0.15, 0.55];
       lElbow = [-0.65, 0, 0];
       rShoulder = [-0.75, -0.25, -0.45];
@@ -467,7 +482,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
     }
     case 'stamp_slam': {
       const p = Math.min(1, Math.max(0, poseProgress));
-      // Wind-up [0..0.42] -> sharp slam [0.42..0.58] -> hold on desk [0.58..1]
       const wind = p < 0.42 ? p / 0.42 : p < 0.58 ? 1 - (p - 0.42) / 0.16 : 0;
       torsoRot = [0.16 + (1 - wind) * 0.08, 0, 0];
       headRot = [0.20, -0.08, 0];
@@ -527,18 +541,22 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
       break;
   }
 
-  if (customJoints) {
-    if (customJoints.pelvisY !== undefined) pelvisY = customJoints.pelvisY;
-    if (customJoints.torsoRot) torsoRot = customJoints.torsoRot;
-    if (customJoints.headRot) headRot = customJoints.headRot;
-    if (customJoints.lShoulder) lShoulder = customJoints.lShoulder;
-    if (customJoints.lElbow) lElbow = customJoints.lElbow;
-    if (customJoints.rShoulder) rShoulder = customJoints.rShoulder;
-    if (customJoints.rElbow) rElbow = customJoints.rElbow;
-    if (customJoints.lHip) lHip = customJoints.lHip;
-    if (customJoints.rHip) rHip = customJoints.rHip;
-    if (customJoints.lKnee) lKnee = customJoints.lKnee;
-    if (customJoints.rKnee) rKnee = customJoints.rKnee;
+  const resolvedJoints: CustomJoints | undefined = poseKeyframes?.length
+    ? { ...evaluatePoseKeyframes(frame, poseKeyframes), ...(customJoints ?? {}) }
+    : customJoints;
+
+  if (resolvedJoints) {
+    if (resolvedJoints.pelvisY !== undefined) pelvisY = resolvedJoints.pelvisY;
+    if (resolvedJoints.torsoRot) torsoRot = resolvedJoints.torsoRot;
+    if (resolvedJoints.headRot) headRot = resolvedJoints.headRot;
+    if (resolvedJoints.lShoulder) lShoulder = resolvedJoints.lShoulder;
+    if (resolvedJoints.lElbow) lElbow = resolvedJoints.lElbow;
+    if (resolvedJoints.rShoulder) rShoulder = resolvedJoints.rShoulder;
+    if (resolvedJoints.rElbow) rElbow = resolvedJoints.rElbow;
+    if (resolvedJoints.lHip) lHip = resolvedJoints.lHip;
+    if (resolvedJoints.rHip) rHip = resolvedJoints.rHip;
+    if (resolvedJoints.lKnee) lKnee = resolvedJoints.lKnee;
+    if (resolvedJoints.rKnee) rKnee = resolvedJoints.rKnee;
   }
 
   const build = BUILD_SCALE[bodyBuild];
@@ -596,10 +614,8 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
             <capsuleGeometry args={[0.21, 0.26, 8, 16]} />
             <meshStandardMaterial color={palette.shirt} roughness={0.7} />
           </mesh>
-          {/* Optional Suit Collar & Pointed Tie */}
           {palette.tie ? (
             <group position={[0, 0.28, 0.215]}>
-              {/* White shirt collar flaps */}
               <mesh position={[-0.048, 0.14, -0.004]} rotation={[0, 0, 0.35]}>
                 <boxGeometry args={[0.07, 0.045, 0.016]} />
                 <meshStandardMaterial color="#f8fafc" roughness={0.5} />
@@ -608,7 +624,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
                 <boxGeometry args={[0.07, 0.045, 0.016]} />
                 <meshStandardMaterial color="#f8fafc" roughness={0.5} />
               </mesh>
-              {/* Knot + Tapered Blade */}
               <mesh position={[0, 0.115, 0.006]}>
                 <boxGeometry args={[0.056, 0.045, 0.022]} />
                 <meshStandardMaterial color={palette.tie} roughness={0.42} />
@@ -639,7 +654,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
                 <sphereGeometry args={[0.068, 12, 12]} />
                 <meshStandardMaterial color={palette.skin} roughness={0.65} />
               </mesh>
-              {/* True Left Hand Prop Socket */}
               {leftHandProp ? <group position={[0, -0.26, 0.06]}>{leftHandProp}</group> : null}
             </group>
           </group>
@@ -659,7 +673,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
                 <sphereGeometry args={[0.068, 12, 12]} />
                 <meshStandardMaterial color={palette.skin} roughness={0.65} />
               </mesh>
-              {/* True Right Hand Prop Socket */}
               {rightHandProp ? <group position={[0, -0.26, 0.06]}>{rightHandProp}</group> : null}
             </group>
           </group>
@@ -670,17 +683,19 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
               <sphereGeometry args={[0.27, 24, 24]} />
               <meshStandardMaterial color={palette.skin} roughness={0.62} />
             </mesh>
-            {/* Front Face Canvas Plate positioned cleanly OUTSIDE 0.27 head sphere (z=0.276 — zero sphere poke-through!) */}
-            <mesh position={[0, 0.22, 0.276]}>
-              <circleGeometry args={[0.215, 28]} />
-              <meshBasicMaterial map={faceTex} transparent alphaTest={0.04} depthWrite={false} />
-            </mesh>
-            {/* Subtle 3D cartoon nose */}
+            {/* Front Face Plate (supports custom transparent PNG expression via customFaceUrl) */}
+            {customFaceUrl ? (
+              <CustomFacePlate url={customFaceUrl} />
+            ) : (
+              <mesh position={[0, 0.22, 0.276]}>
+                <circleGeometry args={[0.215, 28]} />
+                <meshBasicMaterial map={faceTex} transparent alphaTest={0.04} depthWrite={false} />
+              </mesh>
+            )}
             <mesh position={[0, 0.19, 0.292]}>
               <sphereGeometry args={[0.032, 12, 12]} />
               <meshStandardMaterial color={palette.skin} roughness={0.6} />
             </mesh>
-            {/* Ears */}
             <mesh position={[-0.27, 0.21, 0]}>
               <sphereGeometry args={[0.055, 10, 10]} />
               <meshStandardMaterial color={palette.skin} roughness={0.65} />
@@ -690,7 +705,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
               <meshStandardMaterial color={palette.skin} roughness={0.65} />
             </mesh>
 
-            {/* Headgear (Hair / Judge Wig / Police Cap / Mover Cap) */}
             {headGear === 'spiky_hair' ? (
               <group position={[0, 0.44, -0.02]}>
                 {[-0.12, 0, 0.12].map((dx, i) => (
@@ -755,7 +769,6 @@ export const DynamicActor: React.FC<DynamicActorProps> = ({
               </group>
             ) : null}
 
-            {/* Glasses (Crisp wide 4-bar frames + temple arms) & Cool Black Sunglasses */}
             {glasses === 'black_frames' ? (
               <group position={[0, 0.246, 0.296]}>
                 {[-0.086, 0.086].map((lx, i) => (

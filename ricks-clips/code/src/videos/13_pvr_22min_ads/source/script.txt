@@ -1,0 +1,14 @@
+[hook] 10:35 PM ka movie ticket liya, par 22 minute sirf ads chale aur ek CD ne PVR par Rs.75 hazaar ka fine lagva diya.
+[arrival] raat 10:30 baje Hyderabad ke advocate Chanda Athish Kumar Rs.500 ke do ticket lekar theatre mein baithe.
+[showtime] 10:35 par show shuru hona tha,
+[ads_flood] par screen par pehle commercial ads, phir trailers, phir 10:52 tak wahi shor.
+[delay_mgx] uske baad public awareness films bhi chali aur poori film 22 minute late shuru hui.
+[three_am] nateeja, ghar lautte-lautte raat ke 3:00 baj gaye.
+[cd_proof] Athish chup nahi baithe. unhonne theatre mein chalte ads record karke ek CD court mein rakh di.
+[pvr_defense] court room mein PVR ke lawyer ne bade confidence se kaha, [speak:pvr_lawyer:antag:PVR LAWYER] theatre hamari private property hai, ads hamara business. [/speak]
+[rulebook] par Athish ne rule book kholi.
+[rule_mgx] ministry ke rules mein approved awareness film ke liye sirf 2 minute ki permission thi, commercial ads ke 22 minute nahi.
+[judge_ruling] judge ne PVR ka excuse reject karke kaha, [speak:judge:protag:JUDGE] yeh unfair trade practice hai, ise turant roko. [/speak]
+[final_bill] final bill, 20 hazaar compensation, 5 hazaar case kharcha aur 50 hazaar punitive fine. total Rs.75 hazaar.
+[interest] 45 din mein nahi diya toh 9% interest alag.
+[payoff] Rs.500 ke ticket par 22 minute ke ads, PVR ko har minute Rs.3,409 ka pad gaya.
