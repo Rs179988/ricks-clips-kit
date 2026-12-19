@@ -1,0 +1,14 @@
+[hook] toilet mein vape se poori Nestle factory band ho gayi, phir bhi company ko us worker ko Rs.27 lakh dene pade.
+[setup] UK ke Staffordshire plant mein technical operator Luke Billings 11 saal se bina kisi daag ke kaam kar rahe the.
+[alarm_evac] October 2023 mein disabled toilet ka fire alarm baja, saara staff bahar bhaga aur production line ruk gayi.
+[cctv_check] CCTV check hua toh company ko shak tha ki Luke ne andar vape kiya hai.
+[denial] Luke pehle mana karte rahe, phir bole sirf weekend par ghar mein kabhi-kabhi.
+[hr_pivot] par asal kahani HR room mein palat gayi.
+[comparator_mgx] company ke ek aur worker ne fire hose cabinet mein apna bag rakhkar safety todi thi, par usne sorry bol diya toh sirf warning milkar bach gaya.
+[hr_quote] disciplinary officer ne khud maana [speak:hr_officer:antag:HR OFFICER] agar Luke sorry bol deta toh hum use nahi nikalte [/speak]
+[tribunal_turn] aur yahi baat UK tribunal mein Nestle ke khilaaf chali gayi.
+[rulebook_gap] rule book mein kahin clear nahi likha tha ki toilet mein vaping gross misconduct hai.
+[judge_quote] judge ne seedha decision sunaya, [speak:judge:protag:JUDGE] sorry na bolna koi gross misconduct nahi hota. [/speak]
+[unfair_blame] firing unfair prove hui. haalaanki tribunal ne maana Luke bhi aadhe zimmedar the, isliye pay out 50% kaat diya.
+[payout_mgx] phir bhi 50% cut hone ke baad unhein 22,216 pound lagbhag Rs.27 lakh mile.
+[payoff] ek baat yaad rakhna, factory mein galti se zyada mehenga boss ka rule book adhoora rehna padta hai.
