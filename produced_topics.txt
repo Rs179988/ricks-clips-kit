@@ -17,4 +17,4 @@
 ep04_berth_54_train | Indian Railways Berth 54 in a 52-berth AC coach (Ishan Bajpai, Nov 2026) — software vs physical coach mismatch
 12_waiter_nicely | Asif Abbas v RSA Leisure Ltd (Mr Singh's India Gate, Dunblane, Scotland — Aug 2025/2026) — waiter asked "tell me nicely", fired, tribunal awarded £7,185.46
 13_pvr_22min_ads | Chanda Athish Kumar v PVR Cinemas & Another (Hyderabad Consumer Commission-II, CC No. 70/2025, 2026) — 22-min ad delay before 10:35 PM show, CD proof, ₹75,000 fine (₹3,409/min)
-14_nestle_vape_fire | Luke Billings v Nestlé UK Ltd (UK Employment Tribunal, March 2026) — disabled toilet vape halted factory, sacked for not apologizing, blank rulebook, £22,216 / ~₹27L payout after 50% cut
+14_nestle_vape_fire | Luke Billings v Nestle UK Ltd (UK Employment Tribunal, March 2026) — vaping in disabled toilet halted factory, fired for no apology, no gross misconduct rule, won £22,216 (~Rs.27 lakh) after 50% cut

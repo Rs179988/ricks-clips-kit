@@ -7,9 +7,9 @@ export const PROPS: Props = {
 };
 
 export const TAKES: Take[] = [
-  { name: 'hook', why: 'factory floor alarm & vape vapor halting conveyor', keys: [K(R.hook ?? 0, 'prop:desk', 'MS', 14, 8, 42, { push: 1.04 })] },
-  { name: 'judge_quote', why: 'elevated UK tribunal judge gavel slam', keys: [K(R.judge_quote ?? 61.12, 'prop:desk', 'MCU', -12, 8, 40, { push: 1.05 })] },
-  { name: 'payoff', why: 'calm factory floor loop with open rulebook', keys: [K(R.payoff ?? 83.64, 'prop:desk', 'FS', 8, 12, 42, { push: 1.04 })] },
+  { name: 'hook', why: 'factory floor alarm halting conveyor with Rs.27L hook badge', keys: [K(R.hook ?? 0, 'prop:desk', 'MS', 14, 8, 40, { push: 1.04 })] },
+  { name: 'judge_quote', why: 'elevated UK tribunal judge gavel slam verdict', keys: [K(R.judge_quote ?? 61.12, 'prop:desk', 'MCU', -12, 8, 38, { push: 1.05 })] },
+  { name: 'payoff', why: 'calm factory floor payoff with open blank rulebook', keys: [K(R.payoff ?? 83.64, 'prop:desk', 'FS', 8, 12, 42, { push: 1.04 })] },
 ];
 
 export const KICKS: Kick[] = [];
