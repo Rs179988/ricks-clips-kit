@@ -1,6 +1,6 @@
 {
   "name": "ai-video-studio-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "AI-first modular Video Studio MCP server controlling scenes, 18 motivated camera presets, timeline/audio, procedural 3D worlds (Three.js/R3F), asset hub, and QA gates. Supports both stdio and Streamable HTTP transports.",
   "type": "module",
   "main": "dist/index.js",

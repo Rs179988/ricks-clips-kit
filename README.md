@@ -11,6 +11,14 @@ Modular **TypeScript MCP Server** built as an AI-first virtual studio (like CapC
 - `src/tools/cameraTools.ts` — `studio_list_camera_presets`, `studio_apply_camera_intent`, `studio_set_camera_keyframe`
 - `src/tools/assetTools.ts` — `studio_register_asset`, `studio_search_assets`, `studio_add_sfx_cue`, `studio_scan_local_assets`
 - `src/tools/qaTools.ts` — `studio_get_state`, `studio_undo`, `studio_save_project`, `studio_load_project`, `studio_validate_project`
+- `src/tools/pcTools.ts` — **All-in-One PC + RTX GPU Bridge (`v0.3.0`):**
+  - `pc_system_info` — Host PC specs + live `nvidia-smi` GPU probe
+  - `pc_fs_list`, `pc_fs_read`, `pc_fs_write`, `pc_fs_search` — Fast local filesystem control
+  - `pc_exec` — PowerShell (Windows) / Bash command runner with timeout protection
+  - `pc_gpu_render` — Check RTX GPU / FFmpeg / NVENC readiness & launch `render_rtx.mjs --gl=angle`
+
+## Security Note
+When exposing `npm run start:http` over Cloudflare Tunnel / ngrok, **ALWAYS set `MCP_AUTH_TOKEN`** so nobody else can call `pc_exec` or access your files. Set `MCP_ALLOW_EXEC=0` to disable shell execution if you only want read/write + studio tools.
 
 ## Quick Start (Local Windows `C:\ai-video-studio-mcp` or Linux)
 ```bash
@@ -33,11 +41,11 @@ npm run start:http  # Streamable HTTP mode on http://127.0.0.1:8787/mcp
 ```
 
 ## 2. Remote Streamable HTTP Mode (Gemini Managed Agents / Interactions API)
-Start the HTTP server (optionally protecting it with a Bearer token):
+Start the HTTP server (protecting it with a Bearer token):
 ```powershell
 $env:PORT = "8787"
 $env:HOST = "127.0.0.1"
-$env:MCP_AUTH_TOKEN = "your-secret-token"   # optional
+$env:MCP_AUTH_TOKEN = "your-secret-token"
 npm run start:http
 ```
 - **MCP Endpoint:** `http://127.0.0.1:8787/mcp` (`POST`)

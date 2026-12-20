@@ -5,11 +5,12 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { registerAssetTools } from './tools/assetTools.js';
 import { registerCameraTools } from './tools/cameraTools.js';
+import { registerPcTools } from './tools/pcTools.js';
 import { registerQaTools } from './tools/qaTools.js';
 import { registerSceneTools } from './tools/sceneTools.js';
 
 const SERVER_NAME = 'ai-video-studio-mcp';
-const SERVER_VERSION = '0.2.0';
+const SERVER_VERSION = '0.3.0';
 
 function createStudioServer(): McpServer {
   const server = new McpServer({
@@ -20,6 +21,7 @@ function createStudioServer(): McpServer {
   registerCameraTools(server);
   registerAssetTools(server);
   registerQaTools(server);
+  registerPcTools(server);
   return server;
 }
 
