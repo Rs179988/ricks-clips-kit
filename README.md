@@ -16,10 +16,11 @@ Modular **TypeScript MCP Server** built as an AI-first virtual studio (like CapC
 ```bash
 npm install
 npm run build
-npm start
+npm start        # stdio mode (Antigravity / Gemini CLI / Cursor / Claude Desktop)
+npm run start:http  # Streamable HTTP mode on http://127.0.0.1:8787/mcp
 ```
 
-## MCP Client Config Example (Cursor / Claude Desktop / Antigravity)
+## 1. Local `stdio` MCP Config (Antigravity / Gemini CLI / Cursor / Claude Desktop)
 ```json
 {
   "mcpServers": {
@@ -30,3 +31,15 @@ npm start
   }
 }
 ```
+
+## 2. Remote Streamable HTTP Mode (Gemini Managed Agents / Interactions API)
+Start the HTTP server (optionally protecting it with a Bearer token):
+```powershell
+$env:PORT = "8787"
+$env:HOST = "127.0.0.1"
+$env:MCP_AUTH_TOKEN = "your-secret-token"   # optional
+npm run start:http
+```
+- **MCP Endpoint:** `http://127.0.0.1:8787/mcp` (`POST`)
+- **Health Check:** `http://127.0.0.1:8787/health` (`GET`)
+- Expose via **Cloudflare Tunnel**, **ngrok**, or **Cloud Run** to get a public HTTPS URL (`https://<your-domain>/mcp`) for remote cloud agents.

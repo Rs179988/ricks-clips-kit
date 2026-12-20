@@ -1,7 +1,7 @@
 {
   "name": "ai-video-studio-mcp",
-  "version": "0.1.0",
-  "description": "AI-first modular Video Studio MCP server controlling scenes, 18 motivated camera presets, timeline/audio, procedural 3D worlds (Three.js/R3F), asset hub, and QA gates.",
+  "version": "0.2.0",
+  "description": "AI-first modular Video Studio MCP server controlling scenes, 18 motivated camera presets, timeline/audio, procedural 3D worlds (Three.js/R3F), asset hub, and QA gates. Supports both stdio and Streamable HTTP transports.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -11,6 +11,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "start": "node dist/index.js",
+    "start:http": "node dist/index.js --http",
     "dev": "node --watch dist/index.js"
   },
   "dependencies": {
